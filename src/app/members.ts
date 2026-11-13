@@ -35,8 +35,12 @@ export function changeText(
     return `Du ${change.summary.replace(/^hat /, 'hast ').replace(/^ist /, 'bist ')}`;
 }
 
-/** Names of the members of a position: "Du, Rosi", or "alle" if everyone takes part. */
+/**
+ * Names of the members of a position: "Du, Rosi", "alle" if everyone takes
+ * part, or "niemand" for a position that was saved without anyone.
+ */
 export function sharersText(group: GroupState, memberIds: readonly number[]): string {
+    if (memberIds.length === 0) return 'niemand';
     const active = group.activeMembers.map((member) => member.id);
     const everyone =
         active.length > 1 &&

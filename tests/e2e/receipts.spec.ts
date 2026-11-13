@@ -40,9 +40,9 @@ test.describe('Belege', () => {
         await expect(items.nth(2)).toContainText('Barilla Girandole · 3 × 1,00');
         await expect(items.nth(2)).toContainText('3,00 €');
 
-        // Opt-in: nothing is assigned, so saving is locked.
+        // Opt-in: nothing is assigned yet, and the screen says so. It does not lock saving.
         const save = page.getByRole('button', { name: 'Speichern' });
-        await expect(save).toBeDisabled();
+        await expect(save).toBeEnabled();
         await expect(page.getByText('6 Positionen sind noch niemandem zugeordnet')).toBeVisible();
         await expect(items.nth(0).getByText('noch offen')).toBeVisible();
 
@@ -53,7 +53,6 @@ test.describe('Belege', () => {
         await assign(items.nth(3), 'Du', 'Karl'); // Hauchgenuss vegan
         await assign(items.nth(4), 'Karl'); // Salami vegan
         await expect(page.getByText('1 Position ist noch niemandem zugeordnet')).toBeVisible();
-        await expect(save).toBeDisabled();
         await assign(items.nth(5), 'Du', 'Karl'); // KLC.Käseaufschnitt
         await expect(page.getByText(/noch niemandem zugeordnet/)).toHaveCount(0);
         await expect(items.nth(2).getByRole('button', { name: 'Toni' })).toHaveAttribute(
@@ -311,27 +310,108 @@ test.describe('Beleg aufteilen', () => {
         await scanFromGallery(page, PHOTO_A);
     });
 
-    test('Speichern geht erst, wenn jede Position jemanden hat oder gelöscht ist', async ({
+    test('offene Positionen: Speichern warnt, und der Beleg lässt sich trotzdem speichern', async ({
         page,
     }) => {
         const save = page.getByRole('button', { name: 'Speichern' });
         const items = positions(page);
+        // Five positions for Samu and Karl; the Käseaufschnitt (1,89) stays with nobody.
+        for (let index = 0; index < 5; index++) await assign(items.nth(index), 'Du', 'Karl');
+        await expect(page.getByText('1 Position ist noch niemandem zugeordnet')).toBeVisible();
+        await expect(items.nth(5).getByText('noch offen')).toBeVisible();
+        await expect(save).toBeEnabled();
+
+        // Saving asks first. "Weiter zuordnen" leads back, and nothing is lost.
+        await save.click();
+        const warning = page.getByRole('dialog', { name: 'Ohne Zuordnung speichern?' });
+        await expect(warning).toContainText(
+            '1 Position (1,89 €) ist niemandem zugeordnet. Sie wird nicht aufgeteilt und zählt nicht für die Salden.',
+        );
+        await warning.getByRole('button', { name: 'Weiter zuordnen' }).click();
+        await expect(warning).toHaveCount(0);
+        await expect(page.getByRole('heading', { name: 'Beleg aufteilen' })).toBeVisible();
+        await expect(items).toHaveCount(6);
+        await expect(items.nth(0).getByRole('button', { name: 'Du', exact: true })).toHaveAttribute(
+            'aria-pressed',
+            'true',
+        );
+
+        // "Trotzdem speichern" saves the receipt with the open position.
+        await save.click();
+        await warning.getByRole('button', { name: 'Trotzdem speichern' }).click();
+        await expect(page.getByRole('heading', { name: 'WG' })).toBeVisible();
+
+        // Samu paid 11,63. Only the 9,74 that someone bears count: 4,87 each.
+        await expect(balanceRow(page, 'Du')).toContainText('bekommt 4,87 €');
+        await expect(balanceRow(page, 'Karl')).toContainText('schuldet 4,87 €');
+        await expect(balanceRow(page, 'Rosi')).toContainText('ausgeglichen');
+        await expect(balanceRow(page, 'Toni')).toContainText('ausgeglichen');
+
+        // The receipt shows what was paid, who bears what, and what nobody bears.
+        await page
+            .getByRole('region', { name: 'Letzte Belege' })
+            .getByRole('button', { name: /Kaufland/ })
+            .click();
+        await expect(page.getByTestId('receipt-total')).toHaveText('11,63 €');
+        const saved = page.getByRole('list', { name: 'Positionen' }).getByRole('listitem');
+        await expect(saved.nth(0)).toContainText('Du, Karl');
+        await expect(saved.nth(5)).toContainText('niemand');
+        const shares = page.getByRole('region', { name: 'Anteile' });
+        await expect(shares).toContainText('Du4,87 €');
+        await expect(shares).toContainText('Karl4,87 €');
+        await expect(page.getByTestId('unassigned')).toHaveText(
+            'Niemandem zugeordnet: 1,89 €. Dieser Teil zählt nicht für die Salden.',
+        );
+
+        // Changing the receipt warns again as long as the position is open …
+        await page.getByRole('button', { name: 'Bearbeiten' }).click();
+        await expect(items.nth(5).getByText('noch offen')).toBeVisible();
+        await assign(items.nth(4), 'Rosi');
+        await save.click();
+        await expect(warning).toBeVisible();
+        await warning.getByRole('button', { name: 'Weiter zuordnen' }).click();
+
+        // … and saves without a word once everything has someone.
+        await assign(items.nth(5), 'alle');
+        await expect(page.getByText(/noch niemandem zugeordnet/)).toHaveCount(0);
+        await save.click();
+        await expect(page.getByTestId('receipt-total')).toHaveText('11,63 €');
+        await expect(page.getByTestId('unassigned')).toHaveCount(0);
+        await expect(saved.nth(5)).toContainText('alle');
+    });
+
+    test('mehrere offene Positionen nennt die Warnung mit Anzahl und Summe', async ({ page }) => {
+        const items = positions(page);
+        // Nougat Pockets 2,79 and No Milk 0,95 for everyone; four positions stay open.
+        await assign(items.nth(0), 'alle');
+        await assign(items.nth(1), 'alle');
+        await page.getByRole('button', { name: 'Speichern' }).click();
+        await expect(page.getByRole('dialog', { name: 'Ohne Zuordnung speichern?' })).toContainText(
+            '4 Positionen (7,89 €) sind niemandem zugeordnet. Sie werden nicht aufgeteilt und zählen nicht für die Salden.',
+        );
+    });
+
+    test('eine offene Position löschen: Speichern fragt nicht mehr nach', async ({ page }) => {
+        const save = page.getByRole('button', { name: 'Speichern' });
+        const items = positions(page);
         for (let index = 0; index < 5; index++) await assign(items.nth(index), 'alle');
-        await expect(save).toBeDisabled();
         await expect(page.getByText('1 Position ist noch niemandem zugeordnet')).toBeVisible();
 
-        // Deleting the open position unlocks saving, too.
         await items
             .nth(5)
             .getByRole('button', { name: /^Position .* bearbeiten$/ })
             .click();
         await page.getByRole('dialog').getByRole('button', { name: 'Position löschen' }).click();
         await expect(items).toHaveCount(5);
-        await expect(save).toBeEnabled();
+        await expect(page.getByText(/noch niemandem zugeordnet/)).toHaveCount(0);
         // The positions no longer add up to the receipt total, and that is shown above the button.
         await expect(page.getByTestId('total-check')).toHaveText(
             'Zettelsumme 11,63 € · weicht um 1,89 € ab',
         );
+
+        await save.click();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await expect(page.getByRole('heading', { name: 'WG' })).toBeVisible();
     });
 
     test('Bezeichnung und Preis überschreiben, Position hinzufügen', async ({ page }) => {

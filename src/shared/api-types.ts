@@ -62,7 +62,7 @@ export interface ItemInput {
     label: string;
     amountCents: number;
     kind: ItemKind;
-    /** At least one member; equal shares. */
+    /** Who shares the position in equal parts. Empty: nobody bears it. */
     memberIds: number[];
 }
 
@@ -84,7 +84,10 @@ export interface ReceiptSummaryDto {
     date: string;
     source: ReceiptSource;
     paidBy: number;
-    /** Sum of the positions: the amount that counts. */
+    /**
+     * Sum of all positions: what was paid. Positions nobody is selected for are
+     * part of it, but do not count for the balances.
+     */
     totalCents: number;
     hasImage: boolean;
     createdAt: string;
@@ -97,6 +100,7 @@ export interface ItemDto {
     label: string;
     amountCents: number;
     kind: ItemKind;
+    /** Empty for a position nobody is selected for. */
     memberIds: number[];
 }
 

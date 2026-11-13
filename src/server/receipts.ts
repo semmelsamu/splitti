@@ -49,9 +49,11 @@ const itemShape = z.object({
     kind: z.enum(['item', 'deposit', 'discount'], {
         error: 'Die Art einer Position ist ungültig.',
     }),
-    memberIds: z
-        .array(z.number().int().positive(), { error: 'Die Zuordnung einer Position fehlt.' })
-        .min(1, 'Jede Position braucht mindestens eine Person.'),
+    // May be empty: a position nobody is selected for is borne by nobody and
+    // does not count for the balances. The UI warns before saving such a receipt.
+    memberIds: z.array(z.number().int().positive(), {
+        error: 'Die Zuordnung einer Position fehlt.',
+    }),
 });
 
 export const receiptShape = z.object({

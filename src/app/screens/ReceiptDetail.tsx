@@ -81,6 +81,13 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
         }
     };
 
+    /** Positions nobody is selected for: part of the total, but of nobody's share. */
+    const unassignedCents = receipt.items.reduce(
+        (sum, item) => (item.memberIds.length === 0 ? sum + item.amountCents : sum),
+        0,
+    );
+    const hasUnassigned = receipt.items.some((item) => item.memberIds.length === 0);
+
     const shareOrder = selectableMembers(
         group,
         receipt.shares.map((share) => share.memberId),
@@ -150,7 +157,13 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
                         <li key={item.id} className="flex gap-2 py-[7px]">
                             <span className="flex min-w-0 flex-1 flex-col gap-px">
                                 <span className="font-medium">{item.label}</span>
-                                <span className="text-[13px] text-muted">
+                                <span
+                                    className={`text-[13px] ${
+                                        item.memberIds.length === 0
+                                            ? 'font-semibold text-warn'
+                                            : 'text-muted'
+                                    }`}
+                                >
                                     {sharersText(group, item.memberIds)}
                                 </span>
                             </span>
@@ -161,22 +174,32 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
 
                 <section className="flex flex-col gap-1.5" aria-label="Anteile">
                     <SectionTitle>Anteile</SectionTitle>
-                    <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-lg border border-line px-3.5 py-2.5 text-sm">
-                        {shareOrder.map((member) => {
-                            const cents =
-                                receipt.shares.find((share) => share.memberId === member.id)
-                                    ?.cents ?? 0;
-                            return (
-                                <div key={member.id} className="flex gap-2">
-                                    <dt className="flex min-w-0 flex-1 items-center gap-2">
-                                        <MemberDot color={member.color} />
-                                        <span className="truncate">{group.label(member.id)}</span>
-                                    </dt>
-                                    <dd className="m-0 font-semibold">{formatEuro(cents)}</dd>
-                                </div>
-                            );
-                        })}
-                    </dl>
+                    {shareOrder.length > 0 && (
+                        <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-lg border border-line px-3.5 py-2.5 text-sm">
+                            {shareOrder.map((member) => {
+                                const cents =
+                                    receipt.shares.find((share) => share.memberId === member.id)
+                                        ?.cents ?? 0;
+                                return (
+                                    <div key={member.id} className="flex gap-2">
+                                        <dt className="flex min-w-0 flex-1 items-center gap-2">
+                                            <MemberDot color={member.color} />
+                                            <span className="truncate">
+                                                {group.label(member.id)}
+                                            </span>
+                                        </dt>
+                                        <dd className="m-0 font-semibold">{formatEuro(cents)}</dd>
+                                    </div>
+                                );
+                            })}
+                        </dl>
+                    )}
+                    {hasUnassigned && (
+                        <p className="m-0 text-[13px] text-muted" data-testid="unassigned">
+                            Niemandem zugeordnet: {formatEuro(unassignedCents)}. Dieser Teil zählt
+                            nicht für die Salden.
+                        </p>
+                    )}
                 </section>
 
                 <section className="flex flex-col gap-1.5" aria-label="Verlauf">

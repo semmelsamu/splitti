@@ -137,6 +137,8 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
     const [choosingPayer, setChoosingPayer] = useState(false);
     const [editingHead, setEditingHead] = useState(false);
     const [leaving, setLeaving] = useState(false);
+    /** Asking whether to save although positions have nobody. */
+    const [confirmingOpen, setConfirmingOpen] = useState(false);
     /** Keys of the marked positions while several are assigned at once; null = mode off. */
     const [marked, setMarked] = useState<Set<string> | null>(null);
 
@@ -385,7 +387,13 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                         </div>
                     )}
                     <ErrorNote>{error}</ErrorNote>
-                    <Button disabled={busy || !status.canSave} onClick={() => void save()}>
+                    <Button
+                        disabled={busy || !status.canSave}
+                        // Positions without anyone are allowed, but not without a word.
+                        onClick={() =>
+                            status.unassigned > 0 ? setConfirmingOpen(true) : void save()
+                        }
+                    >
                         Speichern
                     </Button>
                 </>
@@ -508,6 +516,28 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                         setEditingHead(false);
                     }}
                 />
+            )}
+
+            {confirmingOpen && (
+                <Dialog title="Ohne Zuordnung speichern?" onClose={() => setConfirmingOpen(false)}>
+                    <p className="m-0 text-sm text-muted">
+                        {status.unassigned === 1
+                            ? `1 Position (${formatEuro(status.unassignedCents)}) ist niemandem zugeordnet. Sie wird nicht aufgeteilt und zählt nicht für die Salden.`
+                            : `${status.unassigned} Positionen (${formatEuro(status.unassignedCents)}) sind niemandem zugeordnet. Sie werden nicht aufgeteilt und zählen nicht für die Salden.`}
+                    </p>
+                    <Button
+                        disabled={busy}
+                        onClick={() => {
+                            setConfirmingOpen(false);
+                            void save();
+                        }}
+                    >
+                        Trotzdem speichern
+                    </Button>
+                    <Button variant="secondary" onClick={() => setConfirmingOpen(false)}>
+                        Weiter zuordnen
+                    </Button>
+                </Dialog>
             )}
 
             {leaving && (

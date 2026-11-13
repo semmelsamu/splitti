@@ -104,15 +104,91 @@ test.describe('receipts API', () => {
         expect(byMember[group.ids.Toni as number]).toBe(-1000);
     });
 
-    test('rejects a position without members', async ({ request }) => {
+    test('saves a position without members: nobody bears it, and it moves no balance', async ({
+        request,
+    }) => {
+        const group = await createGroup(request);
+        const { Samu, Karl, Rosi, Toni } = group.ids as Record<string, number>;
+        const data = receipt(group);
+        // Süßigkeiten (1,99) stay with nobody.
+        (data.items[1] as { memberIds: number[] }).memberIds = [];
+        const id = await save(request, group, data);
+
+        const detail = await (
+            await request.get(`/api/groups/${group.token}/receipts/${id}`)
+        ).json();
+        // The total is still what was paid.
+        expect(detail.totalCents).toBe(473);
+        expect(detail.items[1]).toMatchObject({ label: 'Süßigkeiten', memberIds: [] });
+        // Käse 2,49 by Samu and Karl, Pfand 0,25 by Samu: 2,74 are shared, 1,99 are not.
+        const shares = Object.fromEntries(
+            detail.shares.map((share: { memberId: number; cents: number }) => [
+                share.memberId,
+                share.cents,
+            ]),
+        );
+        expect(Object.keys(shares).map(Number).sort()).toEqual([Samu, Karl].sort());
+        expect((shares[Samu as number] as number) + (shares[Karl as number] as number)).toBe(274);
+
+        // Samu paid, but gets back only what Karl bears.
+        const { balances } = await (await request.get(`/api/groups/${group.token}`)).json();
+        const byMember = Object.fromEntries(
+            balances.map((b: { memberId: number; cents: number }) => [b.memberId, b.cents]),
+        );
+        expect(byMember[Samu as number]).toBe(shares[Karl as number]);
+        expect(byMember[Karl as number]).toBe(-(shares[Karl as number] as number));
+        expect(byMember[Rosi as number]).toBe(0);
+        expect(byMember[Toni as number]).toBe(0);
+    });
+
+    test('a receipt may consist of positions without members only', async ({ request }) => {
         const group = await createGroup(request);
         const data = receipt(group);
-        (data.items[2] as { memberIds: number[] }).memberIds = [];
+        for (const item of data.items) (item as { memberIds: number[] }).memberIds = [];
+        const id = await save(request, group, data);
+
+        const detail = await (
+            await request.get(`/api/groups/${group.token}/receipts/${id}`)
+        ).json();
+        expect(detail.totalCents).toBe(473);
+        expect(detail.shares).toEqual([]);
+        const { balances } = await (await request.get(`/api/groups/${group.token}`)).json();
+        expect(balances.map((b: { cents: number }) => b.cents)).toEqual([0, 0, 0, 0]);
+    });
+
+    test('taking everybody off a saved position is a change like any other', async ({
+        request,
+    }) => {
+        const group = await createGroup(request);
+        const id = await save(request, group);
+        const before = await (
+            await request.get(`/api/groups/${group.token}/receipts/${id}`)
+        ).json();
+        const items = before.items.map((item: { label: string; memberIds: number[] }) =>
+            item.label === 'Pfand' ? { ...item, memberIds: [] } : item,
+        );
+        const response = await request.put(`/api/groups/${group.token}/receipts/${id}`, {
+            data: { ...receipt(group), items },
+            headers: as(group.memberId),
+        });
+        expect(response.status(), await response.text()).toBe(200);
+
+        const after = await (await request.get(`/api/groups/${group.token}/receipts/${id}`)).json();
+        expect(after.items[2]).toMatchObject({ label: 'Pfand', memberIds: [] });
+        expect(after.history.at(-1)).toMatchObject({ summary: 'hat „Pfand“ neu zugeordnet' });
+        // 4,48 are still shared: Samu 2,24, Karl and Rosi the rest.
+        expect(
+            after.shares.reduce((sum: number, share: { cents: number }) => sum + share.cents, 0),
+        ).toBe(448);
+    });
+
+    test('rejects a position whose members are missing altogether', async ({ request }) => {
+        const group = await createGroup(request);
+        const data = receipt(group);
+        delete (data.items[2] as { memberIds?: number[] }).memberIds;
         const response = await request.post(`/api/groups/${group.token}/receipts`, { data });
         expect(response.status()).toBe(400);
-        expect((await response.json()).message).toBe(
-            'Jede Position braucht mindestens eine Person.',
-        );
+        expect((await response.json()).message).toBe('Die Zuordnung einer Position fehlt.');
     });
 
     test('rejects amounts that are not whole cents, and positions without a price', async ({

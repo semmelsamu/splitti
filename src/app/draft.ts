@@ -218,8 +218,10 @@ export function clearManualEntry(token: string): void {
 
 export interface DraftStatus {
     itemsSumCents: number;
-    /** Positions nobody is selected for. */
+    /** Positions nobody is selected for. They do not lock saving; the screen warns. */
     unassigned: number;
+    /** Sum of those positions. */
+    unassignedCents: number;
     /** Positions with a price of zero. */
     unpriced: number;
     /** Difference to the total printed on the receipt; null if there is none. */
@@ -229,18 +231,15 @@ export interface DraftStatus {
 
 export function draftStatus(draft: ReceiptDraft): DraftStatus {
     const itemsSumCents = draft.items.reduce((sum, item) => sum + item.amountCents, 0);
-    const unassigned = draft.items.filter((item) => item.memberIds.length === 0).length;
+    const open = draft.items.filter((item) => item.memberIds.length === 0);
     const unpriced = draft.items.filter((item) => item.amountCents === 0).length;
     return {
         itemsSumCents,
-        unassigned,
+        unassigned: open.length,
+        unassignedCents: open.reduce((sum, item) => sum + item.amountCents, 0),
         unpriced,
         deviationCents:
             draft.detectedTotalCents === null ? null : itemsSumCents - draft.detectedTotalCents,
-        canSave:
-            draft.items.length > 0 &&
-            unassigned === 0 &&
-            unpriced === 0 &&
-            draft.merchant.trim() !== '',
+        canSave: draft.items.length > 0 && unpriced === 0 && draft.merchant.trim() !== '',
     };
 }
