@@ -1,6 +1,6 @@
 // Member lists of a group and the texts built from them.
 
-import type { MemberDto, ReceiptSummaryDto } from '../shared/api-types';
+import type { ChangeDto, MemberDto, ReceiptSummaryDto } from '../shared/api-types';
 import { formatShortDate } from './format';
 import type { GroupState } from './group';
 
@@ -14,11 +14,25 @@ export function selectableMembers(group: GroupState, selected: readonly number[]
     );
 }
 
-/** "10.11. · bezahlt von Du · Scan" */
+/** "10.11. · bezahlt von dir · Scan" */
 export function receiptMeta(group: GroupState, receipt: ReceiptSummaryDto): string {
-    return `${formatShortDate(receipt.date)} · bezahlt von ${group.label(receipt.paidBy)} · ${
+    return `${formatShortDate(receipt.date)} · bezahlt von ${group.label(receipt.paidBy, 'dative')} · ${
         receipt.source === 'scan' ? 'Scan' : 'manuell'
     }`;
+}
+
+/**
+ * A line of the change log as a sentence: "Karl hat den Beleg angelegt", and
+ * for the device's own member "Du hast den Beleg angelegt". The log stores the
+ * sentence without its subject and in the third person.
+ */
+export function changeText(
+    group: GroupState,
+    change: Pick<ChangeDto, 'memberId' | 'summary'>,
+): string {
+    if (change.memberId === null) return `Jemand ${change.summary}`;
+    if (change.memberId !== group.me.id) return `${group.label(change.memberId)} ${change.summary}`;
+    return `Du ${change.summary.replace(/^hat /, 'hast ').replace(/^ist /, 'bist ')}`;
 }
 
 /** Names of the members of a position: "Du, Rosi", or "alle" if everyone takes part. */

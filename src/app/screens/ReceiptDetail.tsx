@@ -14,7 +14,7 @@ import type { ReceiptDetailDto } from '../../shared/api-types';
 import { api, errorMessage } from '../api';
 import { formatDate, formatDateTime, formatEuro } from '../format';
 import { useGroup } from '../group';
-import { selectableMembers, sharersText } from '../members';
+import { changeText, selectableMembers, sharersText } from '../members';
 import { navigate } from '../router';
 
 export function ReceiptDetail({ receiptId }: { receiptId: number }) {
@@ -111,7 +111,8 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
                             {formatEuro(receipt.totalCents)}
                         </div>
                         <div className="text-[13px] text-muted">
-                            {formatDate(receipt.date)} · bezahlt von {group.label(receipt.paidBy)} ·{' '}
+                            {formatDate(receipt.date)} · bezahlt von{' '}
+                            {group.label(receipt.paidBy, 'dative')} ·{' '}
                             {receipt.source === 'scan' ? 'Scan' : 'manuell'}
                         </div>
                     </div>
@@ -183,9 +184,7 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
                     <ol className="m-0 flex list-none flex-col gap-1.5 p-0">
                         {receipt.history.map((change) => (
                             <li key={change.id} className="text-[13px] text-ink">
-                                {formatDateTime(change.at)} ·{' '}
-                                {change.memberId ? group.label(change.memberId) : 'Jemand'}{' '}
-                                {change.summary}
+                                {formatDateTime(change.at)} · {changeText(group, change)}
                             </li>
                         ))}
                     </ol>

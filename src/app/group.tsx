@@ -20,6 +20,11 @@ import { forgetGroup, rememberGroup, useKnownGroups } from './device';
 import { navigate } from './router';
 import { WhoAreYou } from './screens/WhoAreYou';
 
+/** How a name stands in a sentence. Only the device's own member changes with it. */
+export type NameForm = 'nominative' | 'dative' | 'accusative';
+
+const OWN_NAME: Record<NameForm, string> = { nominative: 'Du', dative: 'dir', accusative: 'dich' };
+
 export interface GroupState {
     token: string;
     name: string;
@@ -32,8 +37,11 @@ export interface GroupState {
     /** Balance per member id in cents. */
     balances: Map<number, number>;
     member: (id: number) => MemberDto | undefined;
-    /** Name for display; the device's own member is "Du". */
-    label: (id: number) => string;
+    /**
+     * Name for display. The device's own member is "Du", or "dir" and "dich"
+     * where the sentence asks for it ("bezahlt von dir", "Karl zahlt an dich").
+     */
+    label: (id: number, form?: NameForm) => string;
     /** Fetches the group again after a change. */
     reload: () => Promise<void>;
 }
@@ -88,7 +96,8 @@ export function GroupRoot({ token, children }: { token: string; children: ReactN
             me,
             balances: new Map(data.balances.map((balance) => [balance.memberId, balance.cents])),
             member: (id) => byId.get(id),
-            label: (id) => (id === me.id ? 'Du' : (byId.get(id)?.name ?? 'Unbekannt')),
+            label: (id, form = 'nominative') =>
+                id === me.id ? OWN_NAME[form] : (byId.get(id)?.name ?? 'Unbekannt'),
             reload,
         };
     }, [data, me, token, reload]);

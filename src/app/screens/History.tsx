@@ -13,7 +13,7 @@ import type { ChangeDto, PaymentDto, ReceiptSummaryDto } from '../../shared/api-
 import { api, errorMessage } from '../api';
 import { formatDate, formatDateTime, formatEuro } from '../format';
 import { useGroup } from '../group';
-import { receiptMeta } from '../members';
+import { changeText, receiptMeta } from '../members';
 import { Link } from '../router';
 
 export function History() {
@@ -72,7 +72,7 @@ export function History() {
 
     const merchantOf = new Map(receipts?.map((receipt) => [receipt.id, receipt.merchant]));
     const paymentText = (payment: PaymentDto) =>
-        `${group.label(payment.from)} an ${group.label(payment.to)}`;
+        `${group.label(payment.from)} an ${group.label(payment.to, 'accusative')}`;
 
     return (
         <Screen title="Belege und Verlauf" back={`/g/${group.token}`}>
@@ -182,9 +182,7 @@ export function History() {
                                         : undefined;
                                 return (
                                     <li key={change.id} className="text-[13px] text-ink">
-                                        {formatDateTime(change.at)} ·{' '}
-                                        {change.memberId ? group.label(change.memberId) : 'Jemand'}{' '}
-                                        {change.summary}
+                                        {formatDateTime(change.at)} · {changeText(group, change)}
                                         {merchant && (
                                             <>
                                                 {' ('}

@@ -73,7 +73,7 @@ test.describe('Belege', () => {
         const latest = page.getByRole('region', { name: 'Letzte Belege' });
         await expect(latest.getByRole('button', { name: /Kaufland/ })).toContainText('11,63 €');
         await expect(latest.getByRole('button', { name: /Kaufland/ })).toContainText(
-            'bezahlt von Du · Scan',
+            'bezahlt von dir · Scan',
         );
 
         // --- ansehen ---------------------------------------------------------------
@@ -89,7 +89,7 @@ test.describe('Belege', () => {
         await expect(detailItems.nth(0)).toContainText('Du, Rosi');
         await expect(detailItems.nth(2)).toContainText('alle');
         await expect(page.getByRole('region', { name: 'Verlauf' })).toContainText(
-            'Du hat den Beleg angelegt',
+            'Du hast den Beleg angelegt',
         );
 
         // The photo stays with the receipt as proof.
@@ -121,7 +121,7 @@ test.describe('Belege', () => {
         await expect(page.getByRole('heading', { name: 'Kaufland' })).toBeVisible();
         const history = page.getByRole('region', { name: 'Verlauf' });
         await expect(history).toContainText('in „Hafermilch“ umbenannt');
-        await expect(history).toContainText('Du hat „Salami vegan“ neu zugeordnet');
+        await expect(history).toContainText('Du hast „Salami vegan“ neu zugeordnet');
         await expect(page.getByRole('region', { name: 'Anteile' })).toContainText('Karl2,70 €');
         await expect(page.getByRole('region', { name: 'Anteile' })).toContainText('Rosi3,14 €');
         await expect(page.getByTestId('receipt-total')).toHaveText('11,63 €');
@@ -146,9 +146,9 @@ test.describe('Belege', () => {
         await expect(all.getByText('gelöscht')).toHaveCount(0);
         const log = page.getByRole('region', { name: 'Änderungsverlauf' });
         await expect(log.getByRole('listitem').first()).toContainText(
-            'Du hat den Beleg wiederhergestellt',
+            'Du hast den Beleg wiederhergestellt',
         );
-        await expect(log).toContainText('Du hat den Beleg gelöscht');
+        await expect(log).toContainText('Du hast den Beleg gelöscht');
 
         await page.getByRole('button', { name: 'Zurück' }).click();
         await expect(balanceRow(page, 'Du')).toContainText('bekommt 6,59 €');
@@ -637,7 +637,7 @@ test.describe('Manueller Eintrag', () => {
         await expect(balanceRow(page, 'Karl')).toContainText('schuldet 1,60 €');
         await expect(balanceRow(page, 'Rosi')).toContainText('schuldet 6,50 €');
         await expect(page.getByRole('region', { name: 'Letzte Belege' })).toContainText(
-            'bezahlt von Du · manuell',
+            'bezahlt von dir · manuell',
         );
     });
 

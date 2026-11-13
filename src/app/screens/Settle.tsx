@@ -88,8 +88,9 @@ export function Settle() {
                     >
                         <div className="flex items-baseline gap-3">
                             <span className="min-w-0 flex-1">
-                                <strong>{group.label(transfer.from)}</strong> zahlt an{' '}
-                                <strong>{group.label(transfer.to)}</strong>
+                                <strong>{group.label(transfer.from)}</strong>{' '}
+                                {transfer.from === group.me.id ? 'zahlst' : 'zahlt'} an{' '}
+                                <strong>{group.label(transfer.to, 'accusative')}</strong>
                             </span>
                             <span className="text-[17px] font-semibold">
                                 {formatEuro(transfer.amountCents)}

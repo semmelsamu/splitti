@@ -70,7 +70,7 @@ test.describe('Salden und Begleichen', () => {
         await expect(proposals.nth(0)).toContainText('13,33 €');
         await expect(proposals.nth(1)).toContainText('Toni zahlt an Karl');
         await expect(proposals.nth(1)).toContainText('10,83 €');
-        await expect(proposals.nth(2)).toContainText('Toni zahlt an Du');
+        await expect(proposals.nth(2)).toContainText('Toni zahlt an dich');
         await expect(proposals.nth(2)).toContainText('1,67 €');
 
         // --- eine Zahlung: Rosi überweist an Karl ----------------------------------
@@ -134,7 +134,7 @@ test.describe('Salden und Begleichen', () => {
         await expect(
             page.getByText('Mit dieser Überweisung sind alle Salden ausgeglichen.'),
         ).toBeVisible();
-        await expect(page.getByRole('article')).toContainText('Du zahlt an Samu');
+        await expect(page.getByRole('article')).toContainText('Du zahlst an Samu');
         await page.getByRole('button', { name: 'Als bezahlt eintragen' }).click();
         await expect(
             page.getByText('Alle Salden sind ausgeglichen. Es gibt nichts zu überweisen.'),
@@ -146,7 +146,7 @@ test.describe('Salden und Begleichen', () => {
 
         const log = page.getByRole('region', { name: 'Änderungsverlauf' });
         await expect(log.getByRole('listitem').first()).toContainText(
-            'Du hat eine Zahlung eingetragen: Karl an Samu, 8,15 €',
+            'Du hast eine Zahlung eingetragen: Karl an Samu, 8,15 €',
         );
         const payments = page.getByRole('region', { name: 'Zahlungen' });
         await expect(payments).toContainText('Du an Samu');
@@ -210,9 +210,9 @@ test.describe('Salden und Begleichen', () => {
         // Rosi owed 10,00 and paid 4,00.
         const proposals = page.getByRole('article');
         await expect(proposals).toHaveCount(2);
-        await expect(page.getByRole('main')).toContainText('Karl zahlt an Du');
+        await expect(page.getByRole('main')).toContainText('Karl zahlt an dich');
         await expect(page.getByRole('main')).toContainText('10,00 €');
-        await expect(page.getByRole('main')).toContainText('Rosi zahlt an Du');
+        await expect(page.getByRole('main')).toContainText('Rosi zahlt an dich');
         await expect(page.getByRole('main')).toContainText('6,00 €');
         await page.getByRole('button', { name: 'Zurück' }).click();
         await expect(balanceRow(page, 'Rosi')).toContainText('schuldet 6,00 €');
@@ -249,7 +249,7 @@ test.describe('Salden und Begleichen', () => {
         await openGroupAs(page, group.token, 'Samu');
         await expect(balanceRow(page, 'Rosi (entfernt)')).toContainText('schuldet 8,00 €');
         await page.getByRole('button', { name: 'Begleichen' }).click();
-        await expect(page.getByRole('main')).toContainText('Rosi zahlt an Du');
+        await expect(page.getByRole('main')).toContainText('Rosi zahlt an dich');
 
         // For new entries she can no longer be selected.
         await page.getByRole('button', { name: 'Zurück' }).click();
