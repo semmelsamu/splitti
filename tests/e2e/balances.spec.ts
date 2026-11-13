@@ -28,7 +28,7 @@ test.describe('Salden und Begleichen', () => {
         await page.getByRole('button', { name: 'Speichern' }).click();
 
         await expect(balanceRow(page, 'Karl')).toContainText('bekommt 30,00 €');
-        await expect(balanceRow(page, 'Du')).toContainText('schuldet 10,00 €');
+        await expect(balanceRow(page, 'Du')).toContainText('schuldest 10,00 €');
         await expect(balanceRow(page, 'Rosi')).toContainText('schuldet 10,00 €');
         await expect(balanceRow(page, 'Toni')).toContainText('schuldet 10,00 €');
 
@@ -53,7 +53,7 @@ test.describe('Salden und Begleichen', () => {
         await page.getByRole('button', { name: 'Speichern' }).click();
 
         // Shares of receipt 2: Samu 3,33, Karl 5,84 (gets the odd cent), Rosi 3,33, Toni 2,50.
-        await expect(balanceRow(page, 'Du')).toContainText('bekommt 1,67 €');
+        await expect(balanceRow(page, 'Du')).toContainText('bekommst 1,67 €');
         await expect(balanceRow(page, 'Karl')).toContainText('bekommt 24,16 €');
         await expect(balanceRow(page, 'Rosi')).toContainText('schuldet 13,33 €');
         await expect(balanceRow(page, 'Toni')).toContainText('schuldet 12,50 €');
@@ -82,7 +82,7 @@ test.describe('Salden und Begleichen', () => {
         await expect(proposals).toHaveCount(2);
 
         await page.getByRole('button', { name: 'Zurück' }).click();
-        await expect(balanceRow(page, 'Du')).toContainText('bekommt 1,67 €');
+        await expect(balanceRow(page, 'Du')).toContainText('bekommst 1,67 €');
         await expect(balanceRow(page, 'Karl')).toContainText('bekommt 10,83 €');
         await expect(balanceRow(page, 'Rosi')).toContainText('ausgeglichen');
         await expect(balanceRow(page, 'Toni')).toContainText('schuldet 12,50 €');
@@ -128,7 +128,7 @@ test.describe('Salden und Begleichen', () => {
             },
         });
         await openGroupAs(page, group.token, 'Karl');
-        await expect(balanceRow(page, 'Du')).toContainText('schuldet 8,15 €');
+        await expect(balanceRow(page, 'Du')).toContainText('schuldest 8,15 €');
 
         await page.getByRole('button', { name: 'Begleichen' }).click();
         await expect(
@@ -161,7 +161,7 @@ test.describe('Salden und Begleichen', () => {
         await expect(log.getByRole('listitem').first()).toContainText('gelöscht');
 
         await page.getByRole('button', { name: 'Zurück' }).click();
-        await expect(balanceRow(page, 'Du')).toContainText('schuldet 8,15 €');
+        await expect(balanceRow(page, 'Du')).toContainText('schuldest 8,15 €');
     });
 
     test('eine andere Zahlung eintragen, zum Beispiel einen Teilbetrag', async ({
@@ -216,7 +216,7 @@ test.describe('Salden und Begleichen', () => {
         await expect(page.getByRole('main')).toContainText('6,00 €');
         await page.getByRole('button', { name: 'Zurück' }).click();
         await expect(balanceRow(page, 'Rosi')).toContainText('schuldet 6,00 €');
-        await expect(balanceRow(page, 'Du')).toContainText('bekommt 16,00 €');
+        await expect(balanceRow(page, 'Du')).toContainText('bekommst 16,00 €');
     });
 
     test('ein entferntes Mitglied mit offenem Saldo bleibt in Salden und Begleichen sichtbar', async ({

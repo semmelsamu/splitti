@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { balanceText, ownBalanceText } from '../../src/app/format';
 import type { GroupState, NameForm } from '../../src/app/group';
 import { changeText, receiptMeta } from '../../src/app/members';
 
@@ -54,5 +55,20 @@ describe('line below a receipt in a list', () => {
         expect(receiptMeta(group, { ...receipt, paidBy: 2 } as never)).toBe(
             '10.11. · bezahlt von Karl · Scan',
         );
+    });
+});
+
+describe('balance in the list of members', () => {
+    it('is in the third person next to a name', () => {
+        expect(balanceText(1240)).toMatch(/^bekommt 12,40\s€$/);
+        expect(balanceText(-815)).toMatch(/^schuldet 8,15\s€$/);
+        expect(balanceText(0)).toBe('ausgeglichen');
+    });
+
+    it('is in the second person next to "Du"', () => {
+        expect(balanceText(1240, true)).toMatch(/^bekommst 12,40\s€$/);
+        expect(balanceText(-815, true)).toMatch(/^schuldest 8,15\s€$/);
+        expect(balanceText(0, true)).toBe('ausgeglichen');
+        expect(ownBalanceText(-815)).toMatch(/^du schuldest 8,15\s€$/);
     });
 });

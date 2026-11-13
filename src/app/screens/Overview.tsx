@@ -137,7 +137,7 @@ export function Overview() {
                                         )}
                                     </span>
                                     <span className={cents > 0 ? 'font-semibold' : 'text-muted'}>
-                                        {balanceText(cents)}
+                                        {balanceText(cents, isMe)}
                                     </span>
                                 </div>
                             );

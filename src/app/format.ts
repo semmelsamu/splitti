@@ -33,10 +33,14 @@ export function todayIso(): string {
     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-/** "bekommt 12,40 €", "schuldet 8,15 €" or "ausgeglichen" (third person, for a list of members). */
-export function balanceText(cents: number): string {
-    if (cents > 0) return `bekommt ${formatEuro(cents)}`;
-    if (cents < 0) return `schuldet ${formatEuro(-cents)}`;
+/**
+ * "bekommt 12,40 €", "schuldet 8,15 €" or "ausgeglichen", for a list of members.
+ * The line of the device's own member starts with "Du", so it says "bekommst"
+ * and "schuldest".
+ */
+export function balanceText(cents: number, own = false): string {
+    if (cents > 0) return `${own ? 'bekommst' : 'bekommt'} ${formatEuro(cents)}`;
+    if (cents < 0) return `${own ? 'schuldest' : 'schuldet'} ${formatEuro(-cents)}`;
     return 'ausgeglichen';
 }
 

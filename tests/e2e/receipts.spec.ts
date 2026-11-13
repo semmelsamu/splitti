@@ -64,7 +64,7 @@ test.describe('Belege', () => {
         await save.click();
         await expect(page.getByRole('heading', { name: 'WG' })).toBeVisible();
         // Samu paid 11,63 and bears 5,04.
-        await expect(balanceRow(page, 'Du')).toContainText('bekommt 6,59 €');
+        await expect(balanceRow(page, 'Du')).toContainText('bekommst 6,59 €');
         await expect(balanceRow(page, 'Karl')).toContainText('schuldet 3,70 €');
         await expect(balanceRow(page, 'Rosi')).toContainText('schuldet 2,14 €');
         await expect(balanceRow(page, 'Toni')).toContainText('schuldet 0,75 €');
@@ -150,7 +150,7 @@ test.describe('Belege', () => {
         await expect(log).toContainText('Du hast den Beleg gelöscht');
 
         await page.getByRole('button', { name: 'Zurück' }).click();
-        await expect(balanceRow(page, 'Du')).toContainText('bekommt 6,59 €');
+        await expect(balanceRow(page, 'Du')).toContainText('bekommst 6,59 €');
         await expect(balanceRow(page, 'Karl')).toContainText('schuldet 2,70 €');
         await expect(page.getByRole('region', { name: 'Letzte Belege' })).toContainText('Kaufland');
     });
@@ -342,7 +342,7 @@ test.describe('Beleg aufteilen', () => {
         await expect(page.getByRole('heading', { name: 'WG' })).toBeVisible();
 
         // Samu paid 11,63. Only the 9,74 that someone bears count: 4,87 each.
-        await expect(balanceRow(page, 'Du')).toContainText('bekommt 4,87 €');
+        await expect(balanceRow(page, 'Du')).toContainText('bekommst 4,87 €');
         await expect(balanceRow(page, 'Karl')).toContainText('schuldet 4,87 €');
         await expect(balanceRow(page, 'Rosi')).toContainText('ausgeglichen');
         await expect(balanceRow(page, 'Toni')).toContainText('ausgeglichen');
@@ -723,7 +723,7 @@ test.describe('Manueller Eintrag', () => {
 
         await expect(page.getByRole('heading', { name: 'WG' })).toBeVisible();
         await expect(balanceRow(page, 'Karl')).toContainText('bekommt 30,00 €');
-        await expect(balanceRow(page, 'Du')).toContainText('schuldet 10,00 €');
+        await expect(balanceRow(page, 'Du')).toContainText('schuldest 10,00 €');
         const latest = page.getByRole('region', { name: 'Letzte Belege' });
         await expect(latest.getByRole('button', { name: /Internet/ })).toContainText('40,00 €');
         await expect(latest.getByRole('button', { name: /Internet/ })).toContainText(
@@ -768,7 +768,7 @@ test.describe('Manueller Eintrag', () => {
         await assign(positions(page).nth(1), 'Rosi');
         await page.getByRole('button', { name: 'Speichern' }).click();
 
-        await expect(balanceRow(page, 'Du')).toContainText('bekommt 8,10 €');
+        await expect(balanceRow(page, 'Du')).toContainText('bekommst 8,10 €');
         await expect(balanceRow(page, 'Karl')).toContainText('schuldet 1,60 €');
         await expect(balanceRow(page, 'Rosi')).toContainText('schuldet 6,50 €');
         await expect(page.getByRole('region', { name: 'Letzte Belege' })).toContainText(
