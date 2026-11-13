@@ -20,6 +20,8 @@ test('mit Kamerabild nimmt der Auslöser das Foto direkt auf', async ({ page, re
     await expect(page.getByText('Zettel in den Rahmen')).toBeVisible();
     await expect(page.getByText('oben')).toBeVisible();
     await expect(page.getByText('unten')).toBeVisible();
+    // With a live picture there is nothing to explain.
+    await expect(page.getByText(/Kamera-Berechtigung/)).toHaveCount(0);
     await expect
         .poll(() => page.locator('video').evaluate((video: HTMLVideoElement) => video.videoWidth))
         .toBeGreaterThan(0);

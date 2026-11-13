@@ -599,9 +599,20 @@ test.describe('Scan', () => {
                 'Zettel aufrecht und vollständig fotografieren, von der ersten Position bis zur Summe.',
             ),
         ).toBeVisible();
+        // The screen says why, and what to do if the phone shows the gallery instead.
+        await expect(page.getByText('Der Browser findet keine Kamera.')).toBeVisible();
+        await expect(
+            page.getByText(
+                'Öffnet der Auslöser die Galerie statt der Kamera, fehlt dem Browser die Kamera-Berechtigung',
+            ),
+        ).toBeVisible();
 
         const chooser = page.waitForEvent('filechooser');
         await page.getByRole('button', { name: 'Foto aufnehmen' }).click();
+        // The shutter asks the phone for its camera, not for a file from the gallery.
+        const field = (await chooser).element();
+        expect(await field.getAttribute('capture')).toBe('environment');
+        expect(await field.getAttribute('accept')).toBe('image/*');
         await (await chooser).setFiles(PHOTO_A);
         // Progress of upload and recognition is announced.
         await expect(page.getByRole('status')).toContainText(
@@ -611,6 +622,50 @@ test.describe('Scan', () => {
             timeout: SCAN_TIMEOUT,
         });
         await expect(page.getByText('6 Positionen erkannt')).toBeVisible();
+    });
+
+    test('ohne HTTPS sagt der Scan-Screen, warum es kein Kamerabild gibt', async ({
+        page,
+        request,
+    }) => {
+        // A page served without HTTPS: the browser hides the camera interface from it.
+        await page.addInitScript(() => {
+            Object.defineProperty(window, 'isSecureContext', { value: false });
+            Object.defineProperty(navigator, 'mediaDevices', { value: undefined });
+        });
+        const { token } = await createGroup(request, 'WG', ['Samu', 'Karl']);
+        await openGroupAs(page, token, 'Samu');
+        await page.getByRole('button', { name: 'Zettel scannen' }).click();
+
+        await expect(page.getByText('Kein Kamerabild.')).toBeVisible();
+        await expect(
+            page.getByText('Ohne HTTPS zeigt der Browser das Kamerabild nicht in der Seite.'),
+        ).toBeVisible();
+        await expect(page.getByText(/fehlt dem Browser die Kamera-Berechtigung/)).toBeVisible();
+
+        // The shutter still asks for the camera; "Aus Galerie" asks for a picture file.
+        const camera = page.waitForEvent('filechooser');
+        await page.getByRole('button', { name: 'Foto aufnehmen' }).click();
+        expect(await (await camera).element().getAttribute('capture')).toBe('environment');
+        const gallery = page.waitForEvent('filechooser');
+        await page.getByRole('button', { name: 'Aus Galerie' }).click();
+        expect(await (await gallery).element().getAttribute('capture')).toBeNull();
+    });
+
+    test('ist die Kamera für die Seite nicht erlaubt, sagt der Scan-Screen das', async ({
+        page,
+        request,
+    }) => {
+        await page.addInitScript(() => {
+            navigator.mediaDevices.getUserMedia = () =>
+                Promise.reject(new DOMException('Permission denied', 'NotAllowedError'));
+        });
+        const { token } = await createGroup(request, 'WG', ['Samu', 'Karl']);
+        await openGroupAs(page, token, 'Samu');
+        await page.getByRole('button', { name: 'Zettel scannen' }).click();
+
+        await expect(page.getByText('Kein Kamerabild.')).toBeVisible();
+        await expect(page.getByText('Die Kamera ist für diese Seite nicht erlaubt.')).toBeVisible();
     });
 
     test('eine Datei, die kein Bild ist, wird mit einer Meldung abgelehnt', async ({

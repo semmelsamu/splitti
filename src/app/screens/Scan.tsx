@@ -5,13 +5,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { ErrorNote } from '../../components/ErrorNote';
+import { Hint } from '../../components/Hint';
 import { Screen } from '../../components/Screen';
 import { errorMessage, uploadScan } from '../api';
 import { draftFromScan, storeDraft } from '../draft';
 import { useGroup } from '../group';
 import { navigate } from '../router';
 
-type Camera = 'starting' | 'on' | 'off';
+/**
+ * The live picture, or why there is none: the page is not served over HTTPS,
+ * the camera is not allowed for it, or the browser finds no camera.
+ */
+type Camera = 'starting' | 'on' | 'insecure' | 'denied' | 'missing';
+
+const NO_PICTURE: Record<Exclude<Camera, 'starting' | 'on'>, string> = {
+    insecure: 'Ohne HTTPS zeigt der Browser das Kamerabild nicht in der Seite.',
+    denied: 'Die Kamera ist für diese Seite nicht erlaubt.',
+    missing: 'Der Browser findet keine Kamera.',
+};
 type Phase = { step: 'idle' } | { step: 'uploading'; share: number } | { step: 'recognising' };
 
 export function Scan() {
@@ -30,7 +41,8 @@ export function Scan() {
         let cancelled = false;
         const start = async () => {
             if (!navigator.mediaDevices?.getUserMedia) {
-                setCamera('off');
+                // Browsers hide the camera interface from pages without HTTPS.
+                setCamera(window.isSecureContext ? 'missing' : 'insecure');
                 return;
             }
             try {
@@ -52,8 +64,12 @@ export function Scan() {
                     await video.current.play().catch(() => undefined);
                 }
                 setCamera('on');
-            } catch {
-                if (!cancelled) setCamera('off');
+            } catch (failure) {
+                if (cancelled) return;
+                const refused =
+                    failure instanceof DOMException &&
+                    (failure.name === 'NotAllowedError' || failure.name === 'SecurityError');
+                setCamera(refused ? 'denied' : 'missing');
             }
         };
         void start();
@@ -124,6 +140,8 @@ export function Scan() {
     };
 
     const busy = phase.step !== 'idle';
+    /** No live picture: the shutter hands over to the camera app of the phone. */
+    const off = camera !== 'starting' && camera !== 'on';
 
     return (
         <Screen
@@ -175,7 +193,7 @@ export function Scan() {
                         <span>
                             {camera === 'on' && 'Zettel in den Rahmen'}
                             {camera === 'starting' && 'Kamera startet …'}
-                            {camera === 'off' && (
+                            {off && (
                                 <>
                                     Kein Kamerabild.
                                     <br />
@@ -220,6 +238,16 @@ export function Scan() {
                     Zettel aufrecht und vollständig fotografieren, von der ersten Position bis zur
                     Summe.
                 </p>
+                {off && (
+                    // A page cannot make the browser open the camera app; it can only ask
+                    // for it. Browsers without the camera permission of the phone open
+                    // their photo picker instead, without saying why.
+                    <Hint>
+                        {NO_PICTURE[camera]} Öffnet der Auslöser die Galerie statt der Kamera, fehlt
+                        dem Browser die Kamera-Berechtigung: in den Einstellungen des Handys unter
+                        Apps beim Browser die Kamera erlauben.
+                    </Hint>
+                )}
             </div>
             <input
                 ref={galleryInput}

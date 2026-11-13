@@ -161,6 +161,8 @@ Beides setzt HTTPS voraus.
 | Seite lädt nicht | `docker compose ps` und `docker compose logs --tail 50` ansehen; `curl http://localhost:3000/api/health` auf dem Server |
 | Container startet immer wieder neu | In den Logs steht der Grund; meist ist `data/` nicht beschreibbar (Besitzer des Ordners prüfen) |
 | „Kein Kamerabild“ auf dem Scan-Screen | Die Seite läuft nicht über HTTPS oder die Kamera-Erlaubnis fehlt; der Auslöser öffnet dann die Kamera-App |
+| Der Auslöser öffnet die Galerie statt der Kamera | Dem Browser fehlt die Kamera-Berechtigung des Handys: Einstellungen → Apps → Browser → Berechtigungen → Kamera erlauben. Firefox öffnet ohne sie ohne Nachfrage die Fotoauswahl. Über HTTPS zeigt der Scan-Screen das Kamerabild selbst und fragt dabei nach der Erlaubnis |
+| Kamerabild beim Ausprobieren ohne HTTPS (`http://<Rechner>:3000`) | Nur zum Testen: in Chrome auf dem Handy `chrome://flags/#unsafely-treat-insecure-origin-as-secure` öffnen, die Adresse eintragen und Chrome neu starten |
 | „Link teilen“ kopiert nur | Das Teilen-Menü gibt es nur auf Handys und nur über HTTPS |
 | Erkennung liest schlecht | Zettel glatt streichen, aufrecht und formatfüllend fotografieren, auf dunklem oder farbigem Untergrund; Blitz vermeiden |
 | Genauer nachsehen, was die Erkennung liest | Container mit der Umgebungsvariable `SPLITTI_OCR_DEBUG_DIR=/data/ocr-debug` starten (in `.env` eintragen); dort landen die Textstreifen, die Tesseract zu lesen bekommt |
