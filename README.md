@@ -136,9 +136,10 @@ Wichtig: Der Einladungslink einer Gruppe ist ihr einziger Schlüssel und steht n
 1. **Gruppe erstellen:** Name der Gruppe, eigener Name, weitere Mitglieder.
 2. **Link teilen:** in der Gruppe oben „Link teilen“. Wer den Link öffnet, wählt seinen Namen oder legt sich neu an. Wer den Link hat, darf in der Gruppe alles.
 3. **Zettel scannen:** Zettel aufrecht und vollständig fotografieren, von der ersten Position bis zur Summe. Die Erkennung dauert einige Sekunden.
-4. **Aufteilen:** pro Position antippen, wer sie trägt. Speichern geht, sobald jede Position mindestens eine Person hat. Weicht die Summe der Positionen von der Zettelsumme ab, steht das über dem Speichern-Knopf.
+4. **Aufteilen:** pro Position antippen, wer sie trägt. Positionen dürfen offen bleiben: Vor dem Speichern fragt die App nach, und was niemandem zugeordnet ist, zählt nicht für die Salden. Weicht die Summe der Positionen von der Zettelsumme ab, steht das über dem Speichern-Knopf.
 5. **Begleichen:** zeigt die wenigsten Überweisungen, die alle Salden ausgleichen; eine erledigte Überweisung wird als Zahlung eingetragen.
 6. **Verlauf:** „Alle Belege und Änderungsverlauf“ zeigt, wer was geändert hat; gelöschte Belege lassen sich dort wiederherstellen, Zahlungen löschen.
+7. **Einstellungen:** Hinter dem Zahnrad stehen Name und Bild der Gruppe, die Mitglieder mit ihren Farben und der Einladungslink.
 
 ### Als App installieren
 
