@@ -16,11 +16,12 @@ describe('member colours', () => {
     });
 
     it('keeps the colours valid that were handed out before there was a choice', () => {
+        // The fourth one was a dark pink; migration 0001 turns stored values into the rosa.
         const before = [
             '#1d4ed8',
             '#b45309',
             '#047857',
-            '#be185d',
+            '#ec4899',
             '#6d28d9',
             '#0e7490',
             '#b91c1c',
@@ -33,6 +34,11 @@ describe('member colours', () => {
         expect(ASSIGNMENT_ORDER.slice(0, before.length)).toEqual(before);
     });
 
+    it('has a rosa that is lighter than the magenta next to it', () => {
+        expect(memberColorName('#ec4899')).toBe('Rosa');
+        expect(MEMBER_COLOR_VALUES).not.toContain('#be185d');
+    });
+
     it('hands out every colour of the palette exactly once before repeating', () => {
         expect([...ASSIGNMENT_ORDER].sort()).toEqual([...MEMBER_COLOR_VALUES].sort());
     });
@@ -42,7 +48,7 @@ describe('member colours', () => {
         expect(nextMemberColor(['#1d4ed8'])).toBe('#b45309');
         // Someone chose the second colour for themselves: skip it.
         expect(nextMemberColor(['#b45309'])).toBe('#1d4ed8');
-        expect(nextMemberColor(['#1d4ed8', '#b45309', '#be185d'])).toBe('#047857');
+        expect(nextMemberColor(['#1d4ed8', '#b45309', '#ec4899'])).toBe('#047857');
     });
 
     it('repeats the colours in turn once all are taken', () => {

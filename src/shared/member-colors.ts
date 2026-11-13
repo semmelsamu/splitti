@@ -12,7 +12,7 @@ export const MEMBER_COLORS = [
     { value: '#1d4ed8', name: 'Blau' },
     { value: '#6d28d9', name: 'Violett' },
     { value: '#a21caf', name: 'Magenta' },
-    { value: '#be185d', name: 'Pink' },
+    { value: '#ec4899', name: 'Rosa' },
     { value: '#78350f', name: 'Braun' },
     { value: '#475569', name: 'Grau' },
 ] as const;
@@ -29,7 +29,7 @@ export const ASSIGNMENT_ORDER: readonly MemberColor[] = [
     '#1d4ed8',
     '#b45309',
     '#047857',
-    '#be185d',
+    '#ec4899',
     '#6d28d9',
     '#0e7490',
     '#b91c1c',

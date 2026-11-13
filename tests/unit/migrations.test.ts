@@ -13,6 +13,23 @@ function tmpDbFile(): string {
     return path.join(dir, 'splitti.db');
 }
 
+/** A copy of the migrations folder that ends after the first `count` migrations. */
+function migrationsUpTo(count: number): string {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'splitti-migrations-'));
+    tmpDirs.push(dir);
+    const journal = JSON.parse(fs.readFileSync(path.resolve('drizzle/meta/_journal.json'), 'utf8'));
+    journal.entries = journal.entries.slice(0, count);
+    fs.mkdirSync(path.join(dir, 'meta'));
+    fs.writeFileSync(path.join(dir, 'meta', '_journal.json'), JSON.stringify(journal));
+    for (const entry of journal.entries as { tag: string }[]) {
+        fs.copyFileSync(
+            path.resolve('drizzle', `${entry.tag}.sql`),
+            path.join(dir, `${entry.tag}.sql`),
+        );
+    }
+    return dir;
+}
+
 afterEach(() => {
     for (const dir of tmpDirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
 });
@@ -48,5 +65,27 @@ describe('database migrations', () => {
         const second = openDb(file, path.resolve('drizzle'));
         const rows = second.all<{ name: string }>(sql`select name from groups`);
         expect(rows).toEqual([{ name: 'WG' }]);
+    });
+
+    it('turn the dark pink of the first palette into the rosa, and leave other colours alone', () => {
+        const file = tmpDbFile();
+        const before = openDb(file, migrationsUpTo(1));
+        before.run(
+            sql`insert into groups (id, name, token, created_at) values (1, 'WG', 'abc', '2026-11-12')`,
+        );
+        before.run(
+            sql`insert into members (group_id, name, color, created_at) values
+                (1, 'Rosi', '#be185d', '2026-11-12'),
+                (1, 'Karl', '#b45309', '2026-11-12')`,
+        );
+
+        const after = openDb(file, path.resolve('drizzle'));
+        const rows = after.all<{ name: string; color: string }>(
+            sql`select name, color from members order by id`,
+        );
+        expect(rows).toEqual([
+            { name: 'Rosi', color: '#ec4899' },
+            { name: 'Karl', color: '#b45309' },
+        ]);
     });
 });
