@@ -108,7 +108,7 @@ Alle Daten liegen im Ordner `data/` neben der `compose.yaml`; er gehört nicht z
 | Inhalt | Bedeutung |
 | --- | --- |
 | `data/splitti.db` | Datenbank (SQLite): Gruppen, Mitglieder, Belege, Zahlungen, Verlauf |
-| `data/images/` | Zettelbilder der gespeicherten Belege |
+| `data/images/` | Zettelbilder der gespeicherten Belege und Gruppenbilder, ein Ordner pro Gruppe |
 | `data/drafts/` | Bilder von Scans, die noch nicht gespeichert sind; werden nach einem Tag gelöscht |
 
 Eine Sicherung ist eine Kopie dieses Ordners. Am sichersten bei kurz angehaltenem Container:

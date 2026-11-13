@@ -88,4 +88,18 @@ describe('database migrations', () => {
             { name: 'Karl', color: '#b45309' },
         ]);
     });
+
+    it('add the group picture to existing groups, which start without one', () => {
+        const file = tmpDbFile();
+        const before = openDb(file, migrationsUpTo(2));
+        before.run(
+            sql`insert into groups (id, name, token, created_at) values (1, 'WG', 'abc', '2026-11-12')`,
+        );
+
+        const after = openDb(file, path.resolve('drizzle'));
+        const rows = after.all<{ name: string; image_path: string | null }>(
+            sql`select name, image_path from groups`,
+        );
+        expect(rows).toEqual([{ name: 'WG', image_path: null }]);
+    });
 });

@@ -7,6 +7,8 @@ export interface KnownGroup {
     token: string;
     /** Last known name, shown on the start screen before the server answers. */
     name: string;
+    /** Last known handle of the group picture (GroupInfoDto.image), for the same reason. */
+    image?: string | null;
     /** The member this device acts as, or null until someone picks one. */
     memberId: number | null;
     /** ISO timestamp of the last visit; the start screen lists recent groups first. */
@@ -53,12 +55,13 @@ export function knownGroup(token: string): KnownGroup | undefined {
     return knownGroups().find((group) => group.token === token);
 }
 
-/** Adds the group to this device or updates its name and visit time. */
-export function rememberGroup(token: string, name: string): void {
+/** Adds the group to this device or updates its name, picture and visit time. */
+export function rememberGroup(token: string, name: string, image: string | null = null): void {
     const existing = knownGroup(token);
     const entry: KnownGroup = {
         token,
         name,
+        image,
         memberId: existing?.memberId ?? null,
         openedAt: new Date().toISOString(),
     };

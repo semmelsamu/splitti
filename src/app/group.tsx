@@ -28,6 +28,8 @@ const OWN_NAME: Record<NameForm, string> = { nominative: 'Du', dative: 'dir', ac
 export interface GroupState {
     token: string;
     name: string;
+    /** Address of the group picture, or null without one. */
+    imageUrl: string | null;
     /** All members, including removed ones that still appear in old entries. */
     members: MemberDto[];
     /** Members that can be selected for new entries. */
@@ -68,7 +70,7 @@ export function GroupRoot({ token, children }: { token: string; children: ReactN
         try {
             const data = await api.getGroup(token);
             // Opening the link is what makes the group appear on this device.
-            rememberGroup(token, data.group.name);
+            rememberGroup(token, data.group.name, data.group.image);
             setLoad({ status: 'ready', data });
         } catch (error) {
             if (error instanceof ApiRequestError && error.status === 404)
@@ -91,6 +93,7 @@ export function GroupRoot({ token, children }: { token: string; children: ReactN
         return {
             token,
             name: data.group.name,
+            imageUrl: data.group.image ? api.groupImageUrl(token, data.group.image) : null,
             members: data.members,
             activeMembers: data.members.filter((member) => member.active),
             me,

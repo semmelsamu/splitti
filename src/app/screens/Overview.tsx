@@ -6,6 +6,7 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Dialog } from '../../components/Dialog';
 import { ErrorNote } from '../../components/ErrorNote';
+import { GroupAvatar } from '../../components/GroupAvatar';
 import { IconButton } from '../../components/IconButton';
 import { ReceiptThumb } from '../../components/ReceiptThumb';
 import { Screen } from '../../components/Screen';
@@ -57,7 +58,17 @@ export function Overview() {
 
     return (
         <Screen
-            title={group.name}
+            title={
+                // The picture only where there is one: the title bar is narrow.
+                group.imageUrl ? (
+                    <span className="flex items-center gap-2">
+                        <GroupAvatar name={group.name} src={group.imageUrl} size={32} />
+                        <span className="min-w-0 truncate">{group.name}</span>
+                    </span>
+                ) : (
+                    group.name
+                )
+            }
             // One level up from a group are the groups of this device.
             back="/"
             backLabel="Zur Startseite"

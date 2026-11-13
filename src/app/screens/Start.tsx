@@ -6,6 +6,7 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Dialog } from '../../components/Dialog';
 import { ErrorNote } from '../../components/ErrorNote';
+import { GroupAvatar } from '../../components/GroupAvatar';
 import { Hint } from '../../components/Hint';
 import { Screen } from '../../components/Screen';
 import { SectionTitle } from '../../components/SectionTitle';
@@ -36,6 +37,8 @@ export function Start() {
     const groups = useKnownGroups();
     const [summaries, setSummaries] = useState<Record<string, Summary>>({});
     const [names, setNames] = useState<Record<string, string>>({});
+    /** Handle of the group picture per group as the server has it now; null = none. */
+    const [images, setImages] = useState<Record<string, string | null>>({});
     const [joining, setJoining] = useState(false);
 
     // Member count and own balance come from the server, per group.
@@ -50,6 +53,7 @@ export function Start() {
                         [group.token]: { status: 'ready', text: summarize(group, data) },
                     }));
                     setNames((old) => ({ ...old, [group.token]: data.group.name }));
+                    setImages((old) => ({ ...old, [group.token]: data.group.image }));
                 })
                 .catch((error) => {
                     if (cancelled) return;
@@ -92,6 +96,7 @@ export function Start() {
                                         key={group.token}
                                         className="flex min-h-16 items-center gap-3 px-3.5 py-2"
                                     >
+                                        <GroupAvatar name={group.name} src={null} />
                                         <span className="flex flex-1 flex-col gap-0.5">
                                             <span className="font-semibold">{group.name}</span>
                                             <span className="text-[13px] text-muted">
@@ -107,6 +112,9 @@ export function Start() {
                                     </div>
                                 );
                             }
+                            const name = names[group.token] ?? group.name;
+                            // Until the server answers: the picture this device saw last.
+                            const image = group.token in images ? images[group.token] : group.image;
                             return (
                                 <button
                                     key={group.token}
@@ -114,10 +122,12 @@ export function Start() {
                                     onClick={() => navigate(`/g/${group.token}`)}
                                     className="flex min-h-16 cursor-pointer items-center gap-3 border-0 bg-transparent px-3.5 py-2 text-left text-[15px] text-ink"
                                 >
+                                    <GroupAvatar
+                                        name={name}
+                                        src={image ? api.groupImageUrl(group.token, image) : null}
+                                    />
                                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                                        <span className="truncate font-semibold">
-                                            {names[group.token] ?? group.name}
-                                        </span>
+                                        <span className="truncate font-semibold">{name}</span>
                                         <span className="text-[13px] text-muted">
                                             {summary.status === 'ready' && summary.text}
                                             {summary.status === 'loading' && 'Lädt …'}

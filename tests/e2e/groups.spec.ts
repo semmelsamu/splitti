@@ -1,6 +1,7 @@
 // Milestone 4: create a group, open the link on another device, choose a member.
 
 import { type Browser, expect, type Page, test } from '@playwright/test';
+import sharp from 'sharp';
 import { createGroup } from './helpers/api';
 
 /** A second device: its own browser storage, same phone format. */
@@ -164,6 +165,83 @@ test.describe('Gruppeneinstellungen', () => {
         await expect(page.getByRole('status')).toHaveText('Name gespeichert');
         await page.getByRole('button', { name: 'Zurück' }).click();
         await expect(page.getByRole('heading', { name: 'Villa Kunterbunt' })).toBeVisible();
+    });
+
+    test('Gruppenbild wählen, ändern und entfernen', async ({ page }, testInfo) => {
+        const green = testInfo.outputPath('gruen.jpg');
+        const blue = testInfo.outputPath('blau.png');
+        await sharp({ create: { width: 800, height: 600, channels: 3, background: '#2e7d32' } })
+            .jpeg()
+            .toFile(green);
+        await sharp({ create: { width: 300, height: 500, channels: 3, background: '#1565c0' } })
+            .png()
+            .toFile(blue);
+        const picture = page.getByRole('img', { name: 'Gruppenbild' });
+        const section = page.getByRole('region', { name: 'Gruppenbild' });
+
+        // Without a picture the first letter of the name stands in.
+        await expect(picture).toHaveCount(0);
+        await expect(section.locator('[data-group-avatar]')).toHaveText('W');
+
+        const choose = async (file: string, button: string) => {
+            const chooser = page.waitForEvent('filechooser');
+            await section.getByRole('button', { name: button }).click();
+            await (await chooser).setFiles(file);
+            await expect(page.getByRole('status')).toHaveText('Gruppenbild gespeichert');
+        };
+        await choose(green, 'Bild wählen');
+        await expect(picture).toBeVisible();
+        // The server cut it to a square, and it really loaded.
+        await expect
+            .poll(() =>
+                picture.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]),
+            )
+            .toEqual([512, 512]);
+        const first = await picture.getAttribute('src');
+
+        // It shows in the title bar of the group and in the list of the start page.
+        await page.getByRole('button', { name: 'Zurück' }).click();
+        const heading = page.getByRole('heading', { name: 'WG' });
+        await expect(heading.locator('img[data-group-avatar]')).toHaveAttribute(
+            'src',
+            first as string,
+        );
+        await page.getByRole('button', { name: 'Zur Startseite' }).click();
+        const entry = page.getByRole('button', { name: /^WG/ });
+        await expect(entry.locator('img[data-group-avatar]')).toHaveAttribute(
+            'src',
+            first as string,
+        );
+
+        // A new picture gets a new address, so no device keeps showing the old one.
+        await entry.click();
+        await page.getByRole('button', { name: 'Gruppeneinstellungen' }).click();
+        await choose(blue, 'Bild ändern');
+        await expect(picture).not.toHaveAttribute('src', first as string);
+
+        await section.getByRole('button', { name: 'Bild entfernen' }).click();
+        await expect(page.getByRole('status')).toHaveText('Gruppenbild entfernt');
+        await expect(picture).toHaveCount(0);
+        await expect(section.getByRole('button', { name: 'Bild wählen' })).toBeVisible();
+        await page.getByRole('button', { name: 'Zurück' }).click();
+        await expect(heading.locator('[data-group-avatar]')).toHaveCount(0);
+
+        await page.getByRole('button', { name: 'Alle Belege und Änderungsverlauf' }).click();
+        const log = page.getByRole('region', { name: 'Änderungsverlauf' });
+        await expect(log).toContainText('Du hast das Gruppenbild entfernt');
+        await expect(log).toContainText('Du hast das Gruppenbild geändert');
+    });
+
+    test('eine Datei, die kein Bild ist, wird als Gruppenbild abgelehnt', async ({
+        page,
+    }, testInfo) => {
+        const notAnImage = testInfo.outputPath('notiz.jpg');
+        (await import('node:fs')).writeFileSync(notAnImage, 'kein Bild');
+        const chooser = page.waitForEvent('filechooser');
+        await page.getByRole('button', { name: 'Bild wählen' }).click();
+        await (await chooser).setFiles(notAnImage);
+        await expect(page.getByRole('alert')).toContainText('konnte nicht gelesen werden');
+        await expect(page.getByRole('img', { name: 'Gruppenbild' })).toHaveCount(0);
     });
 
     test('Mitglied hinzufügen, umbenennen und entfernen', async ({ page }) => {

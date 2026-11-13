@@ -1,6 +1,7 @@
 import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
-// Seven tables as laid out in docs/PLAN.md ("Datenbankschema").
+// Seven tables as laid out in docs/PLAN.md ("Datenbankschema"), plus the
+// column for the group picture.
 // Money is always integer cents. Timestamps are ISO-8601 strings in UTC,
 // calendar dates are YYYY-MM-DD strings.
 
@@ -9,6 +10,9 @@ export const groups = sqliteTable('groups', {
     name: text('name').notNull(),
     token: text('token').notNull().unique(),
     createdAt: text('created_at').notNull(),
+    // The group picture, relative to the data directory; null without one.
+    // Not in the plan's schema: added on request after version 0.2.
+    imagePath: text('image_path'),
 });
 
 export const members = sqliteTable(

@@ -2,11 +2,12 @@
 // and which member this device is.
 
 import { CheckIcon, PencilIcon, XIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Dialog } from '../../components/Dialog';
 import { ErrorNote } from '../../components/ErrorNote';
+import { GroupAvatar } from '../../components/GroupAvatar';
 import { Hint } from '../../components/Hint';
 import { IconButton } from '../../components/IconButton';
 import { MemberDot } from '../../components/MemberDot';
@@ -35,6 +36,7 @@ export function Settings() {
     const [removing, setRemoving] = useState<MemberDto | null>(null);
     const [choosingIdentity, setChoosingIdentity] = useState(false);
     const [forgetting, setForgetting] = useState(false);
+    const pictureInput = useRef<HTMLInputElement>(null);
 
     /** Runs a change, shows what went wrong, and refreshes the group afterwards. */
     const run = async (action: () => Promise<unknown>, done?: string): Promise<boolean> => {
@@ -59,12 +61,19 @@ export function Settings() {
         if (result === 'unavailable') showToast('Bitte den Link von Hand kopieren');
     };
 
+    const choosePicture = (input: HTMLInputElement) => {
+        const file = input.files?.[0];
+        // The same file can be chosen again after an error.
+        input.value = '';
+        if (file) void run(() => api.setGroupImage(group.token, file), 'Gruppenbild gespeichert');
+    };
+
     if (choosingIdentity) {
         return (
             <WhoAreYou
                 token={group.token}
                 group={{
-                    group: { name: group.name, createdAt: '' },
+                    group: { name: group.name, createdAt: '', image: null },
                     members: group.members,
                     balances: [],
                 }}
@@ -83,6 +92,49 @@ export function Settings() {
         <Screen title="Gruppeneinstellungen" back={`/g/${group.token}`}>
             <div className="flex flex-col gap-6 p-4">
                 <ErrorNote>{error}</ErrorNote>
+
+                <section className="flex items-center gap-4" aria-label="Gruppenbild">
+                    <GroupAvatar
+                        name={group.name}
+                        src={group.imageUrl}
+                        size={72}
+                        alt="Gruppenbild"
+                    />
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                        <SectionTitle>Gruppenbild</SectionTitle>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <Button
+                                variant="secondary"
+                                disabled={busy}
+                                onClick={() => pictureInput.current?.click()}
+                            >
+                                {group.imageUrl ? 'Bild ändern' : 'Bild wählen'}
+                            </Button>
+                            {group.imageUrl && (
+                                <Button
+                                    variant="text"
+                                    disabled={busy}
+                                    onClick={() =>
+                                        void run(
+                                            () => api.removeGroupImage(group.token),
+                                            'Gruppenbild entfernt',
+                                        )
+                                    }
+                                >
+                                    Bild entfernen
+                                </Button>
+                            )}
+                        </div>
+                    </div>
+                    <input
+                        ref={pictureInput}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        aria-label="Gruppenbild wählen"
+                        onChange={(event) => choosePicture(event.currentTarget)}
+                    />
+                </section>
 
                 <form
                     className="flex flex-col gap-2"

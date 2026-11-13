@@ -8,6 +8,7 @@ import { MEMBER_COLOR_VALUES, memberColorName, nextMemberColor } from '../shared
 import { logChange } from './changes';
 import { type Db, schema } from './db';
 import { type Group, invalid, notFound, nowIso } from './http';
+import { groupImageVersion, removeStoredImage, saveGroupImage } from './images';
 
 const { groups, members, receipts, shares, payments, changes } = schema;
 
@@ -139,6 +140,56 @@ export function renameGroup(db: Db, group: Group, newName: string, actorId: numb
             summary: `hat die Gruppe in „${newName}“ umbenannt`,
         });
     });
+}
+
+/** What the client gets to know about a group. */
+export function groupView(group: Group) {
+    return {
+        name: group.name,
+        createdAt: group.createdAt,
+        image: groupImageVersion(group.imagePath),
+    };
+}
+
+/** Sets or replaces the picture of the group. Returns the group as it is afterwards. */
+export async function setGroupImage(
+    db: Db,
+    group: Group,
+    image: Buffer,
+    actorId: number | null,
+): Promise<Group> {
+    // The file is written first: if that fails, the database still points to the old one.
+    const imagePath = await saveGroupImage(group.id, image);
+    db.transaction((tx) => {
+        tx.update(groups).set({ imagePath }).where(eq(groups.id, group.id)).run();
+        logChange(tx, {
+            groupId: group.id,
+            memberId: actorId,
+            entity: 'group',
+            entityId: group.id,
+            action: 'image_set',
+            summary: 'hat das Gruppenbild geändert',
+        });
+    });
+    if (group.imagePath) removeStoredImage(group.imagePath);
+    return { ...group, imagePath };
+}
+
+export function removeGroupImage(db: Db, group: Group, actorId: number | null): Group {
+    if (!group.imagePath) return group;
+    db.transaction((tx) => {
+        tx.update(groups).set({ imagePath: null }).where(eq(groups.id, group.id)).run();
+        logChange(tx, {
+            groupId: group.id,
+            memberId: actorId,
+            entity: 'group',
+            entityId: group.id,
+            action: 'image_removed',
+            summary: 'hat das Gruppenbild entfernt',
+        });
+    });
+    removeStoredImage(group.imagePath);
+    return { ...group, imagePath: null };
 }
 
 export function addMember(

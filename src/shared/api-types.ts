@@ -14,8 +14,18 @@ export interface BalanceDto {
     cents: number;
 }
 
+export interface GroupInfoDto {
+    name: string;
+    createdAt: string;
+    /**
+     * Handle of the group picture, or null without one. It changes with every
+     * new picture and belongs into the address: …/image?v=<handle>.
+     */
+    image: string | null;
+}
+
 export interface GroupDto {
-    group: { name: string; createdAt: string };
+    group: GroupInfoDto;
     members: MemberDto[];
     balances: BalanceDto[];
 }

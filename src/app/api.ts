@@ -5,6 +5,7 @@ import type {
     ApiErrorDto,
     CreatedGroupDto,
     GroupDto,
+    GroupInfoDto,
     HistoryDto,
     MemberDto,
     PaymentInput,
@@ -85,11 +86,26 @@ export const api = {
     getGroup: (token: string) => request<GroupDto>(group(token), { token }),
 
     renameGroup: (token: string, name: string) =>
-        request<{ group: GroupDto['group'] }>(group(token), {
+        request<{ group: GroupInfoDto }>(group(token), {
             method: 'PATCH',
             body: { name },
             token,
         }),
+
+    /** Sets or replaces the picture of the group; the server cuts it to a square. */
+    setGroupImage: (token: string, picture: Blob) =>
+        request<{ group: GroupInfoDto }>(`${group(token)}/image`, {
+            method: 'PUT',
+            body: picture,
+            token,
+        }),
+
+    removeGroupImage: (token: string) =>
+        request<{ group: GroupInfoDto }>(`${group(token)}/image`, { method: 'DELETE', token }),
+
+    /** Address of the group picture with this handle (GroupInfoDto.image). */
+    groupImageUrl: (token: string, image: string) =>
+        `${group(token)}/image?v=${encodeURIComponent(image)}`,
 
     addMember: (token: string, name: string) =>
         request<{ member: MemberDto }>(`${group(token)}/members`, {

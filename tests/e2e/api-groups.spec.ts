@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
+import sharp from 'sharp';
 import { as, createGroup } from './helpers/api';
+
+/** A photo in landscape format, as a phone would send it. */
+function photo(background = '#2e7d32'): Promise<Buffer> {
+    return sharp({ create: { width: 800, height: 600, channels: 3, background } })
+        .jpeg()
+        .toBuffer();
+}
 
 test.describe('groups API', () => {
     test('creates a group and returns it under its token', async ({ request }) => {
@@ -203,6 +211,125 @@ test.describe('groups API', () => {
         });
         // The rename itself is allowed (the token is the credential) …
         expect(response.status()).toBe(200);
+    });
+
+    test('a new group has no picture', async ({ request }) => {
+        const { token } = await createGroup(request);
+        expect((await (await request.get(`/api/groups/${token}`)).json()).group.image).toBeNull();
+        const response = await request.get(`/api/groups/${token}/image`);
+        expect(response.status()).toBe(404);
+        expect((await response.json()).message).toBe('Diese Gruppe hat kein Bild.');
+    });
+
+    test('sets a group picture, serves it as a square, and logs it', async ({ request }) => {
+        const { token, memberId } = await createGroup(request);
+        const response = await request.put(`/api/groups/${token}/image`, {
+            data: await photo(),
+            headers: { ...as(memberId), 'Content-Type': 'image/jpeg' },
+        });
+        expect(response.status(), await response.text()).toBe(200);
+        const { image } = (await response.json()).group;
+        expect(image).toMatch(/^[0-9a-f-]{36}$/);
+        expect((await (await request.get(`/api/groups/${token}`)).json()).group.image).toBe(image);
+
+        // With its handle in the address the picture may be kept for good.
+        const picture = await request.get(`/api/groups/${token}/image?v=${image}`);
+        expect(picture.status()).toBe(200);
+        expect(picture.headers()['content-type']).toBe('image/jpeg');
+        expect(picture.headers()['cache-control']).toContain('immutable');
+        const meta = await sharp(await picture.body()).metadata();
+        expect([meta.width, meta.height]).toEqual([512, 512]);
+        // Without the handle the address is not a fixed picture.
+        const loose = await request.get(`/api/groups/${token}/image`);
+        expect(loose.status()).toBe(200);
+        expect(loose.headers()['cache-control']).toBe('no-cache');
+
+        const { changes } = await (await request.get(`/api/groups/${token}/changes`)).json();
+        expect(changes[0]).toMatchObject({
+            memberId,
+            entity: 'group',
+            action: 'image_set',
+            summary: 'hat das Gruppenbild geändert',
+        });
+    });
+
+    test('a new picture replaces the old one under a new handle', async ({ request }) => {
+        const { token, memberId } = await createGroup(request);
+        const put = async (background: string) =>
+            (
+                await (
+                    await request.put(`/api/groups/${token}/image`, {
+                        data: await photo(background),
+                        headers: { ...as(memberId), 'Content-Type': 'image/jpeg' },
+                    })
+                ).json()
+            ).group.image as string;
+        const first = await put('#c62828');
+        const second = await put('#1565c0');
+        expect(second).not.toBe(first);
+
+        // The address with the old handle is no fixed picture any more; it shows the new one.
+        const stale = await request.get(`/api/groups/${token}/image?v=${first}`);
+        expect(stale.headers()['cache-control']).toBe('no-cache');
+        const { data } = await sharp(await stale.body())
+            .raw()
+            .toBuffer({ resolveWithObject: true });
+        expect(data[2]).toBeGreaterThan(data[0] as number); // blue, not red
+    });
+
+    test('removes the group picture and logs it', async ({ request }) => {
+        const { token, memberId } = await createGroup(request);
+        await request.put(`/api/groups/${token}/image`, {
+            data: await photo(),
+            headers: { ...as(memberId), 'Content-Type': 'image/jpeg' },
+        });
+        const response = await request.delete(`/api/groups/${token}/image`, {
+            headers: as(memberId),
+        });
+        expect(response.status()).toBe(200);
+        expect((await response.json()).group.image).toBeNull();
+        expect((await request.get(`/api/groups/${token}/image`)).status()).toBe(404);
+
+        const { changes } = await (await request.get(`/api/groups/${token}/changes`)).json();
+        expect(changes[0]).toMatchObject({ summary: 'hat das Gruppenbild entfernt' });
+        // Removing what is not there changes nothing and logs nothing.
+        await request.delete(`/api/groups/${token}/image`, { headers: as(memberId) });
+        const again = await (await request.get(`/api/groups/${token}/changes`)).json();
+        expect(again.changes).toHaveLength(changes.length);
+    });
+
+    test('rejects a group picture that is no picture or empty, in German', async ({ request }) => {
+        const { token } = await createGroup(request);
+        const text = await request.put(`/api/groups/${token}/image`, {
+            data: Buffer.from('kein Bild'),
+            headers: { 'Content-Type': 'image/jpeg' },
+        });
+        expect(text.status()).toBe(400);
+        expect((await text.json()).message).toBe(
+            'Das Bild konnte nicht gelesen werden. Bitte ein JPEG- oder PNG-Foto wählen.',
+        );
+        const empty = await request.put(`/api/groups/${token}/image`, {
+            data: Buffer.alloc(0),
+            headers: { 'Content-Type': 'image/jpeg' },
+        });
+        expect(empty.status()).toBe(400);
+        expect((await empty.json()).message).toBe('Es wurde kein Bild hochgeladen.');
+        expect((await (await request.get(`/api/groups/${token}`)).json()).group.image).toBeNull();
+    });
+
+    test('the picture of one group is not reachable through another', async ({ request }) => {
+        const mine = await createGroup(request);
+        const other = await createGroup(request);
+        await request.put(`/api/groups/${mine.token}/image`, {
+            data: await photo(),
+            headers: { 'Content-Type': 'image/jpeg' },
+        });
+        expect((await request.get(`/api/groups/${other.token}/image`)).status()).toBe(404);
+        expect(
+            (
+                await request.put('/api/groups/gibt-es-nicht/image', { data: await photo() })
+            ).status(),
+        ).toBe(404);
     });
 
     test('answers malformed JSON with 400', async ({ request }) => {
