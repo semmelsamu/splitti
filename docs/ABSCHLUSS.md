@@ -107,3 +107,14 @@ Der Bericht oben beschreibt den Stand von Version 0.1. Seitdem:
 - Rückmeldungen aus dem ersten Ausprobieren umgesetzt (Issues #1 bis #8 auf GitHub, Entscheidungen Nr. 62 bis 67): Pfeil zurück zur Startseite, Zahnrad für die Gruppeneinstellungen, Farbwahl für Mitglieder aus einer festen Palette, Farbpunkte unter „Anteile“, Zettelfoto als Vorschau in der Belegliste, Pfeil am Feld „Bezahlt von“, Umschalter „Ein Betrag | Beleg mit Positionen“ in beiden Ansichten, keine Verwerfen-Abfrage beim leeren Beleg.
 - Stand der Tests danach: 185 Unit-Tests, 92 Browser-Tests, Lint und Typprüfung grün; das Image baut, und Farbwahl, Scan und Bildvorschau wurden am Container geprüft.
 - Dieser Stand ist als Version 0.2 veröffentlicht (Tag `v0.2.0`). Beide Versionen sind auf GitHub als Vorabversion (Pre-Release) markiert.
+
+### Nach Version 0.2
+
+Rückmeldungen vom 13.11.2026 aus dem Ausprobieren am Handy (Entscheidungen Nr. 68 bis 72), noch ohne neue Versionsnummer:
+
+- **Anrede:** Der Verlauf und die anderen Sätze sprechen das eigene Mitglied in der zweiten Person an („Du hast den Beleg angelegt“, „bezahlt von dir“, „Karl zahlt an dich“, „Du · bekommst 6,55 €“).
+- **Rosa:** Das Pink der Mitgliederfarben ist ein helleres Rosa; die Migration `0001_rosa` stellt vorhandene Mitglieder um.
+- **Positionen ohne Zuordnung:** Ein Beleg lässt sich speichern, auch wenn Positionen niemandem zugeordnet sind. Vorher fragt ein Dialog nach; solche Positionen zählen nicht für die Salden. Das ändert eine Regel des Plans (Nr. 70).
+- **Gruppenbilder:** Jede Gruppe kann ein Bild haben (Einstellungen, Titelleiste, Startseite); Migration `0002_group_image`, drei neue Endpunkte unter `/api/groups/:token/image`.
+- **Kamera am echten Handy**, erste Beobachtung zum offenen Punkt oben: Ohne HTTPS, direkt am Port des Rechners, öffnete der Auslöser die Galerie statt der Kamera. Der Auslöser fordert die Kamera-App an, mehr kann eine Seite nicht. Nach dem Quelltext der Browser öffnet Firefox für Android ohne Kamera-Berechtigung ohne Nachfrage die Fotoauswahl. Der Scan-Screen nennt jetzt den Grund für das fehlende Kamerabild und den Weg zur Berechtigung. Ob das die Ursache auf dem Handy war, ist dort noch nicht bestätigt; der Punkt bleibt offen, ebenso das Kamerabild über HTTPS.
+- Stand der Tests danach: 207 Unit-Tests in 14 Dateien, 107 Browser-Tests in 9 Dateien, Lint und Typprüfung grün. Die drei Migrationen liefen an einer Kopie der vorhandenen Datenbank unter `data/` ohne Verlust durch. Das Image wurde mit diesem Stand noch nicht neu gebaut.
