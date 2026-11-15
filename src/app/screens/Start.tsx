@@ -1,7 +1,8 @@
-// Screen 1: the groups this device knows (wireframe start.html).
+// Screen 1: the groups this device knows (wireframe start.html). Without the
+// server it shows them as the device remembers them.
 
 import { ChevronRightIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Dialog } from '../../components/Dialog';
@@ -13,8 +14,11 @@ import { SectionTitle } from '../../components/SectionTitle';
 import { TextField } from '../../components/TextField';
 import type { GroupDto } from '../../shared/api-types';
 import { ApiRequestError, api } from '../api';
-import { forgetGroup, type KnownGroup, useKnownGroups } from '../device';
-import { memberCountText, ownBalanceText } from '../format';
+import { removeGroupFromDevice } from '../background';
+import { onServerReached, reachability } from '../connection';
+import { type KnownGroup, useKnownGroups } from '../device';
+import { memberCountText, ownBalanceText, waitingPhotosText } from '../format';
+import { useOutbox, waitingCount } from '../outbox';
 import { navigate } from '../router';
 import { tokenFromInput } from '../share';
 
@@ -40,14 +44,36 @@ export function Start() {
     /** Handle of the group picture per group as the server has it now; null = none. */
     const [images, setImages] = useState<Record<string, string | null>>({});
     const [joining, setJoining] = useState(false);
+    const outbox = useOutbox();
+    /** Counts the returns of the server after which the groups were asked for again. */
+    const [returns, setReturns] = useState(0);
+    /** Whether a line shows what the device remembers, or nothing, instead of the server's answer. */
+    const outdated = useRef(false);
 
-    // Member count and own balance come from the server, per group.
+    useEffect(
+        () =>
+            onServerReached(() => {
+                if (!outdated.current) return;
+                outdated.current = false;
+                setReturns((count) => count + 1);
+            }),
+        [],
+    );
+
+    // Member count and own balance come from the server, per group; without
+    // the server, from what the device remembers of its last answer.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `returns` asks again when the server is back
     useEffect(() => {
         let cancelled = false;
         for (const group of groups) {
-            api.getGroup(group.token)
-                .then((data) => {
+            api.getGroupAnswer(group.token)
+                .then(({ data, storedAt }) => {
                     if (cancelled) return;
+                    if (storedAt !== null) {
+                        // The server came back while the device looked up what it remembers.
+                        if (reachability() === 'online') setReturns((count) => count + 1);
+                        else outdated.current = true;
+                    }
                     setSummaries((old) => ({
                         ...old,
                         [group.token]: { status: 'ready', text: summarize(group, data) },
@@ -58,6 +84,7 @@ export function Start() {
                 .catch((error) => {
                     if (cancelled) return;
                     const gone = error instanceof ApiRequestError && error.status === 404;
+                    if (!gone) outdated.current = true;
                     setSummaries((old) => ({
                         ...old,
                         [group.token]: { status: gone ? 'gone' : 'offline' },
@@ -67,7 +94,7 @@ export function Start() {
         return () => {
             cancelled = true;
         };
-    }, [groups]);
+    }, [groups, returns]);
 
     return (
         <Screen
@@ -105,7 +132,7 @@ export function Start() {
                                         </span>
                                         <Button
                                             variant="text"
-                                            onClick={() => forgetGroup(group.token)}
+                                            onClick={() => removeGroupFromDevice(group.token)}
                                         >
                                             Entfernen
                                         </Button>
@@ -115,6 +142,7 @@ export function Start() {
                             const name = names[group.token] ?? group.name;
                             // Until the server answers: the picture this device saw last.
                             const image = group.token in images ? images[group.token] : group.image;
+                            const waiting = waitingCount(outbox, group.token);
                             return (
                                 <button
                                     key={group.token}
@@ -134,6 +162,11 @@ export function Start() {
                                             {summary.status === 'offline' &&
                                                 'Server nicht erreichbar'}
                                         </span>
+                                        {waiting > 0 && (
+                                            <span className="text-[13px] font-semibold text-warn">
+                                                {waitingPhotosText(waiting)}
+                                            </span>
+                                        )}
                                     </span>
                                     <ChevronRightIcon size={18} />
                                 </button>

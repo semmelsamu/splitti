@@ -158,6 +158,7 @@ describe('importing a group from Spliit', () => {
                 amountCents: 4000,
                 kind: 'item',
                 memberIds: [samu, karl, rosi, toni],
+                needsReview: false,
             },
         ]);
         expect(kaufland.shares).toEqual([
@@ -170,8 +171,20 @@ describe('importing a group from Spliit', () => {
         const house = byName('Ferienhaus');
         expect(house.paidBy).toBe(karl);
         expect(house.items.map(({ id: _id, ...item }) => item)).toEqual([
-            { label: 'je 2 Anteile', amountCents: 40000, kind: 'item', memberIds: [samu, karl] },
-            { label: 'je 1 Anteil', amountCents: 20000, kind: 'item', memberIds: [rosi, toni] },
+            {
+                label: 'je 2 Anteile',
+                amountCents: 40000,
+                kind: 'item',
+                memberIds: [samu, karl],
+                needsReview: false,
+            },
+            {
+                label: 'je 1 Anteil',
+                amountCents: 20000,
+                kind: 'item',
+                memberIds: [rosi, toni],
+                needsReview: false,
+            },
         ]);
         expect(house.shares).toEqual([
             { memberId: samu, cents: 20000 },

@@ -82,6 +82,27 @@ export function adoptDraftImage(groupId: number, imageId: string): string {
 }
 
 /**
+ * Where the photo of a receipt lies whose handle the device chose itself (a
+ * photo that waited there for the server), relative to the data directory.
+ * The handle must be a UUID; anything else never touches the file system.
+ */
+export function receiptImagePathFor(groupId: number, imageId: string): string {
+    if (!IMAGE_ID.test(imageId)) {
+        throw invalid('Die Kennung des Fotos ist ungültig.');
+    }
+    return path.join('images', String(groupId), `${imageId}.jpg`);
+}
+
+/** Writes an image to a path from receiptImagePathFor or the database. */
+export function writeStoredImage(imagePath: string, jpeg: Buffer): void {
+    const root = dataDir();
+    const file = path.resolve(root, imagePath);
+    if (!file.startsWith(root + path.sep)) throw notFound('Dieses Bild gibt es nicht.');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, jpeg);
+}
+
+/**
  * A stored image: the photo of a receipt or the picture of a group. The path
  * comes from the database, never from the request.
  */

@@ -26,14 +26,17 @@ export function Settle() {
     const load = useCallback(async () => {
         try {
             setTransfers((await api.getSettlement(group.token)).transfers);
+            setError('');
         } catch (failure) {
             setError(errorMessage(failure));
         }
     }, [group.token]);
 
+    // Loaded again whenever the group is, for example when the server is back.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the signal to load again
     useEffect(() => {
         void load();
-    }, [load]);
+    }, [load, group.revision]);
 
     /** Enters a payment and refreshes proposals and balances. */
     const pay = async (from: number, to: number, amountCents: number, date: string) => {

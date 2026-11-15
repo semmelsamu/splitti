@@ -109,7 +109,8 @@ export function draftFromReceipt(receipt: ReceiptDetailDto): ReceiptDraft {
             amountCents: item.amountCents,
             kind: item.kind,
             memberIds: [...item.memberIds],
-            needsReview: false,
+            // Set on a photo that became a receipt without anyone looking at it.
+            needsReview: item.needsReview,
         })),
     };
 }

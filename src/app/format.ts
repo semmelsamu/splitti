@@ -26,6 +26,16 @@ export function formatDateTime(iso: string): string {
     )}:${pad(date.getMinutes())}`;
 }
 
+/** ISO timestamp → "12.11., 20:15" in the device's time zone, for narrow lists. */
+export function formatShortDateTime(iso: string): string {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return iso;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}., ${pad(date.getHours())}:${pad(
+        date.getMinutes(),
+    )}`;
+}
+
 /** Today as YYYY-MM-DD in the device's time zone. */
 export function todayIso(): string {
     const now = new Date();
@@ -54,4 +64,28 @@ export function ownBalanceText(cents: number): string {
 /** "1 Mitglied", "4 Mitglieder" */
 export function memberCountText(count: number): string {
     return count === 1 ? '1 Mitglied' : `${count} Mitglieder`;
+}
+
+/** "1 Foto wartet auf den Server", "3 Fotos warten auf den Server" */
+export function waitingPhotosText(count: number): string {
+    return count === 1 ? '1 Foto wartet auf den Server' : `${count} Fotos warten auf den Server`;
+}
+
+/**
+ * What is still to do on a receipt with open positions: "Nichts erkannt",
+ * "6 Positionen, noch nichts zugeordnet" or "2 von 6 Positionen offen".
+ */
+export function openPositionsText(itemCount: number, openCount: number): string {
+    if (itemCount === 0) return 'Nichts erkannt, Positionen von Hand eintragen';
+    if (openCount === itemCount) {
+        return itemCount === 1
+            ? '1 Position, noch nicht zugeordnet'
+            : `${itemCount} Positionen, noch nichts zugeordnet`;
+    }
+    return `${openCount} von ${itemCount} Positionen offen`;
+}
+
+/** Whether a receipt still waits for someone to split it. */
+export function needsSplitting(receipt: { itemCount: number; openCount: number }): boolean {
+    return receipt.itemCount === 0 || receipt.openCount > 0;
 }

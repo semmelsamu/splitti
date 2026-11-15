@@ -6,6 +6,7 @@ import { ChevronLeftIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { navigate } from '../app/router';
 import { IconButton } from './IconButton';
+import { OfflineBar } from './OfflineBar';
 
 interface ScreenProps {
     title: ReactNode;
@@ -58,6 +59,7 @@ export function Screen({
                 </Title>
                 {actions}
             </header>
+            <OfflineBar />
             {banner}
             <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
             {footer && (

@@ -102,4 +102,30 @@ describe('database migrations', () => {
         );
         expect(rows).toEqual([{ name: 'WG', image_path: null }]);
     });
+
+    it('add the mark of the recognition to existing positions, which start without it', () => {
+        const file = tmpDbFile();
+        const before = openDb(file, migrationsUpTo(3));
+        before.run(
+            sql`insert into groups (id, name, token, created_at) values (1, 'WG', 'abc', '2026-11-12')`,
+        );
+        before.run(
+            sql`insert into members (id, group_id, name, color, created_at) values
+                (1, 1, 'Samu', '#1d4ed8', '2026-11-12')`,
+        );
+        before.run(
+            sql`insert into receipts (id, group_id, paid_by, date, merchant, source, created_at) values
+                (1, 1, 1, '2026-11-12', 'Kaufland', 'scan', '2026-11-12')`,
+        );
+        before.run(
+            sql`insert into items (receipt_id, label, amount_cents, kind, position) values
+                (1, 'Salami vegan', 100, 'item', 0)`,
+        );
+
+        const after = openDb(file, path.resolve('drizzle'));
+        const rows = after.all<{ label: string; needs_review: number }>(
+            sql`select label, needs_review from items`,
+        );
+        expect(rows).toEqual([{ label: 'Salami vegan', needs_review: 0 }]);
+    });
 });

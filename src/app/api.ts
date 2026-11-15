@@ -1,5 +1,9 @@
 // The UI's only way to the server. Every call names the group by its token;
 // the member this device acts as travels in a header for the change log.
+//
+// With the server in reach every answer comes fresh from it. What it says
+// about a group is remembered on the device (answers.ts) and stands in when
+// the server is out of reach; changes always need the server.
 
 import type {
     ApiErrorDto,
@@ -16,7 +20,16 @@ import type {
     SpliitPreviewDto,
     TransferDto,
 } from '../shared/api-types';
+import { recallAnswer, rememberAnswer } from './answers';
+import {
+    fetchWithTimeout,
+    reachability,
+    reportReached,
+    reportUnreachable,
+    serverIsDown,
+} from './connection';
 import { knownGroup } from './device';
+import { isGroupPath, paths } from './paths';
 
 export class ApiRequestError extends Error {
     constructor(
@@ -36,7 +49,45 @@ interface RequestOptions {
     token?: string;
 }
 
-export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+/** An answer, and whether it is fresh. */
+export interface Answer<T> {
+    data: T;
+    /**
+     * When the device stored this answer (ISO timestamp) if it comes from the
+     * device because the server is out of reach; null if it is fresh.
+     */
+    storedAt: string | null;
+}
+
+/** In the home network the server answers in milliseconds; this is for networks that swallow requests. */
+const READ_TIMEOUT_MS = 8000;
+const WRITE_TIMEOUT_MS = 30_000;
+
+function unreachable(): ApiRequestError {
+    return new ApiRequestError(0, 'offline', 'Keine Verbindung zum Server. Bist du im Heimnetz?');
+}
+
+export async function requestAnswer<T>(
+    path: string,
+    options: RequestOptions = {},
+): Promise<Answer<T>> {
+    const method = options.method ?? 'GET';
+    /** What the server says about a group is remembered and stands in when it is out of reach. */
+    const remembered = method === 'GET' && isGroupPath(path);
+    const recall = async (): Promise<Answer<T> | null> => {
+        if (!remembered) return null;
+        const answer = await recallAnswer<T>(path);
+        return answer ? { data: answer.data, storedAt: answer.storedAt } : null;
+    };
+
+    // Known to be out of reach: show what the device has at once instead of
+    // waiting for the request to fail. The probe in connection.ts notices when
+    // the server is back.
+    if (remembered && reachability() === 'offline') {
+        const answer = await recall();
+        if (answer) return answer;
+    }
+
     const headers: Record<string, string> = {};
     let body: BodyInit | undefined;
     if (options.body instanceof Blob) {
@@ -49,18 +100,27 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     const memberId = options.token ? knownGroup(options.token)?.memberId : null;
     if (memberId) headers['X-Splitti-Member'] = String(memberId);
 
-    let response: Response;
+    let response: Response | null;
     try {
-        response = await fetch(path, { method: options.method ?? 'GET', headers, body });
-    } catch {
-        throw new ApiRequestError(
-            0,
-            'offline',
-            'Keine Verbindung zum Server. Bist du im Heimnetz?',
+        response = await fetchWithTimeout(
+            path,
+            { method, headers, body },
+            remembered ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS,
         );
+        // A proxy that answers for a server that is down.
+        if (serverIsDown(response.status)) response = null;
+    } catch {
+        response = null;
     }
+    if (!response) {
+        reportUnreachable();
+        const answer = await recall();
+        if (answer) return answer;
+        throw unreachable();
+    }
+    reportReached();
 
-    if (response.status === 204) return undefined as T;
+    if (response.status === 204) return { data: undefined as T, storedAt: null };
     let data: unknown;
     try {
         data = await response.json();
@@ -75,10 +135,15 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
             error?.message ?? 'Das hat nicht geklappt. Versuch es noch einmal.',
         );
     }
-    return data as T;
+    if (remembered) void rememberAnswer(path, data);
+    return { data: data as T, storedAt: null };
 }
 
-const group = (token: string) => `/api/groups/${encodeURIComponent(token)}`;
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    return (await requestAnswer<T>(path, options)).data;
+}
+
+const group = paths.group;
 
 export const api = {
     createGroup: (input: { name: string; ownName: string; members: string[] }) =>
@@ -100,6 +165,9 @@ export const api = {
 
     getGroup: (token: string) => request<GroupDto>(group(token), { token }),
 
+    /** The group, and whether the answer is fresh or what the device remembers. */
+    getGroupAnswer: (token: string) => requestAnswer<GroupDto>(group(token), { token }),
+
     renameGroup: (token: string, name: string) =>
         request<{ group: GroupInfoDto }>(group(token), {
             method: 'PATCH',
@@ -119,8 +187,7 @@ export const api = {
         request<{ group: GroupInfoDto }>(`${group(token)}/image`, { method: 'DELETE', token }),
 
     /** Address of the group picture with this handle (GroupInfoDto.image). */
-    groupImageUrl: (token: string, image: string) =>
-        `${group(token)}/image?v=${encodeURIComponent(image)}`,
+    groupImageUrl: paths.groupImage,
 
     addMember: (token: string, name: string) =>
         request<{ member: MemberDto }>(`${group(token)}/members`, {
@@ -141,10 +208,10 @@ export const api = {
         }),
 
     listReceipts: (token: string) =>
-        request<{ receipts: ReceiptSummaryDto[] }>(`${group(token)}/receipts`, { token }),
+        request<{ receipts: ReceiptSummaryDto[] }>(paths.receipts(token), { token }),
 
     getReceipt: (token: string, id: number) =>
-        request<ReceiptDetailDto>(`${group(token)}/receipts/${id}`, { token }),
+        request<ReceiptDetailDto>(paths.receipt(token, id), { token }),
 
     createReceipt: (token: string, input: ReceiptInput) =>
         request<{ id: number }>(`${group(token)}/receipts`, { method: 'POST', body: input, token }),
@@ -165,10 +232,10 @@ export const api = {
             token,
         }),
 
-    getHistory: (token: string) => request<HistoryDto>(`${group(token)}/changes`, { token }),
+    getHistory: (token: string) => request<HistoryDto>(paths.changes(token), { token }),
 
     getSettlement: (token: string) =>
-        request<{ transfers: TransferDto[] }>(`${group(token)}/settlement`, { token }),
+        request<{ transfers: TransferDto[] }>(paths.settlement(token), { token }),
 
     createPayment: (token: string, input: PaymentInput) =>
         request<{ id: number }>(`${group(token)}/payments`, { method: 'POST', body: input, token }),
@@ -177,11 +244,10 @@ export const api = {
         request<{ ok: true }>(`${group(token)}/payments/${id}`, { method: 'DELETE', token }),
 
     /** Address of the photo of a saved receipt. */
-    receiptImageUrl: (token: string, id: number) => `${group(token)}/receipts/${id}/image`,
+    receiptImageUrl: paths.receiptImage,
 
     /** Address of a small version of that photo, for lists. */
-    receiptThumbUrl: (token: string, id: number) =>
-        `${group(token)}/receipts/${id}/image?size=small`,
+    receiptThumbUrl: paths.receiptThumb,
 
     /** Address of the photo of a scan that is not saved yet. */
     draftImageUrl: (token: string, imageId: string) =>
@@ -210,15 +276,17 @@ export function uploadScan(
             if (event.lengthComputable) onUploaded(event.loaded / event.total);
         };
         xhr.upload.onload = () => onUploaded(1);
-        xhr.onerror = () =>
-            reject(
-                new ApiRequestError(
-                    0,
-                    'offline',
-                    'Keine Verbindung zum Server. Bist du im Heimnetz?',
-                ),
-            );
+        xhr.onerror = () => {
+            reportUnreachable();
+            reject(unreachable());
+        };
         xhr.onload = () => {
+            if (serverIsDown(xhr.status)) {
+                reportUnreachable();
+                reject(unreachable());
+                return;
+            }
+            reportReached();
             const data = xhr.response as (ScanDto & Partial<ApiErrorDto>) | null;
             if (xhr.status >= 200 && xhr.status < 300 && data) {
                 resolve(data);

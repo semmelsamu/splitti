@@ -8,6 +8,8 @@ import { Dialog } from '../../components/Dialog';
 import { ErrorNote } from '../../components/ErrorNote';
 import { GroupAvatar } from '../../components/GroupAvatar';
 import { IconButton } from '../../components/IconButton';
+import { OpenBadge } from '../../components/OpenBadge';
+import { PendingPhotos } from '../../components/PendingPhotos';
 import { ReceiptThumb } from '../../components/ReceiptThumb';
 import { Screen } from '../../components/Screen';
 import { SectionTitle } from '../../components/SectionTitle';
@@ -15,7 +17,13 @@ import { useToast } from '../../components/useToast';
 import type { ReceiptSummaryDto } from '../../shared/api-types';
 import { api, errorMessage } from '../api';
 import { clearManualEntry } from '../draft';
-import { balanceText, formatEuro } from '../format';
+import {
+    balanceText,
+    formatEuro,
+    formatShortDate,
+    needsSplitting,
+    openPositionsText,
+} from '../format';
 import { useGroup } from '../group';
 import { receiptMeta } from '../members';
 import { navigate } from '../router';
@@ -23,6 +31,8 @@ import { invitationLink, shareInvitation } from '../share';
 
 /** How many receipts the overview shows; the rest is one tap away. */
 const LATEST = 3;
+/** How many receipts with open positions it lists; the others are marked under "Alle Belege". */
+const OPEN = 5;
 
 export function Overview() {
     const group = useGroup();
@@ -31,11 +41,16 @@ export function Overview() {
     const [receipts, setReceipts] = useState<ReceiptSummaryDto[] | null>(null);
     const [error, setError] = useState('');
 
+    // Loaded again whenever the group is: the server came back, or a waiting
+    // photo became a receipt. The list on the screen stays until the new one is there.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the signal to load again
     useEffect(() => {
         let cancelled = false;
         api.listReceipts(group.token)
             .then((list) => {
-                if (!cancelled) setReceipts(list.receipts.filter((receipt) => !receipt.deletedAt));
+                if (cancelled) return;
+                setReceipts(list.receipts.filter((receipt) => !receipt.deletedAt));
+                setError('');
             })
             .catch((failure) => {
                 if (!cancelled) setError(errorMessage(failure));
@@ -43,7 +58,10 @@ export function Overview() {
         return () => {
             cancelled = true;
         };
-    }, [group.token]);
+    }, [group.token, group.revision]);
+
+    /** Receipts that still wait for someone to split them, newest first. */
+    const open = receipts?.filter(needsSplitting) ?? [];
 
     const share = async () => {
         const result = await shareInvitation(group.token, group.name);
@@ -145,6 +163,55 @@ export function Overview() {
                     </Card>
                 </section>
 
+                <PendingPhotos token={group.token} />
+
+                {open.length > 0 && (
+                    <section className="flex flex-col gap-2" aria-label="Noch aufzuteilen">
+                        <SectionTitle>Noch aufzuteilen</SectionTitle>
+                        <Card>
+                            {open.slice(0, OPEN).map((receipt) => (
+                                <button
+                                    key={receipt.id}
+                                    type="button"
+                                    // Straight to where the positions are assigned.
+                                    onClick={() =>
+                                        navigate(`/g/${group.token}/beleg/${receipt.id}/bearbeiten`)
+                                    }
+                                    className="flex min-h-16 cursor-pointer items-center gap-3 border-0 bg-transparent px-3.5 py-2 text-left text-[15px] text-ink"
+                                >
+                                    <ReceiptThumb
+                                        src={
+                                            receipt.hasImage
+                                                ? api.receiptThumbUrl(group.token, receipt.id)
+                                                : null
+                                        }
+                                    />
+                                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                                        <span className="truncate font-medium">
+                                            {receipt.merchant}
+                                        </span>
+                                        <span className="text-[13px] text-muted">
+                                            {formatShortDate(receipt.date)} ·{' '}
+                                            {openPositionsText(
+                                                receipt.itemCount,
+                                                receipt.openCount,
+                                            )}
+                                        </span>
+                                    </span>
+                                    <span className="font-semibold">
+                                        {formatEuro(receipt.totalCents)}
+                                    </span>
+                                </button>
+                            ))}
+                        </Card>
+                        {open.length > OPEN && (
+                            <p className="m-0 text-[13px] text-muted">
+                                Und {open.length - OPEN} weitere, markiert unter „Alle Belege“.
+                            </p>
+                        )}
+                    </section>
+                )}
+
                 <section className="flex flex-col gap-2" aria-label="Letzte Belege">
                     <SectionTitle>Letzte Belege</SectionTitle>
                     <ErrorNote>{error}</ErrorNote>
@@ -180,6 +247,10 @@ export function Overview() {
                                             {receiptMeta(group, receipt)}
                                         </span>
                                     </span>
+                                    <OpenBadge
+                                        itemCount={receipt.itemCount}
+                                        openCount={receipt.openCount}
+                                    />
                                     <span className="font-semibold">
                                         {formatEuro(receipt.totalCents)}
                                     </span>

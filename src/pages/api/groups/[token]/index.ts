@@ -1,21 +1,10 @@
-import { groupBalances } from '../../../../server/balances';
-import {
-    groupView,
-    listMembers,
-    memberView,
-    renameGroup,
-    renameGroupShape,
-} from '../../../../server/groups';
+import { groupView, renameGroup, renameGroupShape } from '../../../../server/groups';
 import { groupRoute, json, readJson } from '../../../../server/http';
+import { groupState } from '../../../../server/snapshot';
 
 // GET /api/groups/:token: the group, its members and their balances.
 export const GET = groupRoute(({ db, group }) => {
-    const balances = groupBalances(db, group.id);
-    return json({
-        group: groupView(group),
-        members: listMembers(db, group.id).map(memberView),
-        balances: [...balances.entries()].map(([memberId, cents]) => ({ memberId, cents })),
-    });
+    return json(groupState(db, group));
 });
 
 // PATCH /api/groups/:token: rename the group.

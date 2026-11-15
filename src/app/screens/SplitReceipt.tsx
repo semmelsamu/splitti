@@ -211,7 +211,10 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
             ? draft.recognized === 0
                 ? 'Nichts erkannt – trag die Positionen von Hand ein'
                 : `${draft.recognized} ${draft.recognized === 1 ? 'Position' : 'Positionen'} erkannt`
-            : `${draft.items.length} ${draft.items.length === 1 ? 'Position' : 'Positionen'}`;
+            : // A photo that waited on a device and on which nothing was recognised.
+              draft.items.length === 0 && draft.source === 'scan'
+              ? 'Nichts erkannt – trag die Positionen von Hand ein'
+              : `${draft.items.length} ${draft.items.length === 1 ? 'Position' : 'Positionen'}`;
 
     // --- several positions at once ---------------------------------------------
     const markedItems = marked ? draft.items.filter((item) => marked.has(item.key)) : [];

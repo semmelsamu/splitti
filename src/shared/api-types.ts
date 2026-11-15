@@ -88,6 +88,20 @@ export interface ScanItemDto {
     needsReview: boolean;
 }
 
+/**
+ * Result of PUT …/scan/:imageId: a photo that waited on a device is now a
+ * receipt whose positions are still open.
+ */
+export interface SavedScanDto {
+    receiptId: number;
+    /** False if this photo had already become a receipt: the upload was a repetition. */
+    created: boolean;
+    merchant: string;
+    totalCents: number;
+    /** How many positions were recognised; 0 if nothing usable was found. */
+    itemCount: number;
+}
+
 /** A position as sent when saving a receipt. */
 export interface ItemInput {
     /** Id of the existing position when changing a receipt; omitted for new ones. */
@@ -123,6 +137,10 @@ export interface ReceiptSummaryDto {
      */
     totalCents: number;
     hasImage: boolean;
+    /** Number of positions. 0 only for a queued photo on which nothing was recognised. */
+    itemCount: number;
+    /** Number of positions nobody is selected for: what is still to be split. */
+    openCount: number;
     createdAt: string;
     /** ISO timestamp if the receipt is deleted (and can be restored). */
     deletedAt: string | null;
@@ -135,6 +153,12 @@ export interface ItemDto {
     kind: ItemKind;
     /** Empty for a position nobody is selected for. */
     memberIds: number[];
+    /**
+     * The recognition was unsure about this line, and the receipt was saved
+     * without anyone looking at it (a photo queued on a device). Saving the
+     * receipt by hand clears it.
+     */
+    needsReview: boolean;
 }
 
 export interface ChangeDto {
@@ -184,4 +208,17 @@ export interface PaymentDto extends PaymentInput {
 export interface HistoryDto {
     changes: ChangeDto[];
     payments: PaymentDto[];
+}
+
+/**
+ * GET …/snapshot: everything about a group in one answer, so that a device can
+ * show the group without the server. Each part is what the endpoint of its own
+ * would answer.
+ */
+export interface GroupSnapshotDto {
+    group: GroupDto;
+    /** All receipts in full, newest first, deleted ones included. */
+    receipts: ReceiptDetailDto[];
+    history: HistoryDto;
+    transfers: TransferDto[];
 }

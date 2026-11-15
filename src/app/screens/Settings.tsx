@@ -18,8 +18,10 @@ import { useToast } from '../../components/useToast';
 import type { MemberDto } from '../../shared/api-types';
 import { MEMBER_COLORS } from '../../shared/member-colors';
 import { api, errorMessage } from '../api';
-import { forgetGroup, setIdentity } from '../device';
+import { removeGroupFromDevice } from '../background';
+import { setIdentity } from '../device';
 import { useGroup } from '../group';
+import { useOutbox, waitingCount } from '../outbox';
 import { navigate } from '../router';
 import { invitationLink, shareInvitation } from '../share';
 import { WhoAreYou } from './WhoAreYou';
@@ -36,6 +38,8 @@ export function Settings() {
     const [removing, setRemoving] = useState<MemberDto | null>(null);
     const [choosingIdentity, setChoosingIdentity] = useState(false);
     const [forgetting, setForgetting] = useState(false);
+    /** Photos of this group that wait on the device and would go with the group. */
+    const waiting = waitingCount(useOutbox(), group.token);
     const pictureInput = useRef<HTMLInputElement>(null);
 
     /** Runs a change, shows what went wrong, and refreshes the group afterwards. */
@@ -362,10 +366,17 @@ export function Settings() {
                         Geräts. Mit dem Einladungslink kommst du wieder hinein; heb ihn auf, bevor
                         du die Gruppe entfernst.
                     </p>
+                    {waiting > 0 && (
+                        <p className="m-0 text-sm font-semibold text-warn">
+                            {waiting === 1
+                                ? 'Ein vorgemerktes Foto dieser Gruppe ist noch nicht hochgeladen und geht dabei verloren.'
+                                : `${waiting} vorgemerkte Fotos dieser Gruppe sind noch nicht hochgeladen und gehen dabei verloren.`}
+                        </p>
+                    )}
                     <Button
                         onClick={() => {
                             setIdentity(group.token, null);
-                            forgetGroup(group.token);
+                            removeGroupFromDevice(group.token);
                             navigate('/', { replace: true });
                         }}
                     >

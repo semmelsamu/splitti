@@ -7,6 +7,7 @@ import { Card } from '../../components/Card';
 import { Dialog } from '../../components/Dialog';
 import { ErrorNote } from '../../components/ErrorNote';
 import { Loading } from '../../components/Loading';
+import { OpenBadge } from '../../components/OpenBadge';
 import { Screen } from '../../components/Screen';
 import { SectionTitle } from '../../components/SectionTitle';
 import type { ChangeDto, PaymentDto, ReceiptSummaryDto } from '../../shared/api-types';
@@ -34,14 +35,17 @@ export function History() {
             setReceipts(receiptList.receipts);
             setChanges(history.changes);
             setPayments(history.payments);
+            setError('');
         } catch (failure) {
             setError(errorMessage(failure));
         }
     }, [group.token]);
 
+    // Loaded again whenever the group is, for example when the server is back.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the signal to load again
     useEffect(() => {
         void load();
-    }, [load]);
+    }, [load, group.revision]);
 
     const restore = async (receiptId: number) => {
         setBusy(true);
@@ -107,6 +111,12 @@ export function History() {
                                                     {receiptMeta(group, receipt)}
                                                 </span>
                                             </span>
+                                            {!receipt.deletedAt && (
+                                                <OpenBadge
+                                                    itemCount={receipt.itemCount}
+                                                    openCount={receipt.openCount}
+                                                />
+                                            )}
                                             <span
                                                 className={`font-semibold ${receipt.deletedAt ? 'text-muted' : ''}`}
                                             >

@@ -8,7 +8,13 @@ import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { formatEuro } from '../core/money';
 import { splitReceipt } from '../core/split';
-import type { ChangeDto, ItemDto, ReceiptDetailDto, ReceiptSummaryDto } from '../shared/api-types';
+import type {
+    ChangeDto,
+    ItemDto,
+    ReceiptDetailDto,
+    ReceiptSummaryDto,
+    ScanItemDto,
+} from '../shared/api-types';
 import { receiptRotations } from './balances';
 import { logChange } from './changes';
 import { type Db, schema } from './db';
@@ -164,6 +170,84 @@ export function createReceipt(
     });
 }
 
+export interface ScannedReceiptInput {
+    /** Who took the photo; the payer until someone says otherwise. */
+    paidBy: number;
+    /** YYYY-MM-DD */
+    date: string;
+    merchant: string;
+    detectedTotalCents: number | null;
+    /** Where the photo already lies, relative to the data directory. */
+    imagePath: string;
+    items: ScanItemDto[];
+}
+
+/**
+ * Saves what the recognition found on a photo as a receipt whose positions are
+ * all still open, without anyone having looked at it. This is how a photo that
+ * waited on a device arrives (see docs/DECISIONS.md).
+ *
+ * Unlike a receipt saved by hand it may have no positions at all (nothing was
+ * recognised) or positions without a price (the price was unreadable). Nobody
+ * bears an open position, so such a receipt moves no balance. It cannot be
+ * saved again through updateReceipt until it has positions and prices.
+ */
+export function createScannedReceipt(
+    db: Db,
+    group: Group,
+    input: ScannedReceiptInput,
+    actorId: number | null,
+): number {
+    return db.transaction((tx) => {
+        const receipt = tx
+            .insert(receipts)
+            .values({
+                groupId: group.id,
+                paidBy: input.paidBy,
+                date: input.date,
+                merchant: input.merchant,
+                detectedTotalCents: input.detectedTotalCents,
+                imagePath: input.imagePath,
+                source: 'scan',
+                createdBy: actorId,
+                createdAt: nowIso(),
+            })
+            .returning({ id: receipts.id })
+            .get();
+        input.items.forEach((item, position) => {
+            tx.insert(items)
+                .values({
+                    receiptId: receipt.id,
+                    label: item.label,
+                    amountCents: item.amountCents,
+                    kind: item.kind,
+                    position,
+                    needsReview: item.needsReview,
+                })
+                .run();
+        });
+        logChange(tx, {
+            groupId: group.id,
+            memberId: actorId,
+            entity: 'receipt',
+            entityId: receipt.id,
+            action: 'created',
+            summary: 'hat den Beleg aus einem vorgemerkten Foto angelegt',
+        });
+        return receipt.id;
+    });
+}
+
+/** The receipt of this group that carries this image, deleted or not. */
+export function findReceiptByImage(db: Db, group: Group, imagePath: string): number | null {
+    const row = db
+        .select({ id: receipts.id })
+        .from(receipts)
+        .where(and(eq(receipts.groupId, group.id), eq(receipts.imagePath, imagePath)))
+        .get();
+    return row?.id ?? null;
+}
+
 interface StoredItem extends ItemDto {
     position: number;
 }
@@ -204,6 +288,7 @@ function loadItems(db: Db, receiptIds: readonly number[]): Map<number, StoredIte
             amountCents: row.amountCents,
             kind: row.kind,
             memberIds: membersByItem.get(row.id) ?? [],
+            needsReview: row.needsReview,
             position: row.position,
         };
         const list = result.get(row.receiptId);
@@ -222,6 +307,8 @@ function summary(row: ReceiptRow, list: readonly ItemDto[]): ReceiptSummaryDto {
         paidBy: row.paidBy,
         totalCents: list.reduce((sum, item) => sum + item.amountCents, 0),
         hasImage: row.imagePath !== null,
+        itemCount: list.length,
+        openCount: list.filter((item) => item.memberIds.length === 0).length,
         createdAt: row.createdAt,
         deletedAt: row.deletedAt,
     };
@@ -242,23 +329,38 @@ export function listReceipts(db: Db, group: Group): ReceiptSummaryDto[] {
     return rows.map((row) => summary(row, itemsByReceipt.get(row.id) ?? []));
 }
 
+const changeColumns = {
+    id: changes.id,
+    memberId: changes.memberId,
+    at: changes.at,
+    entity: changes.entity,
+    entityId: changes.entityId,
+    action: changes.action,
+    summary: changes.summary,
+};
+
+/** The receipt in full: positions, what each member bears, and its history. */
+function detail(
+    row: ReceiptRow,
+    stored: readonly StoredItem[],
+    rotation: number,
+    history: ChangeDto[],
+): ReceiptDetailDto {
+    const list = stored.map(({ position: _position, ...item }) => item);
+    const split = splitReceipt(list, rotation);
+    return {
+        ...summary(row, list),
+        detectedTotalCents: row.detectedTotalCents,
+        items: list,
+        shares: [...split.entries()].map(([memberId, cents]) => ({ memberId, cents })),
+        history,
+    };
+}
+
 export function getReceipt(db: Db, group: Group, receiptId: number): ReceiptDetailDto {
     const row = getReceiptRow(db, group, receiptId);
-    const list = (loadItems(db, [row.id]).get(row.id) ?? []).map(
-        ({ position: _position, ...item }) => item,
-    );
-    const rotation = receiptRotations(db, group.id).get(row.id) ?? 0;
-    const split = splitReceipt(list, rotation);
     const history: ChangeDto[] = db
-        .select({
-            id: changes.id,
-            memberId: changes.memberId,
-            at: changes.at,
-            entity: changes.entity,
-            entityId: changes.entityId,
-            action: changes.action,
-            summary: changes.summary,
-        })
+        .select(changeColumns)
         .from(changes)
         .where(
             and(
@@ -269,14 +371,51 @@ export function getReceipt(db: Db, group: Group, receiptId: number): ReceiptDeta
         )
         .orderBy(asc(changes.id))
         .all();
-
-    return {
-        ...summary(row, list),
-        detectedTotalCents: row.detectedTotalCents,
-        items: list,
-        shares: [...split.entries()].map(([memberId, cents]) => ({ memberId, cents })),
+    return detail(
+        row,
+        loadItems(db, [row.id]).get(row.id) ?? [],
+        receiptRotations(db, group.id).get(row.id) ?? 0,
         history,
-    };
+    );
+}
+
+/**
+ * Every receipt of the group in full, in the order of listReceipts. Each entry
+ * is what getReceipt answers for it; reading them together keeps the number of
+ * queries small however many receipts there are.
+ */
+export function listReceiptDetails(db: Db, group: Group): ReceiptDetailDto[] {
+    const rows = db
+        .select()
+        .from(receipts)
+        .where(eq(receipts.groupId, group.id))
+        .orderBy(desc(receipts.date), desc(receipts.id))
+        .all();
+    const itemsByReceipt = loadItems(
+        db,
+        rows.map((row) => row.id),
+    );
+    const rotations = receiptRotations(db, group.id);
+    const historyByReceipt = new Map<number, ChangeDto[]>();
+    const changeRows = db
+        .select(changeColumns)
+        .from(changes)
+        .where(and(eq(changes.groupId, group.id), eq(changes.entity, 'receipt')))
+        .orderBy(asc(changes.id))
+        .all();
+    for (const change of changeRows) {
+        const list = historyByReceipt.get(change.entityId);
+        if (list) list.push(change);
+        else historyByReceipt.set(change.entityId, [change]);
+    }
+    return rows.map((row) =>
+        detail(
+            row,
+            itemsByReceipt.get(row.id) ?? [],
+            rotations.get(row.id) ?? 0,
+            historyByReceipt.get(row.id) ?? [],
+        ),
+    );
 }
 
 /** Path of the receipt's image relative to the data directory. */
@@ -428,6 +567,8 @@ export function updateReceipt(
                     amountCents: item.amountCents,
                     kind: item.kind,
                     position,
+                    // Whoever saves the receipt has seen the marks of the recognition.
+                    needsReview: false,
                 })
                 .where(eq(items.id, item.id))
                 .run();

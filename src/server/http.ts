@@ -31,12 +31,28 @@ export function json(data: unknown, status = 200): Response {
     });
 }
 
+/**
+ * Reads what is left of the request body. An answer that goes out while the
+ * client is still uploading breaks the connection, and the client sees a
+ * network error instead of the answer: a photo refused with a reason would
+ * look like a server that is out of reach.
+ */
+export async function drainBody(request: Request): Promise<void> {
+    if (request.bodyUsed || !request.body) return;
+    try {
+        await request.arrayBuffer();
+    } catch {
+        // The upload broke off or was too large; there is nothing left to wait for.
+    }
+}
+
 /** Wraps an endpoint: thrown errors become JSON answers instead of HTML error pages. */
 export function route(handler: (context: APIContext) => Response | Promise<Response>): APIRoute {
     return async (context) => {
         try {
             return await handler(context);
         } catch (error) {
+            await drainBody(context.request);
             if (error instanceof ApiError) {
                 return json({ error: error.code, message: error.message }, error.status);
             }

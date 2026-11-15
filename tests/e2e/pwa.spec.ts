@@ -2,29 +2,24 @@
 // fits a phone.
 
 import path from 'node:path';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { createGroup } from './helpers/api';
 import { spliitExport } from './helpers/spliit';
-import { assign, openGroupAs, positions, scanFromGallery } from './helpers/ui';
+import {
+    assign,
+    expectNoSidewaysScroll,
+    expectTouchTargets,
+    openGroupAs,
+    positions,
+    scanFromGallery,
+    serviceWorkerInCharge,
+    shellKept,
+} from './helpers/ui';
 
 /** Width and height from the header of a PNG file. */
 function pngSize(file: Buffer): { width: number; height: number } {
     expect(file.subarray(1, 4).toString('latin1')).toBe('PNG');
     return { width: file.readUInt32BE(16), height: file.readUInt32BE(20) };
-}
-
-/** Waits until the service worker is active and controls the page. */
-async function serviceWorkerInCharge(page: Page): Promise<void> {
-    await page.evaluate(async () => {
-        await navigator.serviceWorker.ready;
-        if (!navigator.serviceWorker.controller) {
-            await new Promise<void>((resolve) => {
-                navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {
-                    once: true,
-                });
-            });
-        }
-    });
 }
 
 test.describe('Installierbarkeit', () => {
@@ -122,7 +117,8 @@ test.describe('Installierbarkeit', () => {
 });
 
 test.describe('ohne Verbindung', () => {
-    test('die App startet, zeigt die bekannten Gruppen und sagt, dass der Server fehlt', async ({
+    // What works without the server in detail: tests/e2e/offline.spec.ts.
+    test('die App startet und zeigt die bekannten Gruppen, wie das Gerät sie zuletzt gesehen hat', async ({
         page,
         context,
         request,
@@ -133,37 +129,52 @@ test.describe('ohne Verbindung', () => {
         await expect(page.getByRole('button', { name: /WG/ })).toContainText('2 Mitglieder');
         await serviceWorkerInCharge(page);
         // Give the worker a moment to store what the page handed over.
-        await expect
-            .poll(() =>
-                page.evaluate(async () => {
-                    const names = await caches.keys();
-                    const cache = await caches.open(
-                        names.find((name) => name.startsWith('splitti-')) ?? 'none',
-                    );
-                    return (await cache.keys()).filter((entry) => entry.url.includes('/_astro/'))
-                        .length;
-                }),
-            )
-            .toBeGreaterThan(0);
+        await shellKept(page);
 
         await context.setOffline(true);
         await page.reload();
         await expect(page.getByRole('heading', { name: 'Splitti' })).toBeVisible();
+        // The group is there with what the device remembers, and the app says that the server is missing.
         await expect(page.getByRole('button', { name: /WG/ })).toContainText(
-            'Server nicht erreichbar',
+            '2 Mitglieder · ausgeglichen',
+        );
+        await expect(page.getByTestId('offline-bar')).toContainText('Keine Verbindung zum Server');
+
+        // Inside the group too, with the time the data is from.
+        await page.getByRole('button', { name: /WG/ }).click();
+        await expect(page.getByRole('region', { name: 'Salden' })).toBeVisible();
+        await expect(page.getByTestId('offline-bar')).toContainText(
+            /Keine Verbindung zum Server · Stand vom \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}/,
         );
 
-        // Inside a group nothing is shown from memory; the app says what is wrong.
-        await page.getByRole('button', { name: /WG/ }).click();
-        await expect(page.getByRole('alert')).toContainText('Keine Verbindung zum Server');
-        await expect(page.getByRole('button', { name: 'Erneut versuchen' })).toBeVisible();
-
+        // With the server back the note goes by itself.
         await context.setOffline(false);
-        await page.getByRole('button', { name: 'Erneut versuchen' }).click();
+        await expect(page.getByTestId('offline-bar')).toHaveCount(0);
         await expect(page.getByRole('region', { name: 'Salden' })).toBeVisible();
     });
 
-    test('Daten kommen immer vom Server, nie aus dem Speicher des Geräts', async ({
+    test('eine Gruppe, die das Gerät nie geladen hat, öffnet sich erst mit dem Server', async ({
+        page,
+        context,
+        request,
+    }) => {
+        await page.goto('/');
+        await serviceWorkerInCharge(page);
+        await shellKept(page);
+        const { token } = await createGroup(request, 'WG', ['Samu', 'Karl']);
+
+        await context.setOffline(true);
+        await page.goto(`/g/${token}`);
+        // Nothing to show from memory; the app says what is wrong.
+        await expect(page.getByRole('alert')).toContainText('Keine Verbindung zum Server');
+        await expect(page.getByRole('button', { name: 'Erneut versuchen' })).toBeVisible();
+
+        // It loads by itself as soon as the server is back.
+        await context.setOffline(false);
+        await expect(page.getByRole('heading', { name: 'Wer bist du?' })).toBeVisible();
+    });
+
+    test('mit Verbindung kommt jeder Stand frisch vom Server, nicht aus dem Speicher des Geräts', async ({
         page,
         request,
     }) => {
@@ -176,7 +187,11 @@ test.describe('ohne Verbindung', () => {
         await request.patch(`/api/groups/${token}`, { data: { name: 'Neuer Name' } });
         await page.reload();
         await expect(page.getByRole('heading', { name: 'Neuer Name' })).toBeVisible();
+        // The old name is not even shown for a moment while the new one loads.
+        await expect(page.getByTestId('offline-bar')).toHaveCount(0);
 
+        // The service worker keeps the app shell and pictures, never data of the
+        // API: what the device remembers of that lies with the app, with its age.
         const kept = await page.evaluate(async () => {
             const urls: string[] = [];
             for (const name of await caches.keys()) {
@@ -186,52 +201,13 @@ test.describe('ohne Verbindung', () => {
             return urls;
         });
         expect(kept.length).toBeGreaterThan(0);
-        expect(kept.filter((url) => url.startsWith('/api/'))).toEqual([]);
+        expect(kept.filter((url) => url.startsWith('/api/') && !url.endsWith('/image'))).toEqual(
+            [],
+        );
     });
 });
 
 test.describe('Bedienung im Handy-Format', () => {
-    /** Nothing may be wider than the screen. */
-    async function expectNoSidewaysScroll(page: Page, where: string): Promise<void> {
-        const overflow = await page.evaluate(() => {
-            const root = document.documentElement;
-            return root.scrollWidth - root.clientWidth;
-        });
-        expect(overflow, `${where}: seitliches Scrollen`).toBeLessThanOrEqual(0);
-    }
-
-    /** Buttons, links in lists, fields: at least 44 px tall, as on the wireframes. */
-    async function expectTouchTargets(page: Page, where: string): Promise<void> {
-        const small = await page.evaluate(() => {
-            const found: string[] = [];
-            const controls = document.querySelectorAll<HTMLElement>(
-                'button, a[href], input:not([type="hidden"]):not([type="file"]), select',
-            );
-            for (const control of controls) {
-                const box = control.getBoundingClientRect();
-                if (box.width === 0 || box.height === 0) continue; // not shown
-                // A checkbox sits inside a label of full size; a link inside a sentence is text.
-                if (control instanceof HTMLInputElement && control.type === 'checkbox') {
-                    const label = control.closest('label')?.getBoundingClientRect();
-                    if (label && label.height >= 44 && label.width >= 44) continue;
-                }
-                if (
-                    control instanceof HTMLAnchorElement &&
-                    getComputedStyle(control).display === 'inline'
-                )
-                    continue;
-                // The invisible backdrop button of a sheet covers the screen; skip nothing else.
-                if (box.height < 44 || box.width < 44) {
-                    found.push(
-                        `${control.tagName.toLowerCase()} „${(control.getAttribute('aria-label') ?? control.textContent ?? '').trim().slice(0, 30)}“ ${Math.round(box.width)}×${Math.round(box.height)}`,
-                    );
-                }
-            }
-            return found;
-        });
-        expect(small, `${where}: zu kleine Tippflächen`).toEqual([]);
-    }
-
     for (const viewport of [
         { width: 390, height: 844 },
         { width: 360, height: 640 },

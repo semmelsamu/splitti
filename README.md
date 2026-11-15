@@ -9,6 +9,7 @@ Selbst gehostete Kostenaufteilungs-App für WGs: Kassenzettel scannen, Positione
 - mehrere Gruppen, Zugang ohne Konto über einen geheimen Link
 - Umzug aus [Spliit](https://github.com/spliit-app/spliit): eine Gruppe samt Ausgaben und Rückzahlungen importieren
 - als App auf dem Handy installierbar (PWA)
+- unterwegs ohne Server: Gruppen, Belege und Verlauf ansehen, Zettel fotografieren und vormerken; hochgeladen wird, sobald das Handy wieder im Heimnetz ist
 
 Umfang und Regeln stehen in [`docs/PLAN.md`](docs/PLAN.md), getroffene Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md), der Stand zum Abschluss in [`docs/ABSCHLUSS.md`](docs/ABSCHLUSS.md).
 
@@ -112,6 +113,8 @@ Alle Daten liegen im Ordner `data/` neben der `compose.yaml`; er gehört nicht z
 | `data/images/` | Zettelbilder der gespeicherten Belege und Gruppenbilder, ein Ordner pro Gruppe |
 | `data/drafts/` | Bilder von Scans, die noch nicht gespeichert sind; werden nach einem Tag gelöscht |
 
+Nicht in `data/` liegt, was ein Handy unterwegs vorgemerkt und noch nicht hochgeladen hat: Diese Fotos gibt es bis zum Upload nur auf dem Handy.
+
 Eine Sicherung ist eine Kopie dieses Ordners. Am sichersten bei kurz angehaltenem Container:
 
 ```sh
@@ -141,6 +144,24 @@ Wichtig: Der Einladungslink einer Gruppe ist ihr einziger Schlüssel und steht n
 5. **Begleichen:** zeigt die wenigsten Überweisungen, die alle Salden ausgleichen; eine erledigte Überweisung wird als Zahlung eingetragen.
 6. **Verlauf:** „Alle Belege und Änderungsverlauf“ zeigt, wer was geändert hat; gelöschte Belege lassen sich dort wiederherstellen, Zahlungen löschen.
 7. **Einstellungen:** Hinter dem Zahnrad stehen Name und Bild der Gruppe, die Mitglieder mit ihren Farben und der Einladungslink.
+
+### Unterwegs ohne Verbindung
+
+Der Server steht im Heimnetz und ist von außen nicht erreichbar. Die App funktioniert unterwegs trotzdem, wenn sie zu Hause einmal geöffnet war (am besten als installierte App, siehe unten):
+
+- **Ansehen:** Gruppen, Salden, Belege mit Positionen, Zahlungen, Verlauf und Überweisungsvorschläge zeigt die App so, wie das Handy sie zuletzt vom Server bekommen hat. Unter der Titelzeile steht dann „Keine Verbindung zum Server“ und von wann der Stand ist. Die kleinen Zettelbilder sind immer dabei, ein großes Zettelfoto nur, wenn es auf dem Handy schon einmal angesehen wurde.
+- **Zettel fotografieren:** „Zettel scannen“ geht auch ohne Server. Das Foto wird auf dem Handy vorgemerkt („Foto vorgemerkt“), und der Scan-Screen bleibt für den nächsten Zettel offen.
+- **Was aussteht:** Die Gruppenübersicht zeigt unter „Vorgemerkte Fotos“, was noch hochgeladen werden muss; auf dem Startscreen steht bei der Gruppe, wie viele Fotos warten. Ein Foto lässt sich dort auch verwerfen.
+- **Zu Hause:** Sobald die App geöffnet ist und den Server erreicht, lädt sie die Fotos der Reihe nach hoch. Aus jedem wird ein Beleg, dessen Positionen noch offen sind: Er zählt noch nicht für die Salden und steht für alle in der Gruppe unter „Noch aufzuteilen“. Die App meldet „Zettel erkannt“ und führt mit „Aufteilen“ zum Zuordnen.
+- **Benachrichtigung:** Mit „Benachrichtigen, wenn ein Zettel erkannt ist“ (bei den vorgemerkten Fotos) meldet sich das Handy auch, wenn die App gerade nicht vorn ist.
+- **Ändern braucht den Server:** Zuordnen, speichern, manuelle Einträge und Zahlungen gehen nur mit Verbindung; die App sagt sonst „Keine Verbindung zum Server“.
+
+Gut zu wissen:
+
+- Hochgeladen wird zuverlässig, wenn die App geöffnet ist. Chrome auf Android kann die installierte App zusätzlich im Hintergrund wecken und die Fotos abliefern, wenn das Handy wieder ein Netz hat; verlassen kann man sich darauf nicht, und auf dem iPhone gibt es das nicht. Im Zweifel zu Hause die App kurz öffnen.
+- Vorgemerkte Fotos liegen bis zum Upload nur auf dem Handy. Wer die Daten des Browsers oder der App löscht oder die Gruppe vom Gerät entfernt, verliert sie.
+- „Noch aufzuteilen“ zeigt alle Belege mit offenen Positionen, auch solche, die jemand mit offenen Positionen gespeichert hat.
+- Der Offline-Betrieb setzt HTTPS voraus: Ohne HTTPS gibt es keinen Service Worker, und die App startet nicht ohne Server.
 
 ### Umzug von Spliit
 
@@ -181,7 +202,7 @@ Beides setzt HTTPS voraus.
 - Erkannt wird das Layout von Kaufland; bei anderen Läden öffnet sich der Beleg mit dem Bild, und die Positionen werden von Hand eingetragen.
 - Der Zettel muss aufrecht fotografiert sein. Falten und Schatten hält die Erkennung aus, Textmarker und Stift über den Preisen nicht immer.
 - Kein Zugriff von außerhalb des Heimnetzes, keine Konten, nur Euro, immer gleiche Anteile.
-- Ohne Verbindung zum Server startet die App, zeigt aber keine Daten: Erfassen und Speichern brauchen den Server.
+- Ohne Verbindung zum Server lässt sich alles ansehen und ein Zettel fotografieren, aber nichts ändern: Zuordnen, Speichern, manuelle Einträge und Zahlungen brauchen den Server.
 
 ## Fehlersuche
 
@@ -193,6 +214,10 @@ Beides setzt HTTPS voraus.
 | Der Auslöser öffnet die Galerie statt der Kamera | Dem Browser fehlt die Kamera-Berechtigung des Handys: Einstellungen → Apps → Browser → Berechtigungen → Kamera erlauben. Firefox öffnet ohne sie ohne Nachfrage die Fotoauswahl. Über HTTPS zeigt der Scan-Screen das Kamerabild selbst und fragt dabei nach der Erlaubnis |
 | Kamerabild beim Ausprobieren ohne HTTPS (`http://<Rechner>:3000`) | Nur zum Testen: in Chrome auf dem Handy `chrome://flags/#unsafely-treat-insecure-origin-as-secure` öffnen, die Adresse eintragen und Chrome neu starten |
 | „Link teilen“ kopiert nur | Das Teilen-Menü gibt es nur auf Handys und nur über HTTPS |
+| Unterwegs startet die App nicht oder zeigt eine Gruppe nicht | Die App muss zu Hause über HTTPS einmal geöffnet gewesen sein, die Gruppe ebenfalls; danach merkt sich das Handy ihren Stand |
+| Vorgemerkte Fotos werden zu Hause nicht hochgeladen | App öffnen und warten, bis „Keine Verbindung zum Server“ verschwindet (höchstens einige Sekunden); die Fotos gehen dann der Reihe nach los. Bleibt die Meldung, erreicht das Handy den Server nicht (WLAN, Pi-hole-Name) |
+| Ein vorgemerktes Foto bleibt mit einer Meldung stehen | Der Server hat es abgelehnt oder es kam dreimal nicht an. „Erneut“ versucht es noch einmal. Nennt die Meldung den Proxy, kam das Foto nicht bis zum Server, obwohl er erreichbar ist: prüfen, welche Upload-Größe der Proxy erlaubt (bei nginx die Einstellung `client_max_body_size`; Splitti nimmt Fotos bis 20 MB an) |
+| Keine Benachrichtigung, wenn ein Zettel erkannt ist | Benachrichtigungen müssen für Splitti erlaubt sein (Knopf bei den vorgemerkten Fotos, sonst in den Einstellungen des Handys bei der App bzw. beim Browser). Auf dem iPhone gibt es sie nur für die installierte App. In der geöffneten App erscheint der Hinweis immer |
 | Erkennung liest schlecht | Zettel glatt streichen, aufrecht und formatfüllend fotografieren, auf dunklem oder farbigem Untergrund; Blitz vermeiden |
 | „Das ist keine Exportdatei von Spliit“ beim Import | Spliit bietet zwei Exporte an; gebraucht wird „Als JSON exportieren“, nicht die CSV-Datei. Steht hinter der Meldung eine „Stelle“, passt dort ein Feld der Datei nicht zu dem, was Splitti erwartet |
 | Genauer nachsehen, was die Erkennung liest | Container mit der Umgebungsvariable `SPLITTI_OCR_DEBUG_DIR=/data/ocr-debug` starten (in `.env` eintragen); dort landen die Textstreifen, die Tesseract zu lesen bekommt |
@@ -212,7 +237,7 @@ npm run dev                       # http://localhost:3000, Daten in ./data
 | Lint und Formatprüfung | `npm run lint` |
 | Typprüfung | `npm run check` |
 | Unit-Tests (Rechenkern, Parser, Erkennung an den Testfotos, Import) | `npm test` |
-| Browser-Tests (bauen vorher, eigener Port, eigene Daten unter `.tmp/`) | `npm run test:e2e` |
+| Browser-Tests (bauen vorher, eigener Port, eigene Daten unter `.tmp/`; auch ohne Netz und mit dem Service Worker) | `npm run test:e2e` |
 | alles zusammen | `npm run test:all` |
 | Bericht zur Texterkennung neu erzeugen | `npm run ocr:report` |
 
@@ -225,9 +250,10 @@ Aufbau:
 | `src/import/` | Import aus Spliit: macht aus der Exportdatei Mitglieder, Belege und Zahlungen. Reine Funktionen. |
 | `src/server/` | Datenbank, Dienste für Gruppen, Belege, Zahlungen, Verlauf, Bildablage |
 | `src/pages/api/` | API-Endpunkte; jeder hängt am Link-Code der Gruppe, außer denen, die eine Gruppe anlegen (neu oder aus Spliit) |
-| `src/app/` | Oberfläche (React): Screens, Router, Gerätespeicher |
+| `src/app/` | Oberfläche (React): Screens, Router, Gerätespeicher; dazu der Offline-Betrieb: Verbindungsstatus, gemerkte Antworten des Servers, vorgemerkte Fotos |
 | `src/components/` | Bausteine der Oberfläche, je eine Datei: Screen-Rahmen, Knöpfe, Felder, Dialoge |
-| `src/sw/` | Service Worker für die App-Hülle |
+| `src/shared/` | Was Server, Oberfläche und Service Worker teilen: Formen der API, Mitgliederfarben, die Regeln für vorgemerkte Fotos (`outbox-core.js`, reines JavaScript) |
+| `src/sw/` | Service Worker: App-Hülle, Bilder für den Offline-Betrieb, Upload vorgemerkter Fotos im Hintergrund |
 | `drizzle/` | Datenbank-Migrationen |
 | `tests/unit/`, `tests/e2e/` | Vitest- und Playwright-Tests |
 | `tests/fixtures/receipts/` | drei Kaufland-Zettel als Foto, Text und erwartetes Ergebnis |

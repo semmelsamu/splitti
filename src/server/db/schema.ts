@@ -1,7 +1,7 @@
 import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 // Seven tables as laid out in docs/PLAN.md ("Datenbankschema"), plus the
-// column for the group picture.
+// columns for the group picture and for positions the recognition was unsure about.
 // Money is always integer cents. Timestamps are ISO-8601 strings in UTC,
 // calendar dates are YYYY-MM-DD strings.
 
@@ -63,6 +63,10 @@ export const items = sqliteTable(
         amountCents: integer('amount_cents').notNull(),
         kind: text('kind', { enum: ['item', 'deposit', 'discount'] }).notNull(),
         position: integer('position').notNull(),
+        // The recognition was unsure about this line and nobody has saved the
+        // receipt since. Only set for photos that were queued on a device and
+        // became a receipt without anyone looking (see docs/DECISIONS.md).
+        needsReview: integer('needs_review', { mode: 'boolean' }).notNull().default(false),
     },
     (t) => [index('items_receipt_idx').on(t.receiptId)],
 );

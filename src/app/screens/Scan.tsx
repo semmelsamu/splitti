@@ -1,15 +1,20 @@
 // Screen 5: capture a receipt (wireframe scan.html). Live camera picture with
 // a frame, or a photo from the gallery; then the upload and the recognition
-// on the server, with progress.
+// on the server, with progress. Without the server the photo is put aside on
+// the device and sent later (outbox.ts).
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { ErrorNote } from '../../components/ErrorNote';
 import { Hint } from '../../components/Hint';
+import { NotifyButton } from '../../components/NotifyButton';
 import { Screen } from '../../components/Screen';
-import { errorMessage, uploadScan } from '../api';
+import { ApiRequestError, errorMessage, uploadScan } from '../api';
+import { probeServer, reachability, useReachability } from '../connection';
 import { draftFromScan, storeDraft } from '../draft';
+import { waitingPhotosText } from '../format';
 import { useGroup } from '../group';
+import { queuePhoto, useOutbox, waitingCount } from '../outbox';
 import { navigate } from '../router';
 
 /**
@@ -34,6 +39,10 @@ export function Scan() {
     const [camera, setCamera] = useState<Camera>('starting');
     const [phase, setPhase] = useState<Phase>({ step: 'idle' });
     const [error, setError] = useState('');
+    /** The last photo was put aside instead of uploaded. */
+    const [putAside, setPutAside] = useState(false);
+    const offline = useReachability() === 'offline';
+    const waiting = waitingCount(useOutbox(), group.token);
 
     // The live picture needs HTTPS and the user's permission. Without either the
     // shutter opens the camera app of the phone instead.
@@ -82,8 +91,31 @@ export function Scan() {
 
     const send = useCallback(
         async (photo: Blob) => {
+            /** Without the server: keep the photo on the device, it is sent later. */
+            const putPhotoAside = async () => {
+                try {
+                    await queuePhoto(
+                        { token: group.token, name: group.name, memberId: group.me.id },
+                        photo,
+                    );
+                    setPutAside(true);
+                } catch {
+                    setError(
+                        'Keine Verbindung zum Server, und dieses Gerät kann das Foto nicht vormerken. Heb den Zettel auf und scanne ihn im Heimnetz.',
+                    );
+                }
+                setPhase({ step: 'idle' });
+            };
+
             setError('');
+            setPutAside(false);
             setPhase({ step: 'uploading', share: 0 });
+            // Ask the server for a sign of life first: an upload into a network that
+            // swallows requests would hang for a long time.
+            if (reachability() === 'offline' || !(await probeServer())) {
+                await putPhotoAside();
+                return;
+            }
             try {
                 const scan = await uploadScan(group.token, photo, (share) => {
                     setPhase(share >= 1 ? { step: 'recognising' } : { step: 'uploading', share });
@@ -91,11 +123,16 @@ export function Scan() {
                 storeDraft(group.token, draftFromScan(scan, group.me.id));
                 navigate(`/g/${group.token}/beleg/neu`, { replace: true });
             } catch (failure) {
+                // The connection broke on the way: the photo is not lost.
+                if (failure instanceof ApiRequestError && failure.status === 0) {
+                    await putPhotoAside();
+                    return;
+                }
                 setError(errorMessage(failure));
                 setPhase({ step: 'idle' });
             }
         },
-        [group.token, group.me.id],
+        [group.token, group.name, group.me.id],
     );
 
     const takePhoto = async () => {
@@ -168,7 +205,9 @@ export function Scan() {
                         <span className="h-12 w-12 rounded-full bg-accent" />
                     </button>
                     <div className="flex-1 text-xs text-muted">
-                        Danach läuft die Erkennung einige Sekunden auf dem Server.
+                        {offline
+                            ? 'Ohne Verbindung wird das Foto vorgemerkt und später hochgeladen.'
+                            : 'Danach läuft die Erkennung einige Sekunden auf dem Server.'}
                     </div>
                 </div>
             }
@@ -234,6 +273,20 @@ export function Scan() {
                     )}
                 </div>
                 <ErrorNote>{error}</ErrorNote>
+                {putAside && (
+                    <div
+                        role="status"
+                        data-testid="put-aside"
+                        className="flex flex-col gap-1 rounded-lg bg-panel px-3 py-2 text-sm"
+                    >
+                        <span>
+                            <strong>Foto vorgemerkt.</strong> Splitti lädt es hoch, sobald es den
+                            Server erreicht. {waiting > 0 && `${waitingPhotosText(waiting)}.`} Du
+                            kannst gleich den nächsten Zettel aufnehmen.
+                        </span>
+                        <NotifyButton />
+                    </div>
+                )}
                 <p className="m-0 text-center text-sm text-ink">
                     Zettel aufrecht und vollständig fotografieren, von der ersten Position bis zur
                     Summe.

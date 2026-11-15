@@ -1,5 +1,7 @@
 // Everything below /g/:token: loads the group once, shares it with the
 // screens, and makes sure the device knows who it is before anything else.
+// Without the server it shows the group as the device remembers it, and loads
+// it again as soon as the server is back.
 
 import {
     createContext,
@@ -8,6 +10,7 @@ import {
     useContext,
     useEffect,
     useMemo,
+    useRef,
     useState,
 } from 'react';
 import { Button } from '../components/Button';
@@ -16,9 +19,13 @@ import { Loading } from '../components/Loading';
 import { Screen } from '../components/Screen';
 import type { GroupDto, MemberDto } from '../shared/api-types';
 import { ApiRequestError, api, errorMessage } from './api';
-import { forgetGroup, rememberGroup, useKnownGroups } from './device';
+import { removeGroupFromDevice } from './background';
+import { onServerReached, reachability, StoredAtContext } from './connection';
+import { rememberGroup, useKnownGroups } from './device';
+import { onScanSaved } from './outbox';
 import { navigate } from './router';
 import { WhoAreYou } from './screens/WhoAreYou';
+import { scheduleSync } from './sync';
 
 /** How a name stands in a sentence. Only the device's own member changes with it. */
 export type NameForm = 'nominative' | 'dative' | 'accusative';
@@ -46,6 +53,12 @@ export interface GroupState {
     label: (id: number, form?: NameForm) => string;
     /** Fetches the group again after a change. */
     reload: () => Promise<void>;
+    /**
+     * Counts the times the group was loaded. Screens that show lists of the
+     * group load them again when it changes: the server came back, or a
+     * waiting photo became a receipt.
+     */
+    revision: number;
 }
 
 const GroupContext = createContext<GroupState | null>(null);
@@ -58,24 +71,41 @@ export function useGroup(): GroupState {
 
 type Load =
     | { status: 'loading' }
-    | { status: 'ready'; data: GroupDto }
+    /** storedAt: when the device stored the data, or null if it is fresh from the server. */
+    | { status: 'ready'; data: GroupDto; storedAt: string | null }
     | { status: 'missing' }
     | { status: 'error'; message: string };
 
 export function GroupRoot({ token, children }: { token: string; children: ReactNode }) {
     const [load, setLoad] = useState<Load>({ status: 'loading' });
+    const [revision, setRevision] = useState(0);
     const known = useKnownGroups().find((group) => group.token === token);
+    /** Whether what is shown is not the server's current state: remembered data, or an error. */
+    const outdated = useRef(false);
 
     const reload = useCallback(async () => {
         try {
-            const data = await api.getGroup(token);
+            const { data, storedAt } = await api.getGroupAnswer(token);
             // Opening the link is what makes the group appear on this device.
             rememberGroup(token, data.group.name, data.group.image);
-            setLoad({ status: 'ready', data });
+            outdated.current = storedAt !== null;
+            setLoad({ status: 'ready', data, storedAt });
+            setRevision((count) => count + 1);
+            if (storedAt === null) {
+                // Fresh from the server: fetch the rest of the group for times without it.
+                scheduleSync(token);
+            } else if (reachability() === 'online') {
+                // The server came back while the device looked up what it remembers.
+                void reload();
+            }
         } catch (error) {
-            if (error instanceof ApiRequestError && error.status === 404)
+            if (error instanceof ApiRequestError && error.status === 404) {
+                outdated.current = false;
                 setLoad({ status: 'missing' });
-            else setLoad({ status: 'error', message: errorMessage(error) });
+            } else {
+                outdated.current = true;
+                setLoad({ status: 'error', message: errorMessage(error) });
+            }
         }
     }, [token]);
 
@@ -83,6 +113,21 @@ export function GroupRoot({ token, children }: { token: string; children: ReactN
         setLoad({ status: 'loading' });
         void reload();
     }, [reload]);
+
+    useEffect(() => {
+        // The server is back: replace what the device remembered by the current state.
+        const stopReached = onServerReached(() => {
+            if (outdated.current) void reload();
+        });
+        // A waiting photo of this group became a receipt.
+        const stopSaved = onScanSaved((saved) => {
+            if (saved.token === token) void reload();
+        });
+        return () => {
+            stopReached();
+            stopSaved();
+        };
+    }, [reload, token]);
 
     const data = load.status === 'ready' ? load.data : null;
     const me = data?.members.find((member) => member.id === known?.memberId && member.active);
@@ -102,8 +147,9 @@ export function GroupRoot({ token, children }: { token: string; children: ReactN
             label: (id, form = 'nominative') =>
                 id === me.id ? OWN_NAME[form] : (byId.get(id)?.name ?? 'Unbekannt'),
             reload,
+            revision,
         };
-    }, [data, me, token, reload]);
+    }, [data, me, token, reload, revision]);
 
     if (load.status === 'loading') {
         return (
@@ -124,7 +170,7 @@ export function GroupRoot({ token, children }: { token: string; children: ReactN
                     <Button
                         variant="secondary"
                         onClick={() => {
-                            forgetGroup(token);
+                            removeGroupFromDevice(token);
                             navigate('/', { replace: true });
                         }}
                     >
@@ -149,10 +195,14 @@ export function GroupRoot({ token, children }: { token: string; children: ReactN
         );
     }
 
-    // First visit on this device, or the remembered member was removed.
-    if (!state) {
-        return <WhoAreYou token={token} group={load.data} onChosen={reload} />;
-    }
-
-    return <GroupContext.Provider value={state}>{children}</GroupContext.Provider>;
+    return (
+        <StoredAtContext.Provider value={load.storedAt}>
+            {state ? (
+                <GroupContext.Provider value={state}>{children}</GroupContext.Provider>
+            ) : (
+                // First visit on this device, or the remembered member was removed.
+                <WhoAreYou token={token} group={load.data} onChosen={reload} />
+            )}
+        </StoredAtContext.Provider>
+    );
 }

@@ -27,14 +27,17 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
     const load = useCallback(async () => {
         try {
             setReceipt(await api.getReceipt(group.token, receiptId));
+            setError('');
         } catch (failure) {
             setError(errorMessage(failure));
         }
     }, [group.token, receiptId]);
 
+    // Loaded again whenever the group is, for example when the server is back.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the signal to load again
     useEffect(() => {
         void load();
-    }, [load]);
+    }, [load, group.revision]);
 
     const overview = `/g/${group.token}`;
 
@@ -148,6 +151,12 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
                     </p>
                 )}
                 <ErrorNote>{error}</ErrorNote>
+                {receipt.items.length === 0 && (
+                    <p className="m-0 text-sm text-muted">
+                        Auf dem Foto wurde nichts erkannt. Über „Bearbeiten“ trägst du die
+                        Positionen von Hand ein.
+                    </p>
+                )}
 
                 <ul
                     className="m-0 flex list-none flex-col divide-y divide-line-soft p-0"

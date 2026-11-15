@@ -1,10 +1,11 @@
 # Splitti
 
-Selbst gehostete Kostenaufteilungs-App für WGs: Kassenzettel scannen, Positionen per Antippen auf Mitglieder verteilen, Salden ausgleichen. Läuft als ein Docker-Container im Heimnetz.
+Selbst gehostete Kostenaufteilungs-App für WGs: Kassenzettel scannen, Positionen per Antippen auf Mitglieder verteilen, Salden ausgleichen. Läuft als ein Docker-Container im Heimnetz. Der Server ist von außen nicht erreichbar; unterwegs zeigt die App den gemerkten Stand und merkt Fotos vor.
 
 ## Maßgebliche Unterlagen
 
 - `docs/PLAN.md` ist die Vorgabe für Umfang, Regeln, Technik-Stack, Datenbankschema, API und Meilensteine. Bei Widerspruch zwischen Plan und Wireframe gilt der Plan.
+- `docs/DECISIONS.md` hält fest, was der Plan offen ließ und was nachträglich vorgegeben wurde. Wo eine nachträgliche Vorgabe dem Plan widerspricht (offene Positionen, Offline-Betrieb), gilt sie; der Plan ist nicht umgeschrieben.
 - `docs/wireframes/*.html` legen Aufbau, Inhalte und deutsche Texte der neun Screens fest (Handy-Format 390 × 844).
 - `docs/compose.vorlage.yaml` zeigt, wie die Compose-Datei samt Platzhalter für das Proxy-Netzwerk aussehen soll.
 - `tests/fixtures/receipts/` enthält drei Kaufland-Zettel als Foto, als abgetippte Textzeilen und als erwartetes Ergebnis.
@@ -30,6 +31,9 @@ Selbst gehostete Kostenaufteilungs-App für WGs: Kassenzettel scannen, Positione
 - Daten liegen ausschließlich unter `/data` im Container (`./data` auf dem Host, von Git ausgenommen).
 - Bausteine der Oberfläche liegen unter `src/components/`, eine Datei pro Komponente; Screens, Router und Gerätespeicher unter `src/app/`.
 - Icons kommen aus `lucide-react`, nicht als eigene SVG-Pfade.
+- Mit Verbindung kommt jede Antwort frisch vom Server. Nur wenn er nicht antwortet, zeigt die App, was das Gerät sich gemerkt hat (IndexedDB, `src/app/answers.ts`), und sagt, von wann es ist. Ändern braucht immer den Server; einzige Ausnahme sind vorgemerkte Fotos (`src/app/outbox.ts`).
+- Wie vorgemerkte Fotos gesendet werden, steht einmal in `src/shared/outbox-core.js`: reines JavaScript ohne Importe und ohne DOM, weil die Seite die Datei importiert und der Service Worker sie vorangestellt bekommt. Was das Gerät vergibt (die Kennung des Fotos), macht wiederholtes Senden folgenlos.
+- Ein Endpunkt, der einen Upload annimmt, liest ihn zu Ende, bevor er antwortet, auch bei einer Ablehnung.
 - Einrückung: 4 Leerzeichen (Biome); YAML-Dateien und das Dockerfile bleiben bei 2.
 
 ## Betrieb (Zielbild)

@@ -1,7 +1,9 @@
 // The one React island: decides from the path which screen to show.
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
+import { ScanNotice } from '../components/ScanNotice';
 import { Screen } from '../components/Screen';
+import { startBackgroundWork } from './background';
 import { GroupRoot } from './group';
 import { Link, matchPath, usePath } from './router';
 import { CreateGroup } from './screens/CreateGroup';
@@ -38,6 +40,17 @@ const GROUP_SCREENS: { pattern: string; render: (params: Record<string, string>)
     ];
 
 export default function App() {
+    // Watches the connection, sends waiting photos, keeps the groups for offline use.
+    useEffect(() => startBackgroundWork(), []);
+    return (
+        <>
+            <CurrentScreen />
+            <ScanNotice />
+        </>
+    );
+}
+
+function CurrentScreen() {
     const path = usePath();
 
     if (path === '/') return <Start />;
