@@ -16,12 +16,14 @@ export interface NewChange {
     action: string;
     /** German sentence without subject; the UI puts the member name in front. */
     summary: string;
+    /** ISO timestamp of the change if it did not happen just now (imported entries). */
+    at?: string;
 }
 
 /** Works on the database or inside a transaction. */
 export function logChange(db: Pick<Db, 'insert'>, change: NewChange): void {
     db.insert(schema.changes)
-        .values({ ...change, at: nowIso() })
+        .values({ ...change, at: change.at ?? nowIso() })
         .run();
 }
 

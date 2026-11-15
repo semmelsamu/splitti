@@ -4,6 +4,7 @@
 import path from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 import { createGroup } from './helpers/api';
+import { spliitExport } from './helpers/spliit';
 import { assign, openGroupAs, positions, scanFromGallery } from './helpers/ui';
 
 /** Width and height from the header of a PNG file. */
@@ -258,6 +259,27 @@ test.describe('Bedienung im Handy-Format', () => {
             await check('Start');
             await page.getByRole('button', { name: 'Gruppe erstellen' }).click();
             await check('Gruppe erstellen');
+
+            await page.goto('/');
+            await page.getByRole('button', { name: 'Aus Spliit importieren' }).click();
+            await expect(
+                page.getByRole('heading', { name: 'Aus Spliit importieren' }),
+            ).toBeVisible();
+            await check('Aus Spliit importieren');
+            // An export with names as long as Spliit allows them.
+            const long = spliitExport();
+            long.name = 'Wohngemeinschaft Sonnenallee 123, Hinterhaus links';
+            long.participants[0].name = 'Maximiliane-Sophie Charlotte von und zu Hohenstein';
+            long.participants[1].name = 'Christoph-Alexander';
+            const chooser = page.waitForEvent('filechooser');
+            await page.getByRole('button', { name: 'Exportdatei auswählen' }).click();
+            await (await chooser).setFiles({
+                name: 'Spliit Export - Wohngemeinschaft Sonnenallee 123, Hinterhaus links.json',
+                mimeType: 'application/json',
+                buffer: Buffer.from(JSON.stringify(long)),
+            });
+            await expect(page.getByRole('region', { name: 'Wer bist du?' })).toBeVisible();
+            await check('Aus Spliit importieren, Vorschau');
 
             await page.goto(`/g/${group.token}`);
             await expect(page.getByRole('heading', { name: 'Wer bist du?' })).toBeVisible();

@@ -8,6 +8,7 @@ Selbst gehostete Kostenaufteilungs-App für WGs: Kassenzettel scannen, Positione
 - `docs/wireframes/*.html` legen Aufbau, Inhalte und deutsche Texte der neun Screens fest (Handy-Format 390 × 844).
 - `docs/compose.vorlage.yaml` zeigt, wie die Compose-Datei samt Platzhalter für das Proxy-Netzwerk aussehen soll.
 - `tests/fixtures/receipts/` enthält drei Kaufland-Zettel als Foto, als abgetippte Textzeilen und als erwartetes Ergebnis.
+- `tests/fixtures/spliit/` enthält eine echte Exportdatei aus Spliit und die Salden, die Spliit dazu anzeigt (Testmaterial für den Import).
 
 ## Arbeitsweise
 
@@ -23,6 +24,7 @@ Selbst gehostete Kostenaufteilungs-App für WGs: Kassenzettel scannen, Positione
 - Geldbeträge sind ganze Cent (Integer), nie Kommazahlen.
 - Aufteilung, Rundung, Salden und Begleichen sind reine Funktionen ohne Datenbankzugriff und vollständig mit Vitest getestet.
 - Der Kaufland-Parser arbeitet auf Textzeilen und ist von Tesseract getrennt testbar.
+- Der Import aus Spliit (`src/import/spliit.ts`) rechnet die geparste Exportdatei als reine Funktion um; die Datenbank schreibt nur `src/server/import.ts`. Was er anlegt, muss die Prüfungen der normalen Endpunkte bestehen.
 - Der Link-Code im Pfad ist die einzige Berechtigung; jeder Endpunkt prüft, dass angefragte Objekte zur Gruppe gehören.
 - Oberfläche und Meldungen sind auf Deutsch; Code, Bezeichner und Commits auf Englisch.
 - Daten liegen ausschließlich unter `/data` im Container (`./data` auf dem Host, von Git ausgenommen).

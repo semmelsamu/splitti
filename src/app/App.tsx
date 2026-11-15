@@ -6,6 +6,7 @@ import { GroupRoot } from './group';
 import { Link, matchPath, usePath } from './router';
 import { CreateGroup } from './screens/CreateGroup';
 import { History } from './screens/History';
+import { ImportSpliit } from './screens/ImportSpliit';
 import { ManualEntry } from './screens/ManualEntry';
 import { Overview } from './screens/Overview';
 import { ReceiptDetail } from './screens/ReceiptDetail';
@@ -41,6 +42,7 @@ export default function App() {
 
     if (path === '/') return <Start />;
     if (matchPath('/neu', path)) return <CreateGroup />;
+    if (matchPath('/importieren', path)) return <ImportSpliit />;
 
     for (const screen of GROUP_SCREENS) {
         const params = matchPath(screen.pattern, path);

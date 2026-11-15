@@ -132,11 +132,8 @@ export function toReceiptInput(draft: ReceiptDraft): ReceiptInput {
     };
 }
 
-/** Kind of a position from what the user typed: deposit by its name, discount by its sign. */
-export function kindFor(label: string, amountCents: number): ItemKind {
-    if (amountCents < 0) return /pfand|leergut/i.test(label) ? 'deposit' : 'discount';
-    return /^pfand/i.test(label.trim()) ? 'deposit' : 'item';
-}
+// Kind of a position from what the user typed; the rule is shared with the import.
+export { kindFor } from '../shared/item-kind';
 
 // --- the new receipt in progress, per group ---------------------------------
 

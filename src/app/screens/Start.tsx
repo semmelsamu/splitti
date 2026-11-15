@@ -150,6 +150,13 @@ export function Start() {
                 <Button variant="text" className="self-start" onClick={() => setJoining(true)}>
                     Einladungslink einfügen
                 </Button>
+                <Button
+                    variant="text"
+                    className="self-start"
+                    onClick={() => navigate('/importieren')}
+                >
+                    Aus Spliit importieren
+                </Button>
             </div>
             {joining && <JoinDialog onClose={() => setJoining(false)} />}
         </Screen>

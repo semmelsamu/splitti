@@ -13,6 +13,7 @@ import type {
     ReceiptInput,
     ReceiptSummaryDto,
     ScanDto,
+    SpliitPreviewDto,
     TransferDto,
 } from '../shared/api-types';
 import { knownGroup } from './device';
@@ -82,6 +83,20 @@ const group = (token: string) => `/api/groups/${encodeURIComponent(token)}`;
 export const api = {
     createGroup: (input: { name: string; ownName: string; members: string[] }) =>
         request<CreatedGroupDto>('/api/groups', { method: 'POST', body: input }),
+
+    /** What importing this export file of Spliit would create; stores nothing. */
+    previewSpliitImport: (data: unknown) =>
+        request<SpliitPreviewDto>('/api/import/spliit/preview', {
+            method: 'POST',
+            body: { export: data },
+        }),
+
+    /** Creates a new group from the export; `me` is the own participant's id in Spliit. */
+    importSpliit: (data: unknown, me: string) =>
+        request<CreatedGroupDto>('/api/import/spliit', {
+            method: 'POST',
+            body: { export: data, me },
+        }),
 
     getGroup: (token: string) => request<GroupDto>(group(token), { token }),
 

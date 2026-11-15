@@ -50,7 +50,7 @@ export const updateMemberShape = z
     );
 
 /** A long random code; the link with this code is the only key to the group. */
-function newToken(): string {
+export function newToken(): string {
     return randomBytes(24).toString('base64url');
 }
 

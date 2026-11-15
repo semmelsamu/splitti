@@ -7,6 +7,7 @@ Selbst gehostete Kostenaufteilungs-App für WGs: Kassenzettel scannen, Positione
 - Positionen korrigieren, ergänzen, löschen; manuelle Einträge ohne Zettel
 - Salden pro Person, Vorschlag der wenigsten Überweisungen, Zahlungen eintragen
 - mehrere Gruppen, Zugang ohne Konto über einen geheimen Link
+- Umzug aus [Spliit](https://github.com/spliit-app/spliit): eine Gruppe samt Ausgaben und Rückzahlungen importieren
 - als App auf dem Handy installierbar (PWA)
 
 Umfang und Regeln stehen in [`docs/PLAN.md`](docs/PLAN.md), getroffene Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md), der Stand zum Abschluss in [`docs/ABSCHLUSS.md`](docs/ABSCHLUSS.md).
@@ -141,6 +142,33 @@ Wichtig: Der Einladungslink einer Gruppe ist ihr einziger Schlüssel und steht n
 6. **Verlauf:** „Alle Belege und Änderungsverlauf“ zeigt, wer was geändert hat; gelöschte Belege lassen sich dort wiederherstellen, Zahlungen löschen.
 7. **Einstellungen:** Hinter dem Zahnrad stehen Name und Bild der Gruppe, die Mitglieder mit ihren Farben und der Einladungslink.
 
+### Umzug von Spliit
+
+Eine Gruppe aus [Spliit](https://github.com/spliit-app/spliit) lässt sich mit Mitgliedern, Ausgaben und Rückzahlungen übernehmen. In Splitti entsteht daraus eine neue Gruppe; in Spliit ändert sich nichts.
+
+1. **In Spliit:** die Gruppe öffnen, zu „Ausgaben“ gehen, oben auf den Knopf mit dem Pfeil nach unten („Exportieren“) tippen und „Als JSON exportieren“ wählen. Der Browser lädt eine Datei „Spliit Export - Datum.json“ herunter.
+2. **In Splitti:** auf dem Startscreen „Aus Spliit importieren“, dann die Datei auswählen.
+3. **Vorschau prüfen:** Splitti zeigt die Mitglieder mit ihrem Saldo nach dem Import, die Zahl der Belege und Zahlungen und was angepasst wird. Die Salden sollten zu denen in Spliit passen. Antippen, wer du bist, dann „Importieren“.
+4. **Link teilen:** Die neue Gruppe hat ihren eigenen Einladungslink; die anderen öffnen ihn und wählen ihren Namen.
+
+Was dabei aus den Einträgen wird:
+
+| In Spliit | In Splitti |
+| --- | --- |
+| Teilnehmende | Mitglieder; die Farben vergibt Splitti |
+| Ausgabe, gleichmäßig geteilt | manueller Beleg mit einer Position für alle Beteiligten |
+| Ausgabe nach Anteilen, Prozent oder festen Beträgen | Beleg mit einer Position je Größe des Anteils („je 2 Anteile“, „40 %“, „Fester Betrag“) |
+| Erstattung | Zahlung vom Zahler an den Empfänger |
+| Kategorien, Notizen, Gruppeninformationen, angehängte Bilder | bleiben in Spliit |
+| wiederkehrende Ausgaben | was schon gebucht ist, kommt mit; neue Buchungen entstehen in Splitti nicht |
+
+Gut zu wissen:
+
+- Rundungscent verteilt Splitti nach eigenen Regeln. Geht eine Ausgabe nicht auf, können die Salden um einzelne Cent von Spliit abweichen.
+- Der Import ist für den Umzug gedacht: einmal importieren und in Splitti weitermachen. Wer dieselbe Datei noch einmal importiert, bekommt eine zweite Gruppe; in eine bestehende Gruppe wird nicht importiert.
+- Splitti rechnet nur in Euro. Steht die Gruppe in Spliit auf einer anderen Währung, übernimmt Splitti die Zahlen unverändert und zeigt sie als Euro; die Vorschau weist darauf hin.
+- Die Datei wird nur an den eigenen Splitti-Server geschickt. Splitti selbst nimmt keine Verbindung zu Spliit auf.
+
 ### Als App installieren
 
 - **Android (Chrome):** Menü → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
@@ -166,6 +194,7 @@ Beides setzt HTTPS voraus.
 | Kamerabild beim Ausprobieren ohne HTTPS (`http://<Rechner>:3000`) | Nur zum Testen: in Chrome auf dem Handy `chrome://flags/#unsafely-treat-insecure-origin-as-secure` öffnen, die Adresse eintragen und Chrome neu starten |
 | „Link teilen“ kopiert nur | Das Teilen-Menü gibt es nur auf Handys und nur über HTTPS |
 | Erkennung liest schlecht | Zettel glatt streichen, aufrecht und formatfüllend fotografieren, auf dunklem oder farbigem Untergrund; Blitz vermeiden |
+| „Das ist keine Exportdatei von Spliit“ beim Import | Spliit bietet zwei Exporte an; gebraucht wird „Als JSON exportieren“, nicht die CSV-Datei. Steht hinter der Meldung eine „Stelle“, passt dort ein Feld der Datei nicht zu dem, was Splitti erwartet |
 | Genauer nachsehen, was die Erkennung liest | Container mit der Umgebungsvariable `SPLITTI_OCR_DEBUG_DIR=/data/ocr-debug` starten (in `.env` eintragen); dort landen die Textstreifen, die Tesseract zu lesen bekommt |
 
 ## Entwicklung
@@ -182,7 +211,7 @@ npm run dev                       # http://localhost:3000, Daten in ./data
 | --- | --- |
 | Lint und Formatprüfung | `npm run lint` |
 | Typprüfung | `npm run check` |
-| Unit-Tests (Rechenkern, Parser, Erkennung an den Testfotos) | `npm test` |
+| Unit-Tests (Rechenkern, Parser, Erkennung an den Testfotos, Import) | `npm test` |
 | Browser-Tests (bauen vorher, eigener Port, eigene Daten unter `.tmp/`) | `npm run test:e2e` |
 | alles zusammen | `npm run test:all` |
 | Bericht zur Texterkennung neu erzeugen | `npm run ocr:report` |
@@ -193,14 +222,16 @@ Aufbau:
 | --- | --- |
 | `src/core/` | Rechenkern: Aufteilung, Rundung, Salden, Begleichen, Geldbeträge. Reine Funktionen. |
 | `src/ocr/` | Texterkennung: Vorverarbeitung, Textfragmente, Tesseract, Zeilen, Kaufland-Regelwerk |
+| `src/import/` | Import aus Spliit: macht aus der Exportdatei Mitglieder, Belege und Zahlungen. Reine Funktionen. |
 | `src/server/` | Datenbank, Dienste für Gruppen, Belege, Zahlungen, Verlauf, Bildablage |
-| `src/pages/api/` | API-Endpunkte; jeder hängt am Link-Code der Gruppe |
+| `src/pages/api/` | API-Endpunkte; jeder hängt am Link-Code der Gruppe, außer denen, die eine Gruppe anlegen (neu oder aus Spliit) |
 | `src/app/` | Oberfläche (React): Screens, Router, Gerätespeicher |
 | `src/components/` | Bausteine der Oberfläche, je eine Datei: Screen-Rahmen, Knöpfe, Felder, Dialoge |
 | `src/sw/` | Service Worker für die App-Hülle |
 | `drizzle/` | Datenbank-Migrationen |
 | `tests/unit/`, `tests/e2e/` | Vitest- und Playwright-Tests |
 | `tests/fixtures/receipts/` | drei Kaufland-Zettel als Foto, Text und erwartetes Ergebnis |
+| `tests/fixtures/spliit/` | eine echte Exportdatei aus Spliit und die Salden, die Spliit dazu zeigt |
 
 ## Lizenzen von Dritten
 

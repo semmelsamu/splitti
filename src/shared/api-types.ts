@@ -35,6 +35,29 @@ export interface CreatedGroupDto {
     memberId: number;
 }
 
+/** A participant of a Spliit group as the import would take them over. */
+export interface SpliitPreviewMemberDto {
+    /** Id of the participant in Spliit; names the device's own member when importing. */
+    id: string;
+    name: string;
+    color: string;
+    /** Balance after the import. Positive: the group owes this member. */
+    balanceCents: number;
+}
+
+/** Result of POST /api/import/spliit/preview: what importing the export would create. */
+export interface SpliitPreviewDto {
+    groupName: string;
+    members: SpliitPreviewMemberDto[];
+    receiptCount: number;
+    paymentCount: number;
+    /** Day of the oldest and of the newest entry (YYYY-MM-DD); null without entries. */
+    firstDate: string | null;
+    lastDate: string | null;
+    /** German sentences about what the import adapts or leaves out. */
+    notes: string[];
+}
+
 export interface ApiErrorDto {
     error: string;
     /** German, fit to show to the user. */
