@@ -118,3 +118,31 @@ Rückmeldungen vom 13.11.2026 aus dem Ausprobieren am Handy (Entscheidungen Nr. 
 - **Gruppenbilder:** Jede Gruppe kann ein Bild haben (Einstellungen, Titelleiste, Startseite); Migration `0002_group_image`, drei neue Endpunkte unter `/api/groups/:token/image`.
 - **Kamera am echten Handy**, erste Beobachtung zum offenen Punkt oben: Ohne HTTPS, direkt am Port des Rechners, öffnete der Auslöser die Galerie statt der Kamera. Der Auslöser fordert die Kamera-App an, mehr kann eine Seite nicht. Nach dem Quelltext der Browser öffnet Firefox für Android ohne Kamera-Berechtigung ohne Nachfrage die Fotoauswahl. Der Scan-Screen nennt jetzt den Grund für das fehlende Kamerabild und den Weg zur Berechtigung. Ob das die Ursache auf dem Handy war, ist dort noch nicht bestätigt; der Punkt bleibt offen, ebenso das Kamerabild über HTTPS.
 - Stand der Tests danach: 207 Unit-Tests in 14 Dateien, 107 Browser-Tests in 9 Dateien, Lint und Typprüfung grün. Die drei Migrationen liefen an einer Kopie der vorhandenen Datenbank unter `data/` ohne Verlust durch. Das Image wurde mit diesem Stand noch nicht neu gebaut.
+
+### Import aus Spliit (15.11.2026)
+
+Der Plan hatte die Übernahme der Daten aus der bisherigen App auf später verschoben; sie ist jetzt gebaut (Entscheidungen Nr. 73 bis 87), noch ohne neue Versionsnummer.
+
+- **Was es gibt:** Auf dem Startscreen führt „Aus Spliit importieren“ zu einem neuen Screen. Dort wird die Datei ausgewählt, die Spliit unter „Ausgaben → Exportieren → Als JSON exportieren“ anbietet. Eine Vorschau zeigt Gruppe, Zahl der Belege und Zahlungen, Zeitraum, die Salden nach dem Import und Hinweise; nach der Wahl, wer man ist, entsteht daraus eine neue Gruppe.
+- **Umrechnung:** Ausgaben werden manuelle Belege, Erstattungen werden Zahlungen. Gleichmäßig geteilte Ausgaben haben eine Position für alle Beteiligten; Ausgaben nach Anteilen, Prozent oder festen Beträgen eine Position je Größe des Anteils, weil Splitti nur gleiche Teile kennt. Kategorien, Notizen und Wiederholungen bleiben in Spliit.
+- **Technik:** `src/import/spliit.ts` (reine Funktionen), `src/server/import.ts`, zwei Endpunkte unter `/api/import/spliit`, Screen `src/app/screens/ImportSpliit.tsx`. Keine Migration, keine neue Abhängigkeit; Splitti nimmt keine Verbindung zu Spliit auf.
+- **Geprüft mit einer echten Datei:** Ein lokal gestartetes Spliit (Image `ghcr.io/spliit-app/spliit:latest` vom 11.10.2026) wurde über seine eigene Schnittstelle mit einer Gruppe aus vier Personen und zehn Einträgen in allen Aufteilungsarten gefüllt. Die exportierte Datei liegt unverändert unter `tests/fixtures/spliit/`, daneben die Salden, die Spliit anzeigt.
+
+| Mitglied | Saldo in Spliit | Saldo in Splitti nach dem Import | Abweichung |
+| --- | --- | --- | --- |
+| Samu | −473,97 € | −473,98 € | 1 Cent |
+| Karl | +982,83 € | +982,82 € | 1 Cent |
+| Rosi | −382,90 € | −382,90 € | keine |
+| Toni | −125,96 € | −125,94 € | 2 Cent |
+
+Die Abweichungen sind Rundungscent: Fünf der zehn Einträge gehen nicht auf, und beide Apps geben den übrigen Cent nach eigenen Regeln weiter (Nr. 79). Die Summe ist in beiden null.
+
+- **Stand der Tests danach:** 270 Unit-Tests in 16 Dateien, 119 Browser-Tests in 11 Dateien, Lint und Typprüfung grün. Neu sind 63 Unit-Tests (Umrechnung, auch an 1.500 Zufallsausgaben; Schreiben in die Datenbank) und 12 Browser- und API-Tests; der Test „alle Screens passen“ geht den neuen Screen in beiden Handy-Größen mit.
+- **Am Container:** Das Image wurde mit diesem Stand gebaut und mit einem eigenen, leeren Datenordner gestartet: Vorschau und Import der Testdatei über die API des Containers liefern dieselben Salden wie die Tests. Der Stack im Repo-Ordner wurde dabei nicht gestartet.
+
+Was sich dabei nicht automatisch prüfen ließ:
+
+| Punkt | Was geprüft ist | Was offen ist |
+| --- | --- | --- |
+| **Die eigene Gruppe aus dem eigenen Spliit** | Eine Exportdatei des aktuellen Spliit mit erfundenen Einträgen; ältere Formen der Datei nur nach der Versionsgeschichte von Spliit nachgebaut. | Der Import der echten Gruppe: welche Spliit-Version im Heimnetz läuft, wie viele Einträge sie hat und ob dort Sonderfälle stehen, die hier niemand angelegt hat. Die Vorschau zeigt die Salden vor dem Import; weichen sie um mehr als einige Cent von Spliit ab, ist das ein Fehler. |
+| **Datei am Handy auswählen** | Im Test bekommt das Dateifeld die Datei direkt. | Der Weg am echten Handy: Spliit lädt die Datei in den Download-Ordner, die Dateiauswahl von Android und iOS muss sie dort anbieten. Am Rechner geht es in jedem Fall. |
