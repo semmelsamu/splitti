@@ -1,0 +1,771 @@
+openapi: 3.1.0
+info:
+  title: Splitti API
+  version: 1.0.0
+  description: |
+    Der Vertrag zwischen der Splitti-App und dem Server im Heimnetz.
+
+    Regeln:
+    - Innerhalb von v1 dürfen Felder und Endpunkte dazukommen. Bestehende Felder ändern weder
+      Namen noch Bedeutung, nichts wird entfernt. Brüche gibt es nur als `/api/v2`.
+    - Geldbeträge sind ganze Cent. Zeitpunkte sind ISO-8601 in UTC, Kalenderdaten `JJJJ-MM-TT`.
+    - Fehler haben immer die Form `{ "error": "<code>", "message": "<deutscher Satz>" }`.
+    - Der Link-Code im Pfad ist die einzige Berechtigung. Objekte fremder Gruppen gibt es nicht (404).
+    - Das Kopffeld `X-Splitti-Member` nennt das handelnde Mitglied für den Änderungsverlauf.
+    - `POST …/receipts`, `POST …/payments` und `POST …/scan` nehmen `Idempotency-Key` an. Kommt
+      derselbe Schlüssel in derselben Gruppe noch einmal, liefert der Server die ursprüngliche
+      Antwort (mit dem Kopffeld `Idempotent-Replayed: true`) und legt nichts neu an.
+
+    Die TypeScript-Typen der App (`web/src/api/v1.d.ts`) werden aus dieser Datei erzeugt.
+servers:
+  - url: /api/v1
+
+paths:
+  /groups:
+    post:
+      operationId: createGroup
+      summary: Gruppe mit Name, eigenem Namen und Mitgliedern anlegen; liefert den Link-Code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewGroup' }
+      responses:
+        '201':
+          description: Die Gruppe ist angelegt.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreatedGroup' }
+        '400': { $ref: '#/components/responses/Error' }
+
+  /groups/{token}:
+    parameters:
+      - $ref: '#/components/parameters/Token'
+    get:
+      operationId: getGroup
+      summary: Gruppe, Mitglieder und Salden (auch der „letzte Stand“ für unterwegs)
+      responses:
+        '200':
+          description: Der Stand der Gruppe.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Group' }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: renameGroup
+      summary: Gruppe umbenennen
+      parameters:
+        - $ref: '#/components/parameters/Member'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { $ref: '#/components/schemas/Name' }
+      responses:
+        '200':
+          description: Die Gruppe nach der Änderung.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupInfoAnswer' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /groups/{token}/image:
+    parameters:
+      - $ref: '#/components/parameters/Token'
+    get:
+      operationId: getGroupImage
+      summary: Gruppenbild, ein quadratisches JPEG
+      parameters:
+        - name: v
+          in: query
+          description: Die Kennung aus `group.image`; mit ihr darf der Browser das Bild für immer behalten.
+          schema: { type: string }
+      responses:
+        '200':
+          description: Das Bild.
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/Error' }
+    put:
+      operationId: setGroupImage
+      summary: Gruppenbild setzen oder ersetzen; das Bild selbst ist der Rumpf der Anfrage
+      parameters:
+        - $ref: '#/components/parameters/Member'
+      requestBody:
+        required: true
+        content:
+          image/*:
+            schema: { type: string, format: binary }
+      responses:
+        '200':
+          description: Die Gruppe nach der Änderung.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupInfoAnswer' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: removeGroupImage
+      summary: Gruppenbild entfernen
+      parameters:
+        - $ref: '#/components/parameters/Member'
+      responses:
+        '200':
+          description: Die Gruppe nach der Änderung.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupInfoAnswer' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /groups/{token}/members:
+    parameters:
+      - $ref: '#/components/parameters/Token'
+      - $ref: '#/components/parameters/Member'
+    post:
+      operationId: addMember
+      summary: Mitglied hinzufügen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { $ref: '#/components/schemas/Name' }
+      responses:
+        '201':
+          description: Das neue (oder wieder aufgenommene) Mitglied.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [member]
+                properties:
+                  member: { $ref: '#/components/schemas/Member' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /groups/{token}/members/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Token'
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Member'
+    patch:
+      operationId: updateMember
+      summary: Mitglied umbenennen, Farbe ändern, deaktivieren oder wieder aufnehmen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MemberUpdate' }
+      responses:
+        '200':
+          description: Das Mitglied nach der Änderung; `null`, wenn es ohne Einträge war und ganz gelöscht wurde.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [member]
+                properties:
+                  member:
+                    oneOf:
+                      - $ref: '#/components/schemas/Member'
+                      - type: 'null'
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /groups/{token}/scan:
+    parameters:
+      - $ref: '#/components/parameters/Token'
+    post:
+      operationId: scanReceipt
+      summary: Zettelbild hochladen; liefert erkannte Positionen als Entwurf, speichert noch keinen Beleg
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        description: Das Bild selbst (JPEG, PNG oder WebP, höchstens 20 MB).
+        content:
+          image/*:
+            schema: { type: string, format: binary }
+      responses:
+        '200':
+          description: Der Entwurf.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Scan' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+
+  /groups/{token}/scan/{imageId}:
+    parameters:
+      - $ref: '#/components/parameters/Token'
+      - name: imageId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getScanImage
+      summary: Bild eines noch nicht gespeicherten Scans
+      responses:
+        '200':
+          description: Das Bild.
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /groups/{token}/receipts:
+    parameters:
+      - $ref: '#/components/parameters/Token'
+    get:
+      operationId: listReceipts
+      summary: Belege der Gruppe, neueste zuerst, gelöschte eingeschlossen
+      responses:
+        '200':
+          description: Die Belege.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [receipts]
+                properties:
+                  receipts:
+                    type: array
+                    items: { $ref: '#/components/schemas/ReceiptSummary' }
+        '404': { $ref: '#/components/responses/Error' }
+    post:
+      operationId: createReceipt
+      summary: Beleg mit Positionen und Anteilen speichern
+      parameters:
+        - $ref: '#/components/parameters/Member'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReceiptInput' }
+      responses:
+        '201':
+          description: Der Beleg ist gespeichert.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreatedId' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /groups/{token}/receipts/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Token'
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: getReceipt
+      summary: Beleg mit Positionen, Anteilen und Verlauf
+      responses:
+        '200':
+          description: Der Beleg.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReceiptDetail' }
+        '404': { $ref: '#/components/responses/Error' }
+    put:
+      operationId: updateReceipt
+      summary: Beleg ändern
+      parameters:
+        - $ref: '#/components/parameters/Member'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReceiptInput' }
+      responses:
+        '200':
+          description: Der Beleg nach der Änderung.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReceiptDetail' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: deleteReceipt
+      summary: Beleg löschen (wiederherstellbar)
+      parameters:
+        - $ref: '#/components/parameters/Member'
+      responses:
+        '200':
+          description: Der Beleg zählt nicht mehr.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /groups/{token}/receipts/{id}/restore:
+    parameters:
+      - $ref: '#/components/parameters/Token'
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Member'
+    post:
+      operationId: restoreReceipt
+      summary: Beleg wiederherstellen
+      responses:
+        '200':
+          description: Der Beleg zählt wieder; die Antwort ist der Beleg.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReceiptDetail' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /groups/{token}/receipts/{id}/image:
+    parameters:
+      - $ref: '#/components/parameters/Token'
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: getReceiptImage
+      summary: Zettelbild
+      parameters:
+        - name: size
+          in: query
+          description: Mit `small` eine kleine Fassung für Listen.
+          schema: { type: string, enum: [small] }
+      responses:
+        '200':
+          description: Das Bild.
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /groups/{token}/settlement:
+    parameters:
+      - $ref: '#/components/parameters/Token'
+    get:
+      operationId: getSettlement
+      summary: Vorschlag der Überweisungen
+      responses:
+        '200':
+          description: Die wenigsten Überweisungen, die alle Salden auf null bringen.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [transfers]
+                properties:
+                  transfers:
+                    type: array
+                    items: { $ref: '#/components/schemas/Transfer' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /groups/{token}/payments:
+    parameters:
+      - $ref: '#/components/parameters/Token'
+    post:
+      operationId: createPayment
+      summary: Zahlung eintragen
+      parameters:
+        - $ref: '#/components/parameters/Member'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentInput' }
+      responses:
+        '201':
+          description: Die Zahlung ist eingetragen.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreatedId' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /groups/{token}/payments/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Token'
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Member'
+    delete:
+      operationId: deletePayment
+      summary: Zahlung löschen
+      responses:
+        '200':
+          description: Die Zahlung zählt nicht mehr.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /groups/{token}/changes:
+    parameters:
+      - $ref: '#/components/parameters/Token'
+    get:
+      operationId: listChanges
+      summary: Änderungsverlauf samt Zahlungen
+      responses:
+        '200':
+          description: Die letzten 200 Änderungen, neueste zuerst, und alle Zahlungen.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/History' }
+        '404': { $ref: '#/components/responses/Error' }
+
+components:
+  parameters:
+    Token:
+      name: token
+      in: path
+      required: true
+      description: Der Link-Code der Gruppe.
+      schema: { type: string }
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    Member:
+      name: X-Splitti-Member
+      in: header
+      description: Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert.
+      schema: { type: integer, minimum: 1 }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      description: Schlüssel, den das Gerät beim Vormerken vergibt (höchstens 200 druckbare ASCII-Zeichen).
+      schema: { type: string, minLength: 1, maxLength: 200 }
+
+  responses:
+    Error:
+      description: Die Anfrage wurde abgelehnt.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          description: Kennung für Programme, z. B. `invalid`, `not_found`, `deleted`, `too_large`, `internal`.
+        message:
+          type: string
+          description: Deutscher Satz für die Oberfläche.
+
+    Ok:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean, const: true }
+
+    CreatedId:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer }
+
+    Name:
+      type: string
+      description: Wird beschnitten; nicht leer, höchstens 40 Zeichen.
+      minLength: 1
+
+    Date:
+      type: string
+      description: Kalenderdatum `JJJJ-MM-TT`.
+      pattern: '^\d{4}-\d{2}-\d{2}$'
+
+    Timestamp:
+      type: string
+      description: Zeitpunkt, ISO-8601 in UTC.
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$'
+
+    NewGroup:
+      type: object
+      required: [name, ownName]
+      properties:
+        name: { $ref: '#/components/schemas/Name' }
+        ownName: { $ref: '#/components/schemas/Name' }
+        members:
+          type: array
+          maxItems: 30
+          items: { $ref: '#/components/schemas/Name' }
+
+    CreatedGroup:
+      type: object
+      required: [token, memberId]
+      properties:
+        token: { type: string }
+        memberId:
+          type: integer
+          description: Das Mitglied, das die Gruppe angelegt hat.
+
+    Member:
+      type: object
+      required: [id, name, color, active]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        color:
+          type: string
+          description: Eine der zwölf Farben der Palette, als `#rrggbb`.
+        active:
+          type: boolean
+          description: Falsch für Mitglieder, die entfernt wurden, aber in alten Einträgen noch vorkommen.
+
+    MemberUpdate:
+      type: object
+      description: Mindestens eines der Felder.
+      properties:
+        name: { $ref: '#/components/schemas/Name' }
+        active: { type: boolean }
+        color: { type: string }
+
+    Balance:
+      type: object
+      required: [memberId, cents]
+      properties:
+        memberId: { type: integer }
+        cents:
+          type: integer
+          description: 'Positiv: die Gruppe schuldet diesem Mitglied. Negativ: das Mitglied schuldet der Gruppe.'
+
+    GroupInfo:
+      type: object
+      required: [name, createdAt, image]
+      properties:
+        name: { type: string }
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+        image:
+          type: [string, 'null']
+          description: Kennung des Gruppenbilds oder null. Sie ändert sich mit jedem neuen Bild und gehört in die Adresse (`…/image?v=<Kennung>`).
+
+    GroupInfoAnswer:
+      type: object
+      required: [group]
+      properties:
+        group: { $ref: '#/components/schemas/GroupInfo' }
+
+    Group:
+      type: object
+      required: [group, members, balances]
+      properties:
+        group: { $ref: '#/components/schemas/GroupInfo' }
+        members:
+          type: array
+          items: { $ref: '#/components/schemas/Member' }
+        balances:
+          type: array
+          items: { $ref: '#/components/schemas/Balance' }
+
+    ItemKind:
+      type: string
+      enum: [item, deposit, discount]
+
+    ReceiptSource:
+      type: string
+      enum: [scan, manual]
+
+    Scan:
+      type: object
+      description: Ein Entwurf; gespeichert ist außer dem Bild noch nichts.
+      required: [imageId, usable, merchant, date, detectedTotalCents, items]
+      properties:
+        imageId:
+          type: string
+          description: Kennung des hochgeladenen Bilds; wird beim Speichern des Belegs mitgegeben.
+        usable:
+          type: boolean
+          description: Falsch, wenn nichts Brauchbares erkannt wurde; der Beleg beginnt dann leer, mit Bild.
+        merchant: { type: string }
+        date:
+          oneOf:
+            - $ref: '#/components/schemas/Date'
+            - type: 'null'
+        detectedTotalCents: { type: [integer, 'null'] }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ScanItem' }
+
+    ScanItem:
+      type: object
+      required: [label, amountCents, kind, needsReview]
+      properties:
+        label: { type: string }
+        amountCents: { type: integer }
+        kind: { $ref: '#/components/schemas/ItemKind' }
+        needsReview:
+          type: boolean
+          description: Die Zeile war nicht vollständig lesbar; die Oberfläche bittet um Prüfung.
+
+    ItemInput:
+      type: object
+      required: [label, amountCents, kind, memberIds]
+      properties:
+        id:
+          type: integer
+          description: Kennung der bestehenden Position beim Ändern eines Belegs; fehlt bei neuen.
+        label:
+          type: string
+          description: Wird beschnitten; nicht leer, höchstens 80 Zeichen.
+        amountCents:
+          type: integer
+          description: Nicht null; zwischen −10 000 000 und 10 000 000.
+        kind: { $ref: '#/components/schemas/ItemKind' }
+        memberIds:
+          type: array
+          description: Wer die Position zu gleichen Teilen trägt. Leer heißt, niemand trägt sie.
+          items: { type: integer }
+
+    ReceiptInput:
+      type: object
+      required: [paidBy, date, merchant, source, items]
+      properties:
+        paidBy: { type: integer }
+        date: { $ref: '#/components/schemas/Date' }
+        merchant:
+          type: string
+          description: Wird beschnitten; nicht leer, höchstens 60 Zeichen.
+        source: { $ref: '#/components/schemas/ReceiptSource' }
+        detectedTotalCents: { type: [integer, 'null'] }
+        imageId:
+          type: [string, 'null']
+          description: Aus `Scan`; nur beim Anlegen eines gescannten Belegs.
+        items:
+          type: array
+          minItems: 1
+          maxItems: 300
+          items: { $ref: '#/components/schemas/ItemInput' }
+
+    ReceiptSummary:
+      type: object
+      required: [id, merchant, date, source, paidBy, totalCents, hasImage, itemCount, openCount, createdAt, deletedAt]
+      properties:
+        id: { type: integer }
+        merchant: { type: string }
+        date: { $ref: '#/components/schemas/Date' }
+        source: { $ref: '#/components/schemas/ReceiptSource' }
+        paidBy: { type: integer }
+        totalCents:
+          type: integer
+          description: Summe aller Positionen, also was bezahlt wurde. Positionen ohne Zuordnung gehören dazu, zählen aber nicht für die Salden.
+        hasImage: { type: boolean }
+        itemCount: { type: integer }
+        openCount:
+          type: integer
+          description: Zahl der Positionen ohne Zuordnung.
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+        deletedAt:
+          description: Zeitpunkt, wenn der Beleg gelöscht ist (und wiederhergestellt werden kann).
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+
+    Item:
+      type: object
+      required: [id, label, amountCents, kind, memberIds, needsReview]
+      properties:
+        id: { type: integer }
+        label: { type: string }
+        amountCents: { type: integer }
+        kind: { $ref: '#/components/schemas/ItemKind' }
+        memberIds:
+          type: array
+          items: { type: integer }
+        needsReview: { type: boolean }
+
+    Share:
+      type: object
+      required: [memberId, cents]
+      properties:
+        memberId: { type: integer }
+        cents: { type: integer }
+
+    Change:
+      type: object
+      required: [id, memberId, at, entity, entityId, action, summary]
+      properties:
+        id: { type: integer }
+        memberId:
+          type: [integer, 'null']
+          description: Wer geändert hat; null, wenn unbekannt.
+        at: { $ref: '#/components/schemas/Timestamp' }
+        entity:
+          type: string
+          enum: [group, member, receipt, payment]
+        entityId: { type: integer }
+        action: { type: string }
+        summary:
+          type: string
+          description: Deutscher Satz ohne Subjekt, z. B. „hat den Beleg angelegt“.
+
+    ReceiptDetail:
+      allOf:
+        - $ref: '#/components/schemas/ReceiptSummary'
+        - type: object
+          required: [detectedTotalCents, items, shares, history]
+          properties:
+            detectedTotalCents: { type: [integer, 'null'] }
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/Item' }
+            shares:
+              type: array
+              description: Was jedes Mitglied von diesem Beleg trägt, gerundet nach den Aufteilungsregeln.
+              items: { $ref: '#/components/schemas/Share' }
+            history:
+              type: array
+              items: { $ref: '#/components/schemas/Change' }
+
+    Transfer:
+      type: object
+      required: [from, to, amountCents]
+      properties:
+        from: { type: integer }
+        to: { type: integer }
+        amountCents: { type: integer }
+
+    PaymentInput:
+      type: object
+      required: [from, to, amountCents, date]
+      properties:
+        from: { type: integer }
+        to: { type: integer }
+        amountCents:
+          type: integer
+          description: Größer als null, höchstens 10 000 000.
+        date: { $ref: '#/components/schemas/Date' }
+
+    Payment:
+      type: object
+      required: [id, from, to, amountCents, date, createdAt, deletedAt]
+      properties:
+        id: { type: integer }
+        from: { type: integer }
+        to: { type: integer }
+        amountCents: { type: integer }
+        date: { $ref: '#/components/schemas/Date' }
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+        deletedAt:
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+
+    History:
+      type: object
+      required: [changes, payments]
+      properties:
+        changes:
+          type: array
+          items: { $ref: '#/components/schemas/Change' }
+        payments:
+          type: array
+          items: { $ref: '#/components/schemas/Payment' }

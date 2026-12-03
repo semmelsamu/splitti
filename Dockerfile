@@ -40,6 +40,7 @@ ENV APP_NAME=Splitti \
   DATA_DIR=/data \
   DB_CONNECTION=sqlite \
   DATABASE_URL="sqlite:///data/splitti.sqlite?mode=rwc&journal_mode=wal&synchronous=normal" \
+  DB_MAX_CONNECTIONS=1 \
   QUEUE_CONNECTION=database \
   CACHE_STORE=database \
   LOG_CHANNEL=stderr \

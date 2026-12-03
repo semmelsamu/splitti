@@ -13,12 +13,14 @@ publish = false
 name = "app"
 
 [dependencies]
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 laravel-rust = { version = "=0.1.6", default-features = false, features = ["database-sqlite"] }
 mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+splitti-core = { path = "crates/core" }
 thiserror = "2"
-tokio = { version = "1", features = ["fs", "io-util", "macros"] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "sync"] }
 tracing = "0.1"
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.

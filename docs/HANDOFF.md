@@ -8,8 +8,8 @@ Für den nächsten Agenten. Vorgabe ist Issue #9 (`gh issue view 9`); es ersetzt
 | --- | --- | --- |
 | M0 | Probelauf | bestanden, siehe `docs/PROBELAUF.md` |
 | M1 | Gerüst | fertig |
-| M2 | Rechenkern | offen |
-| M3 | Vertrag + API v1 | offen |
+| M2 | Rechenkern | fertig: `crates/core`, 53 Tests |
+| M3 | Vertrag + API v1 | fertig bis auf die Scan-Endpunkte (kommen mit M4) |
 | M4 | OCR-Port | offen |
 | M5 | React-App | offen |
 | M6 | Unterwegs + PWA | offen |
@@ -26,14 +26,23 @@ Für den nächsten Agenten. Vorgabe ist Issue #9 (`gh issue view 9`); es ersetzt
 - `web/`: Vite, React 19, React Router 8, Tailwind 4, Biome, Playwright; `web/scripts/e2e-server.mjs` startet das gebaute Binary mit frischem Datenordner. Die App selbst ist noch die Probe-Seite.
 - Die Probe (`probe/`) ist übernommen und gelöscht.
 
+## M3: was steht
+
+- `docs/api/v1.yaml` ist der Vertrag; `web/src/api/v1.d.ts` wird daraus erzeugt (`npm run api:types`, geprüft mit `npm run api:check`).
+- Migration `database/migrations/2026_12_04_000000_create_splitti_tables.rs`: die sieben Tabellen aus 0.2 und `idempotency_keys`.
+- `src/http/handlers/` je Ressource, `src/actions/` für die Logik (Gruppen, Mitglieder, Belege, Zahlungen, Salden, Verlauf, Bilder, Idempotenz), `src/support/` für Fehlertyp, Eingabeprüfung, Farben, Zeit. `src/http/context.rs` lädt Gruppe und handelndes Mitglied; jeder Handler beginnt damit.
+- Eingaben werden von Hand geprüft (Nr. 118), SQL läuft über `db::query!` (Nr. 119), die Datenbank hat eine Verbindung (Nr. 122).
+- Tests: `web/e2e/api-groups`, `api-receipts`, `api-payments` (aus 0.2, Pfad angepasst), `api-idempotency`, `contract` (jede Antwort gegen den Vertrag), dazu `tests/*.rs`.
+- Die Scan-Tests aus `api-receipts` liegen bis M4 als `legacy/tests/e2e/api-scan.spec.ts`.
+
 ## Was noch unter `legacy/` liegt
 
 Alles alte TypeScript. Der Ordner wird nach und nach geleert und am Ende gelöscht:
 
 - Ausgangspunkt für die React-App (M5): `legacy/src/app/screens/`, `legacy/src/components/`, `legacy/src/app/draft.ts`, `legacy/src/app/device.ts`, `legacy/src/app/format.ts`, `legacy/src/shared/member-colors.ts`, `legacy/src/shared/item-kind.ts`, `legacy/src/styles/`, `legacy/public/`, `legacy/tests/e2e/`.
-- Vorlage für den Port, danach entfernen: `legacy/src/core/` (M2), `legacy/src/ocr/` (M4), `legacy/src/server/`, `legacy/src/pages/api/`, `legacy/src/shared/api-types.ts` (M3), dazu `legacy/tests/unit/`.
+- Vorlage für den Port, danach entfernen: `legacy/src/ocr/` und `legacy/src/server/scan.ts`, `images.ts` (M4), dazu `legacy/tests/unit/`.
 
-Die Screens importieren Dateien, die gelöscht sind (`api.ts`, `group.tsx`, `paths.ts`, `members.ts`, `connection.ts`, `share.ts`, `App.tsx`). Wer sie als Vorlage braucht: `git show main:src/app/<datei>`. Dasselbe gilt für `scripts/` und `playwright.config.ts`.
+Die Screens importieren Dateien, die gelöscht sind (`shared/api-types.ts`, `api.ts`, `group.tsx`, `paths.ts`, `members.ts`, `connection.ts`, `share.ts`, `App.tsx`). Wer sie als Vorlage braucht: `git show main:src/app/<datei>`. Dasselbe gilt für `scripts/` und `playwright.config.ts`.
 
 ## Hinweise
 

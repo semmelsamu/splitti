@@ -40,6 +40,8 @@ const env = {
     SERVER_PORT: port,
     DATA_DIR: dataDir,
     DB_CONNECTION: 'sqlite',
+    // One connection: SQLite has one writer, and requests take their turn instead of failing as "locked".
+    DB_MAX_CONNECTIONS: '1',
     DATABASE_URL: `sqlite://${dataDir}/splitti.sqlite?mode=rwc&journal_mode=wal&synchronous=normal`,
     QUEUE_CONNECTION: 'database',
     CACHE_STORE: 'database',

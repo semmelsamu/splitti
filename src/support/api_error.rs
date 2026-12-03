@@ -38,6 +38,8 @@ impl ApiError {
 
     fn for_status(status: StatusCode) -> Self {
         match status.as_u16() {
+            // The framework reads the body before the handler runs and refuses JSON it cannot parse...
+            400 => Self::invalid("Die Anfrage enthält kein gültiges JSON."),
             404 => Self::unknown_endpoint(),
             405 => Self::new(405, "method_not_allowed", "Das geht mit diesem Endpunkt nicht."),
             413 => Self::new(413, "too_large", "Die Anfrage ist zu groß."),

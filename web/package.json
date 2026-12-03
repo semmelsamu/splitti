@@ -13,7 +13,9 @@
         "check": "tsc --noEmit",
         "lint": "biome check .",
         "format": "biome check --write .",
-        "test:e2e": "playwright test"
+        "test:e2e": "playwright test",
+        "api:types": "openapi-typescript ../docs/api/v1.yaml -o src/api/v1.d.ts",
+        "api:check": "openapi-typescript ../docs/api/v1.yaml -o .tmp/v1.d.ts && diff -q .tmp/v1.d.ts src/api/v1.d.ts"
     },
     "dependencies": {
         "lucide-react": "^1.87.0",
@@ -35,6 +37,7 @@
         "ajv": "^8.20.0",
         "ajv-formats": "^3.0.1",
         "openapi-typescript": "^7.13.0",
+        "sharp": "^0.35.6",
         "tailwindcss": "^4.3.5",
         "typescript": "^5.9.3",
         "vite": "^8.4.1",
