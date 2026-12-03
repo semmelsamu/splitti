@@ -6,21 +6,27 @@ Für den nächsten Agenten. Vorgabe ist Issue #9 (`gh issue view 9`); es ersetzt
 
 - Zweig `rust`, von `main` abgezweigt. Nicht gepusht. `main` ist unberührt.
 - **M0 (Probelauf): lokal bestanden, Ergebnis „weiter“.** Einzelheiten und Messwerte in `docs/PROBELAUF.md`. Offen: der Workflow `.github/workflows/image.yml` ist ungetestet (kein Push).
-- **Alte App entfernt.** Astro, Drizzle, Eigenbau-Router, Service Worker, Spliit-Import, Gerätespeicher, Dockerfile, Compose-Datei, npm-Projekt und alte CI sind gelöscht. Es gibt im Wurzelverzeichnis derzeit kein lauffähiges Projekt.
+- **Alte App entfernt.** Astro, Drizzle, Eigenbau-Router, Service Worker, Spliit-Import, Gerätespeicher, Dockerfile, Compose-Datei, npm-Projekt und alte CI sind gelöscht; der Rest liegt unter `legacy/`.
+- **Gerüst angelegt**, unverändert (siehe unten).
 - M1 bis M7: nicht begonnen.
 
-## Vor dem Weiterarbeiten: Sache des Besitzers
+## Das Gerüst
 
-Der Besitzer installiert Laravel Rust selbst. Nicht selbst installieren, nicht das Installationsskript ausführen. Nötig sind:
+Das Gerüst ist mit der Laravel-CLI 0.4.1 erzeugt (`laravel new splitti --rust`, Rust 1.100.1) und unverändert ins Wurzelverzeichnis übernommen: `src/`, `database/`, `resources/`, `public/`, `tests/*.rs`, `package.json`, `vite.config.ts`, `.agents/skills/`, `AGENTS.md`, `.github/workflows/ci.yml`. Es steht in einem eigenen Commit, damit der Umbau als Diff lesbar bleibt. `cargo check --all-targets` läuft durch; `cargo test` braucht im Auslieferungszustand PostgreSQL und ist nicht gelaufen.
 
-1. Rust ab 1.99 (`rustup update stable`; lokal war 1.96 aktiv).
-2. Die neue Laravel-CLI und das Gerüst (`laravel new <name> --rust`). Auf dem Rechner liegt unter `~/.config/composer/vendor/bin/laravel` der alte Composer-Installer, der `--rust` nicht kennt (PATH-Konflikt, siehe `docs/installation.md` im Crate).
+Nicht übernommen: `CLAUDE.md` des Gerüsts (Inhalt entspricht `AGENTS.md`), `README.md`, `LICENSE.md`. Die `.env` des Gerüsts (mit `APP_KEY`) liegt lokal und ist von Git ausgenommen; die alte, eingecheckte `.env` mit `SPLITTI_PORT` liegt als `legacy/compose.env`.
 
-Wo das Gerüst liegt, wenn es da ist, beim Besitzer erfragen oder im Repo nachsehen. Erst dann M1 beginnen.
+Die CLI liegt unter `~/.laravel/bin/laravel`. Im PATH steht davor der alte Composer-Installer; App-Befehle deshalb über den vollen Pfad oder `cargo run -- <befehl>` aufrufen.
+
+Noch zu tun in M1 (das Gerüst ist auf Inertia und PostgreSQL eingestellt):
+
+- `Cargo.toml`: `default-features = false`, `database-sqlite` statt `database-postgres`, `redis` und `sqs` weg, Version `=0.1.6` festschreiben.
+- `src/app.rs`: Inertia-Middleware und `with_auth` entfernen, `TrustHosts` entfernen (siehe Probe).
+- Welcome-Handler, `User`-Modell, dessen Migration, Seeder, Beispiel-Befehl, -Event und -Listener entfernen.
+- `resources/js/`, `resources/views/app.html`, `vite.config.ts` und `package.json` des Gerüsts durch die eigene React-App ersetzen.
+- `.env.example`, `src/config/database.rs` und `src/testing.rs` auf SQLite umstellen; `.github/workflows/ci.yml` ohne PostgreSQL.
 
 ## Was noch im Repo liegt
-
-Das Wurzelverzeichnis ist frei für das Laravel-Gerüst (`src/`, `public/`, `database/`, `tests/*.rs`) und für das neue Frontend. Mit dem Gerüst kollidieren nur noch `CLAUDE.md`, `README.md`, `.gitignore`, `.env` und `.github/workflows/`; beim Zusammenführen von Hand abgleichen.
 
 Unverändert als Vorgabe: `docs/wireframes/`, `tests/fixtures/receipts/`, `tessdata/`, `docs/OCR-BERICHT.md`, `docs/DECISIONS.md`, `docs/PLAN.md`, `docs/compose.vorlage.yaml`. `tests/fixtures/spliit/` liegt noch da (Vorgaben unter `tests/fixtures/` werden nicht verändert), wird aber nicht mehr gebraucht: es gibt keinen Import.
 
@@ -52,5 +58,5 @@ Probe starten: `docker compose -f probe/compose.yaml up -d --build` (Port 3000, 
 - Session- und XSRF-Cookies auf der App-Hülle; die Web-Middleware muss weg.
 - Fehlerform und Sprache: bisher `{ message, errors }` auf Englisch statt `{ error, message }` auf Deutsch.
 - Kein Queue-Worker im Container; der Scan-Job (Treiber „database“, eine Erkennung gleichzeitig) braucht einen zweiten Prozess oder einen Worker im selben Prozess.
-- `cargo test`, `cargo clippy` und `cargo fmt` sind nie gelaufen (lokal fehlte Rust 1.99).
+- `cargo test`, `cargo clippy` und `cargo fmt` sind für die Probe nie gelaufen.
 - Welche Router-Bibliothek die App bekommt, ist nicht entschieden.

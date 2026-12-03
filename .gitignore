@@ -1,7 +1,20 @@
-# dependencies and build output
-node_modules/
-dist/
-.astro/
+# Rust
+/target
+
+# Node and Vite
+/node_modules
+/.vite
+
+# Vite build output and dev server hot file
+/public/build
+/public/hot
+
+# Vite SSR bundle
+/bootstrap/ssr
+
+# Local environment
+.env
+/.cargo/config.local.toml
 
 # runtime data: SQLite database and receipt images (the backup is a copy of this folder)
 /data/*
@@ -17,3 +30,5 @@ playwright-report/
 .vscode/
 .idea/
 *.log
+
+node_modules/
