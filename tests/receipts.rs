@@ -104,3 +104,33 @@ async fn receipts_of_another_group_do_not_exist(app: Application) {
         .assert_status(400)
         .assert_json(json!({ "error": "invalid", "message": "Wer bezahlt hat, gehört nicht zur Gruppe." }));
 }
+
+#[laravel::test]
+async fn the_list_counts_positions_and_what_is_still_to_be_split(app: Application) {
+    let group = group(&app, &["Samu", "Karl"]).await;
+    let [samu, karl] = group.members[..] else {
+        panic!("two members")
+    };
+
+    let saved = app
+        .post(format!("/api/v1/groups/{}/receipts", group.token))
+        .json(json!({
+            "paidBy": karl,
+            "date": "2026-11-10",
+            "merchant": "REWE",
+            "source": "manual",
+            "detectedTotalCents": null,
+            "items": [
+                { "label": "Käse", "amountCents": 249, "kind": "item", "memberIds": [samu, karl] },
+                { "label": "Süßes", "amountCents": 199, "kind": "item", "memberIds": [] },
+                { "label": "Pfand", "amountCents": 25, "kind": "deposit", "memberIds": [] },
+            ],
+        }))
+        .await;
+    saved.assert_created();
+
+    app.get(format!("/api/v1/groups/{}/receipts", group.token))
+        .await
+        .assert_ok()
+        .assert_json(json!({ "receipts": [{ "itemCount": 3, "openCount": 2, "totalCents": 473 }] }));
+}

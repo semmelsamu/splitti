@@ -43,8 +43,8 @@ const env = {
     // One connection: SQLite has one writer, and requests take their turn instead of failing as "locked".
     DB_MAX_CONNECTIONS: '1',
     DATABASE_URL: `sqlite://${dataDir}/splitti.sqlite?mode=rwc&journal_mode=wal&synchronous=normal`,
-    QUEUE_CONNECTION: 'database',
-    CACHE_STORE: 'database',
+    QUEUE_CONNECTION: 'sync',
+    CACHE_STORE: 'memory',
     LOG_CHANNEL: 'stderr',
     TESSDATA_DIR: resolve(root, 'tessdata'),
 };

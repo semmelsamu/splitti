@@ -1,8 +1,9 @@
 use laravel::http::middleware::LimitBody;
 use laravel::prelude::*;
 
+use crate::http::context::scan_timeout;
 use crate::http::handlers::{
-    changes, group_images, groups, members, payments, receipt_images, receipt_restores, receipts, settlement,
+    changes, group_images, groups, members, payments, receipt_images, receipt_restores, receipts, scans, settlement,
 };
 use crate::support::ApiError;
 
@@ -24,6 +25,12 @@ pub fn routes(route: &mut Router) {
 
         route.post("/members", members::store);
         route.patch("/members/{id}", members::update);
+
+        route
+            .post("/scan", scans::store)
+            .middleware(image_upload())
+            .middleware(scan_timeout());
+        route.get("/scan/{image_id}", scans::show);
 
         route.get("/receipts", receipts::index);
         route.post("/receipts", receipts::store);

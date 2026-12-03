@@ -6,3 +6,4 @@ pub mod images;
 pub mod members;
 pub mod payments;
 pub mod receipts;
+pub mod scans;

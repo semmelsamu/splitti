@@ -9,8 +9,8 @@ Für den nächsten Agenten. Vorgabe ist Issue #9 (`gh issue view 9`); es ersetzt
 | M0 | Probelauf | bestanden, siehe `docs/PROBELAUF.md` |
 | M1 | Gerüst | fertig |
 | M2 | Rechenkern | fertig: `crates/core`, 53 Tests |
-| M3 | Vertrag + API v1 | fertig bis auf die Scan-Endpunkte (kommen mit M4) |
-| M4 | OCR-Port | offen |
+| M3 | Vertrag + API v1 | fertig |
+| M4 | OCR-Port | fertig: `crates/ocr`, 124 Tests, Fotos 6/6, 14/14, 11/12; Bericht `docs/OCR-BERICHT-0.3.md` |
 | M5 | React-App | offen |
 | M6 | Unterwegs + PWA | offen |
 | M7 | Abschluss | offen |
@@ -33,14 +33,19 @@ Für den nächsten Agenten. Vorgabe ist Issue #9 (`gh issue view 9`); es ersetzt
 - `src/http/handlers/` je Ressource, `src/actions/` für die Logik (Gruppen, Mitglieder, Belege, Zahlungen, Salden, Verlauf, Bilder, Idempotenz), `src/support/` für Fehlertyp, Eingabeprüfung, Farben, Zeit. `src/http/context.rs` lädt Gruppe und handelndes Mitglied; jeder Handler beginnt damit.
 - Eingaben werden von Hand geprüft (Nr. 118), SQL läuft über `db::query!` (Nr. 119), die Datenbank hat eine Verbindung (Nr. 122).
 - Tests: `web/e2e/api-groups`, `api-receipts`, `api-payments` (aus 0.2, Pfad angepasst), `api-idempotency`, `contract` (jede Antwort gegen den Vertrag), dazu `tests/*.rs`.
-- Die Scan-Tests aus `api-receipts` liegen bis M4 als `legacy/tests/e2e/api-scan.spec.ts`.
+
+## M4: was steht
+
+- `crates/ocr` (`splitti-ocr`): Vorverarbeitung, Zerlegung, Tesseract über `std::process::Command`, Zeilenbildung, Kaufland-Parser. Einstieg ist `recognize_receipt(bytes, &OcrConfig)`; der Parser allein ist `parse_kaufland_receipt(zeilen)`.
+- `src/actions/scans.rs` und `src/http/handlers/scans.rs`: `POST …/scan` und `GET …/scan/:imageId`. Eine Erkennung gleichzeitig, im selben Prozess (Nr. 126), mit `Idempotency-Key` (Nr. 130).
+- Tests: `cargo test -p splitti-ocr` (braucht `tesseract`), `web/e2e/api-scan.spec.ts`, Scan im Vertragstest und im Idempotenz-Test.
+- Offen für echte Geräte: Erkennung an großen Handyfotos (Nr. 129).
 
 ## Was noch unter `legacy/` liegt
 
 Alles alte TypeScript. Der Ordner wird nach und nach geleert und am Ende gelöscht:
 
 - Ausgangspunkt für die React-App (M5): `legacy/src/app/screens/`, `legacy/src/components/`, `legacy/src/app/draft.ts`, `legacy/src/app/device.ts`, `legacy/src/app/format.ts`, `legacy/src/shared/member-colors.ts`, `legacy/src/shared/item-kind.ts`, `legacy/src/styles/`, `legacy/public/`, `legacy/tests/e2e/`.
-- Vorlage für den Port, danach entfernen: `legacy/src/ocr/` und `legacy/src/server/scan.ts`, `images.ts` (M4), dazu `legacy/tests/unit/`.
 
 Die Screens importieren Dateien, die gelöscht sind (`shared/api-types.ts`, `api.ts`, `group.tsx`, `paths.ts`, `members.ts`, `connection.ts`, `share.ts`, `App.tsx`). Wer sie als Vorlage braucht: `git show main:src/app/<datei>`. Dasselbe gilt für `scripts/` und `playwright.config.ts`.
 

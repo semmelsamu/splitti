@@ -7,4 +7,5 @@ pub mod payments;
 pub mod receipt_images;
 pub mod receipt_restores;
 pub mod receipts;
+pub mod scans;
 pub mod settlement;

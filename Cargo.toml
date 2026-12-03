@@ -19,6 +19,7 @@ mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 splitti-core = { path = "crates/core" }
+splitti-ocr = { path = "crates/ocr" }
 thiserror = "2"
 tokio = { version = "1", features = ["fs", "io-util", "macros", "sync"] }
 tracing = "0.1"
@@ -29,3 +30,7 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# The recognition works on pixels; unoptimised it takes three times as long in tests.
+[profile.dev.package.splitti-ocr]
+opt-level = 2

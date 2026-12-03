@@ -6,3 +6,11 @@ rust-version = "1.99"
 publish = false
 
 [dependencies]
+# The parser's patterns need look-behind, which the plain `regex` crate does not offer.
+fancy-regex = "0.21"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[dev-dependencies]
+serde_json = "1"

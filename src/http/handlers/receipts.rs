@@ -19,7 +19,7 @@ pub async fn store(Params(token): Params<String>, request: Request) -> laravel::
     let key = idempotency::key(&request)?;
     let input = ReceiptInput::parse(&Fields::read(&request)?)?;
 
-    idempotency::once(context.group.id, "receipts", key, async || {
+    idempotency::once(context.group.id, "receipts", StatusCode::CREATED, key, async || {
         let id = receipts::create(&context.group, &input, context.actor).await?;
 
         Ok(json!({ "id": id }))

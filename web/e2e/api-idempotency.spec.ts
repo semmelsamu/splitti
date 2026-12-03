@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { as, createGroup } from './helpers/api';
 
@@ -13,7 +15,40 @@ const receipt = (paidBy: number, memberIds: number[]) => ({
     items: [{ label: 'Bäcker', amountCents: 900, kind: 'item', memberIds }],
 });
 
+const photoA = fs.readFileSync(path.resolve('../tests/fixtures/receipts/kaufland-a.png'));
+
 test.describe('Idempotency-Key', () => {
+    test('a photo sent twice under one key is recognised once and answers the same draft', async ({
+        request,
+    }) => {
+        const group = await createGroup(request);
+        const url = `/api/v1/groups/${group.token}/scan`;
+        const headers = { 'Content-Type': 'image/png', 'Idempotency-Key': 'photo-1' };
+
+        // Both at once, as when an upload broke off and is repeated while the first still runs.
+        const [first, again] = await Promise.all([
+            request.post(url, { data: photoA, headers }),
+            request.post(url, { data: photoA, headers }),
+        ]);
+        expect(first.status()).toBe(200);
+        expect(again.status()).toBe(200);
+        const draft = await first.json();
+        expect(await again.json()).toEqual(draft);
+        expect(draft.items).toHaveLength(6);
+
+        const later = await request.post(url, { data: photoA, headers });
+        expect(later.status()).toBe(200);
+        expect(later.headers()['idempotent-replayed']).toBe('true');
+        expect((await later.json()).imageId).toBe(draft.imageId);
+
+        // Without the key the same photo is a new draft.
+        const other = await request.post(url, {
+            data: photoA,
+            headers: { 'Content-Type': 'image/png' },
+        });
+        expect((await other.json()).imageId).not.toBe(draft.imageId);
+    });
+
     test('a receipt sent twice under one key is saved once', async ({ request }) => {
         const group = await createGroup(request);
         const url = `/api/v1/groups/${group.token}/receipts`;

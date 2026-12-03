@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 import { as } from './helpers/api';
@@ -5,9 +7,8 @@ import { checkedOperations, expectContract, operations } from './helpers/contrac
 
 // Every JSON answer of the server is checked against docs/api/v1.yaml: one walk
 // through all endpoints, with the answers for success and for refusal.
-// The scan endpoints are walked in scan.spec.ts.
 
-const SCAN = ['POST /groups/{token}/scan', 'GET /groups/{token}/scan/{imageId}'];
+const photoA = fs.readFileSync(path.resolve('../tests/fixtures/receipts/kaufland-a.png'));
 
 test('the answers of the server fit the contract', async ({ request }) => {
     const api = '/api/v1';
@@ -194,6 +195,40 @@ test('the answers of the server fit the contract', async ({ request }) => {
         404,
     );
 
+    // Scan: the recognition runs for real on test receipt A.
+    const scan = (await expectContract(
+        'POST /groups/{token}/scan',
+        await request.post(`${group}/scan`, {
+            data: photoA,
+            headers: { ...me, 'Content-Type': 'image/png' },
+        }),
+        200,
+    )) as { imageId: string };
+    await expectContract(
+        'POST /groups/{token}/scan',
+        await request.post(`${group}/scan`, {
+            data: Buffer.from('kein Bild'),
+            headers: { 'Content-Type': 'image/jpeg' },
+        }),
+        400,
+    );
+    await expectContract(
+        'POST /groups/{token}/scan',
+        await request.post(`${api}/groups/gibt-es-nicht/scan`, {
+            data: photoA,
+            headers: { 'Content-Type': 'image/png' },
+        }),
+        404,
+    );
+    const draftImage = await request.get(`${group}/scan/${scan.imageId}`);
+    await expectContract('GET /groups/{token}/scan/{imageId}', draftImage, 200);
+    expect(draftImage.headers()['content-type']).toBe('image/jpeg');
+    await expectContract(
+        'GET /groups/{token}/scan/{imageId}',
+        await request.get(`${group}/scan/kein-bild`),
+        404,
+    );
+
     // Settlement and payments
     await expectContract(
         'GET /groups/{token}/settlement',
@@ -226,9 +261,7 @@ test('the answers of the server fit the contract', async ({ request }) => {
     await expectContract('GET /groups/{token}/changes', await request.get(`${group}/changes`), 200);
 
     // Nothing the contract names was left out.
-    const open = operations().filter(
-        (operation) => !checkedOperations().has(operation) && !SCAN.includes(operation),
-    );
+    const open = operations().filter((operation) => !checkedOperations().has(operation));
     expect(open).toEqual([]);
 });
 

@@ -41,8 +41,8 @@ ENV APP_NAME=Splitti \
   DB_CONNECTION=sqlite \
   DATABASE_URL="sqlite:///data/splitti.sqlite?mode=rwc&journal_mode=wal&synchronous=normal" \
   DB_MAX_CONNECTIONS=1 \
-  QUEUE_CONNECTION=database \
-  CACHE_STORE=database \
+  QUEUE_CONNECTION=sync \
+  CACHE_STORE=memory \
   LOG_CHANNEL=stderr \
   TESSDATA_DIR=/app/tessdata
 

@@ -12,7 +12,7 @@ pub async fn store(Params(token): Params<String>, request: Request) -> laravel::
     let key = idempotency::key(&request)?;
     let input = NewPayment::parse(&Fields::read(&request)?)?;
 
-    idempotency::once(context.group.id, "payments", key, async || {
+    idempotency::once(context.group.id, "payments", StatusCode::CREATED, key, async || {
         let id = payments::create(&context.group, &input, context.actor).await?;
 
         Ok(json!({ "id": id }))
