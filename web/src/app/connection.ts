@@ -45,13 +45,14 @@ export function onServerReturned(listener: () => void): () => void {
     return () => returnListeners.delete(listener);
 }
 
-function subscribe(listener: () => void): () => void {
+/** Calls the listener whenever the state changes. */
+export function onReachabilityChange(listener: () => void): () => void {
     listeners.add(listener);
     return () => listeners.delete(listener);
 }
 
 export function useReachability(): Reachability {
-    return useSyncExternalStore(subscribe, reachability, () => 'unknown' as const);
+    return useSyncExternalStore(onReachabilityChange, reachability, () => 'unknown' as const);
 }
 
 /** fetch that gives up after a while instead of hanging in a network that swallows requests. */

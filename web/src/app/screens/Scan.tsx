@@ -1,7 +1,7 @@
 // Screen 5: capture a receipt (wireframe scan.html). Live camera picture with
 // a frame, or a photo from the gallery; then the upload and the recognition
-// on the server, with progress. Without the server the screen says so; nothing
-// is kept on the device.
+// on the server, with progress. Without the server the screen leads to "Foto
+// vormerken" and takes the photo along.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -9,10 +9,11 @@ import { Button } from '../../components/Button';
 import { ErrorNote } from '../../components/ErrorNote';
 import { Hint } from '../../components/Hint';
 import { Screen } from '../../components/Screen';
-import { errorMessage, UNREACHABLE_MESSAGE, uploadScan } from '../api';
-import { probeServer } from '../connection';
+import { errorMessage, isUnreachable, uploadScan } from '../api';
+import { probeServer, useReachability } from '../connection';
 import { draftFromScan, storeDraft } from '../draft';
 import { useGroup } from '../group';
+import { handOverPhoto } from '../handover';
 
 /**
  * The live picture, or why there is none: the page is not served over HTTPS,
@@ -37,6 +38,8 @@ export function Scan() {
     const [camera, setCamera] = useState<Camera>('starting');
     const [phase, setPhase] = useState<Phase>({ step: 'idle' });
     const [error, setError] = useState('');
+    const offline = useReachability() === 'offline';
+    const queuePath = `/unterwegs/foto?g=${encodeURIComponent(group.token)}`;
 
     // The live picture needs HTTPS and the user's permission. Without either the
     // shutter opens the camera app of the phone instead.
@@ -90,8 +93,9 @@ export function Scan() {
             // Ask the server for a sign of life first: an upload into a network that
             // swallows requests would hang for a long time.
             if (!(await probeServer())) {
-                setError(UNREACHABLE_MESSAGE);
-                setPhase({ step: 'idle' });
+                // Without the server the photo is queued instead; it goes along.
+                handOverPhoto(group.token, photo);
+                navigate(queuePath);
                 return;
             }
             try {
@@ -101,11 +105,17 @@ export function Scan() {
                 storeDraft(group.token, draftFromScan(scan, group.me.id));
                 navigate(`/g/${group.token}/beleg/neu`, { replace: true });
             } catch (failure) {
+                if (isUnreachable(failure)) {
+                    // The server went away during the upload: same way out.
+                    handOverPhoto(group.token, photo);
+                    navigate(queuePath);
+                    return;
+                }
                 setError(errorMessage(failure));
                 setPhase({ step: 'idle' });
             }
         },
-        [group.token, group.me.id, navigate],
+        [group.token, group.me.id, navigate, queuePath],
     );
 
     const takePhoto = async () => {
@@ -244,6 +254,17 @@ export function Scan() {
                     )}
                 </div>
                 <ErrorNote>{error}</ErrorNote>
+                {offline && !busy && (
+                    <div className="flex flex-col gap-2 rounded-lg border border-line bg-panel p-3">
+                        <p className="m-0 text-sm">
+                            Ohne Verbindung wird nichts erkannt. Du kannst das Foto vormerken; im
+                            Heimnetz wird es dann erkannt.
+                        </p>
+                        <Button variant="secondary" onClick={() => navigate(queuePath)}>
+                            Foto vormerken
+                        </Button>
+                    </div>
+                )}
                 <p className="m-0 text-center text-sm text-ink">
                     Zettel aufrecht und vollständig fotografieren, von der ersten Position bis zur
                     Summe.

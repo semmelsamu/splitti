@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
+import { DateField } from '../../components/DateField';
 import { Dialog } from '../../components/Dialog';
 import { ErrorNote } from '../../components/ErrorNote';
 import { IconButton } from '../../components/IconButton';
@@ -16,8 +17,9 @@ import { MemberChips } from '../../components/MemberChips';
 import { PayerDialog } from '../../components/PayerDialog';
 import { ReceiptImageButton } from '../../components/ReceiptImageButton';
 import { Screen } from '../../components/Screen';
-import { INPUT_STYLE, TextField } from '../../components/TextField';
+import { TextField } from '../../components/TextField';
 import { api, errorMessage } from '../api';
+import { removeScan } from '../away-store';
 import {
     clearDraft,
     clearManualEntry,
@@ -171,6 +173,8 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
             if (draft.receiptId === null) {
                 await api.createReceipt(group.token, input);
                 forget();
+                // A photo queued on the way is a receipt now and no longer waits on the device.
+                if (draft.queuedScanId) await removeScan(draft.queuedScanId).catch(() => undefined);
             } else {
                 await api.updateReceipt(group.token, draft.receiptId, input);
             }
@@ -669,27 +673,5 @@ function HeadDialog({
                 </Button>
             </form>
         </Dialog>
-    );
-}
-
-export function DateField({
-    label,
-    value,
-    onChange,
-}: {
-    label: string;
-    value: string;
-    onChange: (value: string) => void;
-}) {
-    return (
-        <label className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <span className="text-[13px] font-semibold text-muted">{label}</span>
-            <input
-                type="date"
-                value={value}
-                onChange={(event) => onChange(event.target.value)}
-                className={INPUT_STYLE}
-            />
-        </label>
     );
 }

@@ -12,9 +12,14 @@ import {
     useNavigationType,
     useParams,
 } from 'react-router';
+import { NoticeToast } from '../components/NoticeToast';
 import { Screen } from '../components/Screen';
+import { startAwaySync } from './away-sync';
 import { watchConnection } from './connection';
 import { GroupRoot } from './group';
+import { Away } from './screens/Away';
+import { AwayEntry } from './screens/AwayEntry';
+import { AwayPhoto } from './screens/AwayPhoto';
 import { CreateGroup } from './screens/CreateGroup';
 import { History } from './screens/History';
 import { ManualEntry } from './screens/ManualEntry';
@@ -29,6 +34,8 @@ import { Start } from './screens/Start';
 export default function App() {
     // Watches whether the server is in reach, for as long as the app is open.
     useEffect(() => watchConnection(), []);
+    // Sends what was queued on the way whenever the server is in reach.
+    useEffect(() => startAwaySync(), []);
     return (
         // Without transitions a tap shows the next screen at once, as the wireframes mean it;
         // with them React may keep the old screen on display for a moment.
@@ -37,6 +44,10 @@ export default function App() {
             <Routes>
                 <Route path="/" element={<Start />} />
                 <Route path="/neu" element={<CreateGroup />} />
+                <Route path="/unterwegs" element={<Away />} />
+                <Route path="/unterwegs/foto" element={<AwayPhoto />} />
+                <Route path="/unterwegs/eintrag" element={<AwayEntry />} />
+                <Route path="/unterwegs/eintrag/:id" element={<AwayEntry />} />
                 <Route path="/g/:token" element={<GroupScreens />}>
                     <Route index element={<Overview />} />
                     <Route path="einstellungen" element={<Settings />} />
@@ -50,6 +61,7 @@ export default function App() {
                 </Route>
                 <Route path="*" element={<NotFound />} />
             </Routes>
+            <NoticeToast />
         </BrowserRouter>
     );
 }

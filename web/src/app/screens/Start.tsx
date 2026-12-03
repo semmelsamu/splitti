@@ -1,5 +1,6 @@
 // Screen 1: the groups this device knows (wireframe start.html). Member count
-// and own balance come fresh from the server; without it the lines say so.
+// and own balance come fresh from the server. Without the server the app goes
+// into the mode for the time on the way (Away.tsx).
 
 import { ChevronRightIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -15,7 +16,9 @@ import { SectionTitle } from '../../components/SectionTitle';
 import { TextField } from '../../components/TextField';
 import { ApiRequestError, api } from '../api';
 import type { GroupDto } from '../api-types';
-import { onServerReturned } from '../connection';
+import { useAwayData } from '../away-store';
+import { onUploaded } from '../away-sync';
+import { onServerReturned, useReachability } from '../connection';
 import { forgetGroup, type KnownGroup, useKnownGroups } from '../device';
 import { memberCountText, ownBalanceText } from '../format';
 import { tokenFromInput } from '../share';
@@ -46,7 +49,18 @@ export function Start() {
     /** Counts the returns of the server, after which the groups are asked for again. */
     const [returns, setReturns] = useState(0);
 
+    const reach = useReachability();
+    const queued = useAwayData()?.queue.length ?? 0;
+
     useEffect(() => onServerReturned(() => setReturns((count) => count + 1)), []);
+    // Something queued on the way reached its group: the balances have changed.
+    useEffect(() => onUploaded(() => setReturns((count) => count + 1)), []);
+
+    // Without the server there is nothing to do here: the last state and what can
+    // be queued are in the away mode. Back in reach, people stay where they are.
+    useEffect(() => {
+        if (reach === 'offline') navigate('/unterwegs', { replace: true });
+    }, [reach, navigate]);
 
     // Member count and own balance come from the server, per group.
     // biome-ignore lint/correctness/useExhaustiveDependencies: `returns` asks again when the server is back
@@ -148,6 +162,19 @@ export function Start() {
                             );
                         })}
                     </Card>
+                )}
+                {queued > 0 && (
+                    // Usually gone within seconds; what the server refused stays until someone decides.
+                    <div className="flex items-center gap-2 text-[13px] text-muted">
+                        <span className="min-w-0 flex-1">
+                            {queued === 1
+                                ? '1 Vormerkung ist noch nicht gesendet.'
+                                : `${queued} Vormerkungen sind noch nicht gesendet.`}
+                        </span>
+                        <Button variant="text" onClick={() => navigate('/unterwegs')}>
+                            Ansehen
+                        </Button>
+                    </div>
                 )}
                 <div className="mt-2">
                     <Hint>

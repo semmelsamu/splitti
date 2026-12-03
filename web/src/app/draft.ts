@@ -26,6 +26,11 @@ export interface ReceiptDraft {
     source: ReceiptSource;
     /** Handle of the uploaded photo of a new scan. */
     imageId: string | null;
+    /**
+     * Set when the scan came from a photo queued on the way: its id on the
+     * device (away-store.ts). Saving the receipt removes it there.
+     */
+    queuedScanId?: string;
     merchant: string;
     /** YYYY-MM-DD */
     date: string;

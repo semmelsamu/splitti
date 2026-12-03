@@ -5,7 +5,6 @@
 target
 public
 data
-legacy
 tests
 docs/*
 !docs/api

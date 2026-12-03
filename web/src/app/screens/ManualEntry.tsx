@@ -3,17 +3,14 @@
 // typed in on the split screen. The two are views of one entry: the switch at
 // the top is on both, and what is filled in survives switching.
 
-import { ChevronDownIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { AmountEntryFields } from '../../components/AmountEntryFields';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { ErrorNote } from '../../components/ErrorNote';
 import { ManualViewSwitch } from '../../components/ManualViewSwitch';
-import { MemberChips } from '../../components/MemberChips';
-import { PayerDialog } from '../../components/PayerDialog';
 import { Screen } from '../../components/Screen';
-import { TextField } from '../../components/TextField';
 import { api, errorMessage } from '../api';
 import {
     clearManualEntry,
@@ -22,13 +19,12 @@ import {
     isNewManualDraft,
     loadDraft,
     loadManualForm,
+    type ManualForm,
     storeDraft,
     storeManualForm,
 } from '../draft';
-import { formatEuro, parseAmount, todayIso } from '../format';
+import { parseAmount, perPersonText, todayIso } from '../format';
 import { useGroup } from '../group';
-import { selectableMembers } from '../members';
-import { DateField } from './SplitReceipt';
 
 export function ManualEntry() {
     const navigate = useNavigate();
@@ -36,40 +32,26 @@ export function ManualEntry() {
     // What was filled in before switching to the positions and back, if anything.
     const [stored] = useState(() => loadManualForm(group.token));
     const known = (id: number) => group.members.some((member) => member.id === id);
-    const [label, setLabel] = useState(stored?.label ?? '');
-    const [amount, setAmount] = useState(stored?.amount ?? '');
-    const [date, setDate] = useState(stored?.date ?? todayIso());
-    const [paidBy, setPaidBy] = useState(
-        stored && known(stored.paidBy) ? stored.paidBy : group.me.id,
-    );
-    const [memberIds, setMemberIds] = useState<number[]>(stored?.memberIds.filter(known) ?? []);
-    const [choosingPayer, setChoosingPayer] = useState(false);
+    const [form, setForm] = useState<ManualForm>(() => ({
+        label: stored?.label ?? '',
+        amount: stored?.amount ?? '',
+        date: stored?.date ?? todayIso(),
+        paidBy: stored && known(stored.paidBy) ? stored.paidBy : group.me.id,
+        memberIds: stored?.memberIds.filter(known) ?? [],
+    }));
+    const { label, amount, date, paidBy, memberIds } = form;
     const [leaving, setLeaving] = useState(false);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
 
     useEffect(() => {
-        storeManualForm(group.token, { label, amount, date, paidBy, memberIds });
-    }, [group.token, label, amount, date, paidBy, memberIds]);
+        storeManualForm(group.token, form);
+    }, [group.token, form]);
 
-    const members = selectableMembers(group, [paidBy]);
     const cents = parseAmount(amount);
     const amountOk = cents !== null && cents > 0;
     const canSave = label.trim() !== '' && amountOk && date !== '' && memberIds.length > 0;
-
-    // "4 Personen · je 10,00 €", or "je etwa" when it does not divide evenly.
-    // Only a hint: the amount per person rounded down. The server does the split.
-    let perPerson = 'Wähle aus, wer sich den Betrag teilt.';
-    if (memberIds.length > 0) {
-        const people = memberIds.length === 1 ? '1 Person' : `${memberIds.length} Personen`;
-        if (amountOk) {
-            const even = cents % memberIds.length === 0;
-            const each = Math.floor(cents / memberIds.length);
-            perPerson = `${people} · je ${even ? '' : 'etwa '}${formatEuro(each)}`;
-        } else {
-            perPerson = people;
-        }
-    }
+    const perPerson = perPersonText(cents, memberIds.length);
 
     const save = async () => {
         if (!canSave || cents === null) return;
@@ -148,45 +130,7 @@ export function ManualEntry() {
             >
                 <ManualViewSwitch view="amount" onSwitch={withPositions} />
 
-                <TextField label="Bezeichnung" value={label} onChange={setLabel} maxLength={60} />
-                <div className="flex gap-3">
-                    <TextField
-                        label="Betrag in €"
-                        value={amount}
-                        onChange={setAmount}
-                        inputMode="decimal"
-                        autoComplete="off"
-                        className="flex-1"
-                    />
-                    <DateField label="Datum" value={date} onChange={setDate} />
-                </div>
-                {amount.trim() !== '' && !amountOk && (
-                    <ErrorNote>Der Betrag ist kein Betrag über null, zum Beispiel 40,00.</ErrorNote>
-                )}
-
-                <div className="flex flex-col gap-1.5">
-                    <div className="text-[13px] font-semibold text-muted">Bezahlt von</div>
-                    <button
-                        type="button"
-                        onClick={() => setChoosingPayer(true)}
-                        aria-label={`Bezahlt von ${group.label(paidBy)}, ändern`}
-                        className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border border-field bg-white px-3 text-left text-base text-ink"
-                    >
-                        <span className="min-w-0 flex-1 truncate">{group.label(paidBy)}</span>
-                        {/* Tells that a choice opens. */}
-                        <ChevronDownIcon size={18} className="shrink-0 text-muted" />
-                    </button>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                    <div className="text-[13px] font-semibold text-muted">Aufteilen auf</div>
-                    <MemberChips
-                        label="Aufteilen auf"
-                        members={members}
-                        selected={memberIds}
-                        onChange={setMemberIds}
-                    />
-                </div>
+                <AmountEntryFields form={form} onChange={setForm} />
 
                 <p className="m-0 text-[13px] text-muted">
                     „Beleg mit Positionen“ öffnet einen leeren Beleg im Aufteilungs-Screen, in dem
@@ -196,14 +140,6 @@ export function ManualEntry() {
                 {/* Lets the Enter key submit the form. */}
                 <button type="submit" className="hidden" tabIndex={-1} aria-hidden="true" />
             </form>
-
-            {choosingPayer && (
-                <PayerDialog
-                    selected={paidBy}
-                    onSelect={setPaidBy}
-                    onClose={() => setChoosingPayer(false)}
-                />
-            )}
 
             {leaving && (
                 <Dialog title="Beleg verwerfen?" onClose={() => setLeaving(false)}>

@@ -12,7 +12,7 @@ Für den nächsten Agenten. Vorgabe ist Issue #9 (`gh issue view 9`); es ersetzt
 | M3 | Vertrag + API v1 | fertig |
 | M4 | OCR-Port | fertig: `crates/ocr`, 124 Tests, Fotos 6/6, 14/14, 11/12; Bericht `docs/OCR-BERICHT-0.3.md` |
 | M5 | React-App | fertig: elf Screens in `web/`, 111 Browser- und API-Tests, 11 Unit-Tests |
-| M6 | Unterwegs + PWA | offen |
+| M6 | Unterwegs + PWA | fertig: 132 Browser- und API-Tests, 23 Unit-Tests der App |
 | M7 | Abschluss | offen |
 
 ## M1: was steht
@@ -50,9 +50,14 @@ Für den nächsten Agenten. Vorgabe ist Issue #9 (`gh issue view 9`); es ersetzt
 - Keine Rechenlogik in der App; sie zeigt `shares`, `balances`, `transfers` aus den Antworten.
 - Tests: `web/e2e/{groups,receipts,balances,scan-camera,smoke}.spec.ts` aus 0.2, `npm test` (Vitest) für `draft` und die Farbpalette.
 
-## Was noch unter `legacy/` liegt
+## M6: was steht
 
-Nur noch `legacy/tests/e2e/{offline,pwa,background-sync}.spec.ts`: die Offline-Tests aus 0.2 als Vorlage für M6. Der Ordner wird mit M6 gelöscht.
+- Gerätespeicher `web/src/app/away-store.ts` (IndexedDB `splitti`): `states` (letzter Stand je Gruppe aus `GET /groups/:token`), `queue` (vorgemerkte Fotos und Einträge; die Kennung ist der `Idempotency-Key`), `scans` (erkannte Zettel samt Foto, bis sie aufgeteilt und gespeichert sind).
+- Upload `web/src/app/away-sync.ts` (Regeln in `away-queue.ts`): läuft bei offener App, sobald der Server antwortet; eines nach dem anderen. Einträge werden Belege, Fotos werden Entwürfe unter „Vorgemerkte Zettel“ in der Gruppenübersicht. Abgelehntes bleibt mit der Meldung des Servers stehen.
+- Screens `Away.tsx` (`/unterwegs`), `AwayPhoto.tsx`, `AwayEntry.tsx`. Die Startseite führt ohne Server dorthin; `OfflineBar` und „Zettel scannen“ bieten den Weg an.
+- `web/src/sw.ts`: App vorab gespeichert, `index.html` für jeden App-Pfad, nichts von `/api/` oder `/up`. Eine neue Version wartet, bis „Aktualisieren“ im Hinweis `UpdateNotice` getippt wird (`update.ts`).
+- Tests: `web/e2e/unterwegs.spec.ts` (ohne Netz, Upload genau einmal, abgebrochener Upload, Ablehnung), `web/e2e/pwa.spec.ts` (Installierbarkeit, ohne Netz, neue Version), `web/tests/unit/away-queue.test.ts`.
+- `legacy/` ist gelöscht.
 
 ## Hinweise
 

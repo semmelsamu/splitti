@@ -18,6 +18,7 @@ import { TextField } from '../../components/TextField';
 import { useToast } from '../../components/useToast';
 import { api, errorMessage } from '../api';
 import type { MemberDto } from '../api-types';
+import { useAwayData } from '../away-store';
 import { forgetGroup, setIdentity } from '../device';
 import { useGroup } from '../group';
 import { MEMBER_COLORS } from '../member-colors';
@@ -28,6 +29,12 @@ export function Settings() {
     const navigate = useNavigate();
     const group = useGroup();
     const [toast, showToast] = useToast();
+    const away = useAwayData();
+    /** What is queued for this group or recognised and not yet split; it leaves the device with the group. */
+    const waiting = away
+        ? away.queue.filter((item) => item.token === group.token).length +
+          away.scans.filter((stored) => stored.token === group.token).length
+        : 0;
     const [name, setName] = useState(group.name);
     const [newMember, setNewMember] = useState('');
     const [error, setError] = useState('');
@@ -363,6 +370,13 @@ export function Settings() {
                         Geräts. Mit dem Einladungslink kommst du wieder hinein; heb ihn auf, bevor
                         du die Gruppe entfernst.
                     </p>
+                    {waiting > 0 && (
+                        <ErrorNote>
+                            {waiting === 1
+                                ? 'Für diese Gruppe ist noch etwas vorgemerkt. Es wird dabei gelöscht.'
+                                : `Für diese Gruppe sind noch ${waiting} Fotos oder Einträge vorgemerkt. Sie werden dabei gelöscht.`}
+                        </ErrorNote>
+                    )}
                     <Button
                         onClick={() => {
                             setIdentity(group.token, null);

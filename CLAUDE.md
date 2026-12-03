@@ -27,11 +27,10 @@ Version 0.3 ist der Neuaufbau nach Issue #9: **Laravel Rust als reines JSON-API*
 | `tests/` | Feature-Tests des Servers (`#[laravel::test]`) und die Vorgaben unter `tests/fixtures/` |
 | `web/` | Die React-App mit eigener `package.json`; baut nach `public/` |
 | `web/src/components/` | Bausteine der Oberfläche, eine Datei pro Komponente |
-| `web/src/app/` | Screens, Router, API-Zugriff, Gerätespeicher |
+| `web/src/app/` | Screens, Router, API-Zugriff, Gerätespeicher (`device.ts`, `draft.ts`, `away-store.ts`), Upload der Vormerkungen (`away-sync.ts`) |
 | `web/e2e/` | Playwright-Tests für API und Oberfläche; sie sind die Abnahme |
 | `public/` | Die gebaute App (von Git ausgenommen); der Rust-Server liefert sie aus |
 | `tessdata/` | Deutsches Sprachmodell für Tesseract |
-| `legacy/` | Reste von Version 0.2 als Vorlage; wird geleert und am Ende gelöscht |
 
 ## Arbeitsweise
 
@@ -56,7 +55,8 @@ Version 0.3 ist der Neuaufbau nach Issue #9: **Laravel Rust als reines JSON-API*
 - Zur Laufzeit läuft kein Node. Der Rust-Server liefert die gebaute App aus und für jeden App-Pfad die `index.html`.
 - Icons kommen aus `lucide-react`, nicht als eigene SVG-Pfade.
 - Mit Verbindung kommt jede Antwort frisch vom Server. Ohne Server gibt es nur den Unterwegs-Modus: letzter Stand der Salden, Foto vormerken, Eintrag vormerken. Alles andere braucht den Server.
-- Was das Gerät beim Vormerken vergibt (der Schlüssel), macht wiederholtes Senden folgenlos.
+- Was das Gerät beim Vormerken vergibt (der Schlüssel), macht wiederholtes Senden folgenlos. Das Gerät merkt sich nur drei Dinge in IndexedDB: den letzten Stand je Gruppe, die Vormerkungen und erkannte, noch nicht gespeicherte Zettel. Belege, Verlauf und Bilder werden nicht zwischengespeichert.
+- Der Service Worker beantwortet nur Navigationen und die vorab gespeicherte App, nie `/api/` oder `/up`. Eine neue Version übernimmt erst nach „Aktualisieren“.
 - Einrückung: 4 Leerzeichen (Biome, rustfmt); YAML-Dateien und das Dockerfile bleiben bei 2.
 
 ## Betrieb (Zielbild)

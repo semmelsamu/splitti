@@ -20,6 +20,7 @@ import { Loading } from '../components/Loading';
 import { Screen } from '../components/Screen';
 import { ApiRequestError, api, errorMessage, isUnreachable } from './api';
 import type { GroupDto, MemberDto } from './api-types';
+import { onUploaded } from './away-sync';
 import { onServerReturned } from './connection';
 import { forgetGroup, rememberGroup, useKnownGroups } from './device';
 import { WhoAreYou } from './screens/WhoAreYou';
@@ -63,6 +64,55 @@ export function useGroup(): GroupState {
     const state = useContext(GroupContext);
     if (!state) throw new Error('useGroup() outside of a group screen');
     return state;
+}
+
+function groupState(
+    token: string,
+    data: GroupDto,
+    me: MemberDto,
+    reload: () => Promise<void>,
+    revision: number,
+): GroupState {
+    const byId = new Map(data.members.map((member) => [member.id, member]));
+    return {
+        token,
+        name: data.group.name,
+        imageUrl: data.group.image ? api.groupImageUrl(token, data.group.image) : null,
+        members: data.members,
+        activeMembers: data.members.filter((member) => member.active),
+        me,
+        balances: new Map(data.balances.map((balance) => [balance.memberId, balance.cents])),
+        member: (id) => byId.get(id),
+        label: (id, form = 'nominative') =>
+            id === me.id ? OWN_NAME[form] : (byId.get(id)?.name ?? 'Unbekannt'),
+        reload,
+        revision,
+    };
+}
+
+const nothingToReload = async () => undefined;
+
+/**
+ * The group as the device saw it last, for the screens that work without the
+ * server ("Eintrag vormerken"): the same building blocks, fed from the last state.
+ */
+export function StoredGroup({
+    token,
+    data,
+    me,
+    children,
+}: {
+    token: string;
+    data: GroupDto;
+    me: MemberDto;
+    children: ReactNode;
+}) {
+    const state = useMemo(
+        // Pictures are not kept on the device.
+        () => ({ ...groupState(token, data, me, nothingToReload, 0), imageUrl: null }),
+        [token, data, me],
+    );
+    return <GroupContext.Provider value={state}>{children}</GroupContext.Provider>;
 }
 
 type Load =
@@ -114,27 +164,22 @@ export function GroupRoot({ token, children }: { token: string; children: ReactN
     // The server is back: show its current state.
     useEffect(() => onServerReturned(() => void reload()), [reload]);
 
+    // Something queued on the way reached this group: balances and lists have changed.
+    useEffect(
+        () =>
+            onUploaded((uploaded) => {
+                if (uploaded.token === token) void reload();
+            }),
+        [reload, token],
+    );
+
     const data = load.status === 'ready' ? load.data : null;
     const me = data?.members.find((member) => member.id === known?.memberId && member.active);
 
-    const state = useMemo<GroupState | null>(() => {
-        if (!data || !me) return null;
-        const byId = new Map(data.members.map((member) => [member.id, member]));
-        return {
-            token,
-            name: data.group.name,
-            imageUrl: data.group.image ? api.groupImageUrl(token, data.group.image) : null,
-            members: data.members,
-            activeMembers: data.members.filter((member) => member.active),
-            me,
-            balances: new Map(data.balances.map((balance) => [balance.memberId, balance.cents])),
-            member: (id) => byId.get(id),
-            label: (id, form = 'nominative') =>
-                id === me.id ? OWN_NAME[form] : (byId.get(id)?.name ?? 'Unbekannt'),
-            reload,
-            revision,
-        };
-    }, [data, me, token, reload, revision]);
+    const state = useMemo<GroupState | null>(
+        () => (data && me ? groupState(token, data, me, reload, revision) : null),
+        [data, me, token, reload, revision],
+    );
 
     if (load.status === 'loading') {
         return (
@@ -174,9 +219,16 @@ export function GroupRoot({ token, children }: { token: string; children: ReactN
                 <div className="flex flex-col gap-4 p-4">
                     <ErrorNote>{load.message}</ErrorNote>
                     <Button onClick={() => void reload()}>Erneut versuchen</Button>
-                    <Button variant="secondary" onClick={() => navigate('/')}>
-                        Zur Startseite
-                    </Button>
+                    {load.offline ? (
+                        // Without the server the start page would only lead back here.
+                        <Button variant="secondary" onClick={() => navigate('/unterwegs')}>
+                            Unterwegs-Modus
+                        </Button>
+                    ) : (
+                        <Button variant="secondary" onClick={() => navigate('/')}>
+                            Zur Startseite
+                        </Button>
+                    )}
                 </div>
             </Screen>
         );

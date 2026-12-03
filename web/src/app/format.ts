@@ -131,3 +131,16 @@ export function openPositionsText(itemCount: number, openCount: number): string 
 export function needsSplitting(receipt: { itemCount: number; openCount: number }): boolean {
     return receipt.itemCount === 0 || receipt.openCount > 0;
 }
+
+/**
+ * "4 Personen · je 10,00 €", or "je etwa" when it does not divide evenly; only
+ * the number of people without an amount. Only a hint: the amount per person
+ * rounded down. The server does the split.
+ */
+export function perPersonText(cents: number | null, people: number): string {
+    if (people <= 0) return 'Wähle aus, wer sich den Betrag teilt.';
+    const count = people === 1 ? '1 Person' : `${people} Personen`;
+    if (cents === null || cents <= 0) return count;
+    const even = cents % people === 0;
+    return `${count} · je ${even ? '' : 'etwa '}${formatEuro(Math.floor(cents / people))}`;
+}

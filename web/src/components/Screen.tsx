@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { IconButton } from './IconButton';
 import { OfflineBar } from './OfflineBar';
+import { UpdateNotice } from './UpdateNotice';
 
 interface ScreenProps {
     title: ReactNode;
@@ -64,6 +65,7 @@ export function Screen({
                 {actions}
             </header>
             {offlineBar && <OfflineBar />}
+            <UpdateNotice />
             {banner}
             <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
             {footer && (

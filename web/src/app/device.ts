@@ -2,6 +2,7 @@
 // This lives in the browser (localStorage), not in the database.
 
 import { useSyncExternalStore } from 'react';
+import { forgetAway } from './away-store';
 
 export interface KnownGroup {
     token: string;
@@ -72,8 +73,10 @@ export function setIdentity(token: string, memberId: number | null): void {
     write(knownGroups().map((group) => (group.token === token ? { ...group, memberId } : group)));
 }
 
+/** Removes the group from this device, with its last state and whatever is queued for it. */
 export function forgetGroup(token: string): void {
     write(knownGroups().filter((group) => group.token !== token));
+    void forgetAway(token);
 }
 
 function subscribe(listener: () => void): () => void {

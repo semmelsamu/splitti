@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
+import { DateField } from '../../components/DateField';
 import { Dialog } from '../../components/Dialog';
 import { ErrorNote } from '../../components/ErrorNote';
 import { Loading } from '../../components/Loading';
@@ -13,7 +14,6 @@ import type { TransferDto } from '../api-types';
 import { formatEuro, parseAmount, todayIso } from '../format';
 import { useGroup } from '../group';
 import { selectableMembers } from '../members';
-import { DateField } from './SplitReceipt';
 
 export function Settle() {
     const group = useGroup();

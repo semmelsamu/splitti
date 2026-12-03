@@ -1,11 +1,13 @@
 // The UI's only way to the server. Every call names the group by its token;
 // the member this device acts as travels in a header for the change log.
 //
-// Every answer comes fresh from the server and nothing is kept. If the server
-// does not answer, the call fails with the "no connection" error.
+// Every answer comes fresh from the server. If the server does not answer, the
+// call fails with the "no connection" error. The only thing kept is the last
+// answer of GET /groups/:token, for the time on the way (away-store.ts).
 
 import type { operations } from '../api/v1';
 import type { ApiErrorDto, ScanDto } from './api-types';
+import { saveState } from './away-store';
 import { fetchWithTimeout, reportReached, reportUnreachable, serverIsDown } from './connection';
 import { knownGroup } from './device';
 import { paths } from './paths';
@@ -44,11 +46,25 @@ interface RequestOptions {
     body?: unknown;
     /** Group token; adds the acting member's header. */
     token?: string;
+    /** The acting member, where it is not the one the device acts as now (queued items). */
+    memberId?: number | null;
+    /** `Idempotency-Key`: sent again under the same key, the server creates nothing twice. */
+    idempotencyKey?: string;
+    /** How long to wait for the answer, where the usual time is too short. */
+    timeoutMs?: number;
+}
+
+/** What a queued item is sent with: the key and the member from the time it was queued. */
+export interface SentAs {
+    key: string;
+    memberId: number | null;
 }
 
 /** In the home network the server answers in milliseconds; this is for networks that swallow requests. */
 const READ_TIMEOUT_MS = 8000;
 const WRITE_TIMEOUT_MS = 30_000;
+/** The server recognises one receipt at a time and gives a scan up to three minutes. */
+const SCAN_TIMEOUT_MS = 180_000;
 
 /** What every screen says when the server does not answer. */
 export const UNREACHABLE_MESSAGE = 'Keine Verbindung zum Server. Bist du im Heimnetz?';
@@ -74,15 +90,21 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
         body = JSON.stringify(options.body);
         headers['Content-Type'] = 'application/json';
     }
-    const memberId = options.token ? knownGroup(options.token)?.memberId : null;
+    const memberId =
+        options.memberId !== undefined
+            ? options.memberId
+            : options.token
+              ? knownGroup(options.token)?.memberId
+              : null;
     if (memberId) headers['X-Splitti-Member'] = String(memberId);
+    if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;
 
     let response: Response | null;
     try {
         response = await fetchWithTimeout(
             path,
             { method, headers, body, cache: 'no-store' },
-            method === 'GET' ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS,
+            options.timeoutMs ?? (method === 'GET' ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS),
         );
         // A proxy that answers for a server that is down.
         if (serverIsDown(response.status)) response = null;
@@ -116,7 +138,14 @@ export const api = {
     createGroup: (input: Input<'createGroup'>) =>
         request<Answer<'createGroup'>>(paths.groups, { method: 'POST', body: input }),
 
-    getGroup: (token: string) => request<Answer<'getGroup'>>(paths.group(token), { token }),
+    /** Every answer is also kept on the device as the last state of the group. */
+    getGroup: async (token: string) => {
+        const data = await request<Answer<'getGroup'>>(paths.group(token), { token });
+        // Kept before the screen shows it, so what is on the screen is also there on the
+        // way. A storage that does not answer must not hold the app up.
+        await Promise.race([saveState(token, data), new Promise((go) => setTimeout(go, 1000))]);
+        return data;
+    },
 
     renameGroup: (token: string, name: string) =>
         request<Answer<'renameGroup'>>(paths.group(token), {
@@ -165,6 +194,38 @@ export const api = {
             body: input,
             token,
         }),
+
+    /** Sends an entry that was queued on the way. */
+    createQueuedReceipt: (token: string, input: Input<'createReceipt'>, sent: SentAs) =>
+        request<Answer<'createReceipt'>>(paths.receipts(token), {
+            method: 'POST',
+            body: input,
+            token,
+            memberId: sent.memberId,
+            idempotencyKey: sent.key,
+        }),
+
+    /** Sends a photo that was queued on the way; the answer is the recognised draft. */
+    scanQueued: (token: string, photo: Blob, sent: SentAs) =>
+        request<Answer<'scanReceipt'>>(paths.scan(token), {
+            method: 'POST',
+            body: photo,
+            token,
+            memberId: sent.memberId,
+            idempotencyKey: sent.key,
+            timeoutMs: SCAN_TIMEOUT_MS,
+        }),
+
+    /** Whether the server still has the picture of a draft; it drops them after a day. */
+    hasDraftImage: async (token: string, imageId: string): Promise<boolean> => {
+        try {
+            await request<unknown>(paths.scanImage(token, imageId), { token });
+            return true;
+        } catch (error) {
+            if (error instanceof ApiRequestError && error.status === 404) return false;
+            throw error;
+        }
+    },
 
     updateReceipt: (token: string, id: number, input: Input<'updateReceipt'>) =>
         request<Answer<'updateReceipt'>>(paths.receipt(token, id), {
