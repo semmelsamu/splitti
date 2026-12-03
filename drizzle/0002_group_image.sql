@@ -1,1 +1,0 @@
-ALTER TABLE `groups` ADD `image_path` text;

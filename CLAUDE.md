@@ -1,5 +1,7 @@
 # Splitti
 
+> **Stand 3.12.2026, Zweig `rust`:** Splitti wird nach Issue #9 auf Laravel Rust und eine React-PWA neu aufgebaut. Die alte App ist auf diesem Zweig entfernt; alles unterhalb dieses Hinweises beschreibt noch Version 0.2 und wird in Meilenstein M1 neu geschrieben. Zuerst `docs/HANDOFF.md` lesen. Laravel Rust installiert der Besitzer selbst.
+
 Selbst gehostete Kostenaufteilungs-App für WGs: Kassenzettel scannen, Positionen per Antippen auf Mitglieder verteilen, Salden ausgleichen. Läuft als ein Docker-Container im Heimnetz. Der Server ist von außen nicht erreichbar; unterwegs zeigt die App den gemerkten Stand und merkt Fotos vor.
 
 ## Maßgebliche Unterlagen

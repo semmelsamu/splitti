@@ -11,3 +11,7 @@ tests
 docs
 *.md
 .env
+**/node_modules
+probe/target
+probe/public
+probe/data

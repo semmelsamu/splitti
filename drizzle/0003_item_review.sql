@@ -1,1 +1,0 @@
-ALTER TABLE `items` ADD `needs_review` integer DEFAULT false NOT NULL;
