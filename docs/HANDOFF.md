@@ -1,5 +1,7 @@
 # Übergabe: Issue #9
 
+Alle Meilensteine aus Issue #9 sind abgenommen; `docs/ABSCHLUSS.md` ist der Abschlussbericht und nennt, was nur am echten Gerät zu prüfen ist. `main` ist unberührt, das Zusammenführen entscheidet der Besitzer.
+
 Für den nächsten Agenten. Vorgabe ist Issue #9 (`gh issue view 9`); es ersetzt `docs/PLAN.md` überall dort, wo sich beide widersprechen. `CLAUDE.md` beschreibt Aufbau, Regeln und Befehle der neuen Version. Entscheidungen stehen in `docs/DECISIONS.md` ab Nr. 106.
 
 ## Stand
@@ -13,7 +15,7 @@ Für den nächsten Agenten. Vorgabe ist Issue #9 (`gh issue view 9`); es ersetzt
 | M4 | OCR-Port | fertig: `crates/ocr`, 124 Tests, Fotos 6/6, 14/14, 11/12; Bericht `docs/OCR-BERICHT-0.3.md` |
 | M5 | React-App | fertig: elf Screens in `web/`, 111 Browser- und API-Tests, 11 Unit-Tests |
 | M6 | Unterwegs + PWA | fertig: 132 Browser- und API-Tests, 23 Unit-Tests der App |
-| M7 | Abschluss | offen |
+| M7 | Abschluss | fertig: `README.md`, `docs/ABSCHLUSS.md` |
 
 ## M1: was steht
 
