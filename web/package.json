@@ -1,0 +1,44 @@
+{
+    "name": "splitti-web",
+    "private": true,
+    "version": "0.3.0",
+    "type": "module",
+    "description": "Die React-App von Splitti; baut nach ../public, wo der Rust-Server sie ausliefert",
+    "engines": {
+        "node": ">=22.23.4"
+    },
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "check": "tsc --noEmit",
+        "lint": "biome check .",
+        "format": "biome check --write .",
+        "test:e2e": "playwright test"
+    },
+    "dependencies": {
+        "lucide-react": "^1.87.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "react-router": "^8.5.3",
+        "workbox-core": "^7.4.1",
+        "workbox-precaching": "^7.4.1",
+        "workbox-routing": "^7.4.1"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "^2.6.10",
+        "@playwright/test": "^1.65.2",
+        "@tailwindcss/vite": "^4.3.5",
+        "@types/node": "^26.6.11",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "@vitejs/plugin-react": "^6.3.1",
+        "ajv": "^8.20.0",
+        "ajv-formats": "^3.0.1",
+        "openapi-typescript": "^7.13.0",
+        "tailwindcss": "^4.3.5",
+        "typescript": "^5.9.3",
+        "vite": "^8.4.1",
+        "vite-plugin-pwa": "^2.0.0",
+        "yaml": "^2.9.1"
+    }
+}

@@ -1,16 +1,8 @@
 # Rust
 /target
 
-# Node and Vite
-/node_modules
-/.vite
-
-# Vite build output and dev server hot file
-/public/build
-/public/hot
-
-# Vite SSR bundle
-/bootstrap/ssr
+# the built React app (web/ builds into it; the Rust server serves it)
+/public
 
 # Local environment
 .env

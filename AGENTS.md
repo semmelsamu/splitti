@@ -1,19 +1,18 @@
 # Laravel for Rust Application
 
-This is a full-stack Laravel for Rust application with an Inertia + React + TypeScript + Tailwind frontend.
+This is Splitti: a Laravel for Rust application that serves a JSON API only (no Inertia, no server-side views, no auth) plus the built React app from `public/`. The app's own rules are in `CLAUDE.md`; this file covers the framework.
 
 ## Project Layout
 
 - `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing, and middleware.
 - `src/routes/` — Route definitions (`web.rs`, `api.rs`, `channels.rs`).
 - `src/http/handlers/` — Request handlers organized by resource.
-- `src/http/middleware/` — Application middleware (including `HandleInertiaRequests`).
-- `src/models/` — Database models and factories.
+- `src/actions/` — Domain operations shared by handlers.
+- `src/support/` — Shared value objects and the API's error type.
 - `src/config/` — Application configuration structs.
-- `src/console/` — Console commands.
-- `src/events/` & `src/listeners/` — Application events and listeners.
+- `crates/core/`, `crates/ocr/` — Workspace crates without framework dependencies.
 - `database/migrations/` — SQL migrations.
-- `resources/js/pages/` — Inertia React page components.
+- `web/` — The React app (own `package.json`, builds into `public/`).
 - `tests/` — Feature and direct component tests (`#[laravel::test]`).
 
 ## Commands
@@ -22,9 +21,9 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `cargo run -- <command>` if the `laravel` CLI is not installed
 - Lint Rust: `cargo clippy --all-targets`
 - Format Rust: `cargo fmt`
-- Typecheck frontend: `npm run types:check`
-- Lint/format frontend: `npm run check` / `npm run check:fix`
-- Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
+- Typecheck frontend: `npm run check` in `web/`
+- Lint/format frontend: `npm run lint` / `npm run format` in `web/`
+- Build frontend assets: `npm run build` in `web/`
 
 ## Conventions
 
@@ -44,4 +43,3 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - `auth-and-authorization` — Session/request authentication, auth pages, `#[policy]` structs, and permission checks.
 - `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
 - `testing-laravel-rust-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
-- `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.

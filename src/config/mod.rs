@@ -1,3 +1,4 @@
-mod cors;
 mod database;
-pub mod services;
+mod splitti;
+
+pub use splitti::Splitti;

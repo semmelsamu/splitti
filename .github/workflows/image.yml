@@ -1,8 +1,9 @@
 name: Image
 
+# Builds the image the home server pulls. Nothing is compiled on the server.
 on:
   push:
-    branches: [rust]
+    branches: [main, rust]
 
 permissions:
   contents: read
@@ -30,11 +31,11 @@ jobs:
       - uses: docker/build-push-action@v7
         with:
           context: .
-          file: probe/Dockerfile
           platforms: linux/amd64
           push: true
           tags: |
-            ghcr.io/semmelsamu/splitti:probe
+            ghcr.io/semmelsamu/splitti:latest
+            ghcr.io/semmelsamu/splitti:${{ github.ref_name }}
             ghcr.io/semmelsamu/splitti:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

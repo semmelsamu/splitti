@@ -1,0 +1,25 @@
+# Splitti auf dem Home-Server. Das Image baut GitHub Actions; hier wird nur geladen.
+#   Installation:  docker compose up -d
+#   Update:        docker compose pull && docker compose up -d
+# Wer das Image selbst bauen will: docker compose up -d --build
+
+services:
+  splitti:
+    image: ghcr.io/semmelsamu/splitti:${SPLITTI_TAG:-latest}
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${SPLITTI_PORT:-3000}:3000"
+    volumes:
+      - ./data:/data
+
+    # --- Proxy-Netzwerk (Nginx Proxy Manager) -------------------------
+    # Zum Anbinden die zwei folgenden Zeilen einkommentieren
+    # und ganz unten den Namen des Proxy-Netzwerks eintragen.
+    # networks:
+    #   - proxy
+
+# networks:
+#   proxy:
+#     external: true
+#     name: HIER_NAME_DES_PROXY_NETZWERKS

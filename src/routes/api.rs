@@ -1,8 +1,7 @@
 use laravel::prelude::*;
-use serde_json::json;
+
+use crate::support::ApiError;
 
 pub fn routes(route: &mut Router) {
-    route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
-
-    route.fallback(async || laravel::abort(404));
+    route.fallback(async || -> laravel::Result<()> { Err(ApiError::unknown_endpoint().into()) });
 }

@@ -1,79 +1,94 @@
 name: CI
 
 on:
-    push:
-        branches: [main, master, 0.x]
-    pull_request:
+  push:
+    branches: [main, rust]
+  pull_request:
 
 permissions:
-    contents: read
+  contents: read
 
 concurrency:
-    group: ${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  # Override .cargo/config.toml's shared local build-dir for rust-cache...
+  CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
 
 jobs:
-    rust:
-        name: Rust
-        runs-on: ubuntu-latest
-        services:
-            postgres:
-                image: postgres:18-alpine
-                env:
-                    POSTGRES_PASSWORD: password
-                    POSTGRES_DB: laravel
-                ports:
-                    - 5432:5432
-                options: >-
-                    --health-cmd "pg_isready -U postgres"
-                    --health-interval 5s
-                    --health-timeout 5s
-                    --health-retries 10
-        env:
-            CARGO_TERM_COLOR: always
-            CARGO_INCREMENTAL: 0
-            # Override .cargo/config.toml's shared local build-dir for rust-cache...
-            CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
-            DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
-        steps:
-            - uses: actions/checkout@v7
+  test:
+    name: Tests, Lint und Typprüfung
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
 
-            - uses: dtolnay/rust-toolchain@stable
-              with:
-                  components: rustfmt, clippy
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
-            - name: Check formatting
-              run: cargo fmt --check
+      # rust-toolchain.toml pins the version; rustup installs it on first use.
+      - name: Install the Rust toolchain
+        run: rustup show
 
-            - uses: Swatinem/rust-cache@v2
-              with:
-                  cache-on-failure: true
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
 
-            - name: Lint
-              run: cargo clippy --all-targets -- -D warnings
+      # The receipt tests run the real text recognition. The German language
+      # model comes from the repo (tessdata/).
+      - name: Install Tesseract
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr
 
-            - name: Test
-              run: cargo test
+      - name: Install the app's dependencies
+        run: npm ci
+        working-directory: web
 
-    frontend:
-        name: Frontend
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v7
+      - name: Lint the app
+        run: npm run lint
+        working-directory: web
 
-            - uses: actions/setup-node@v7
-              with:
-                  node-version: 24
-                  cache: npm
+      - name: Type check the app
+        run: npm run check
+        working-directory: web
 
-            - name: Install dependencies
-              run: npm ci
+      # The Rust server serves the built app; its tests ask for the shell.
+      - name: Build the app
+        run: npm run build
+        working-directory: web
 
-            - name: Typecheck
-              run: npm run types:check
+      - name: Check formatting
+        run: cargo fmt --all --check
 
-            - name: Lint and format
-              run: npm run check
+      - name: Lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
 
-            - name: Build assets
-              run: npm run build
+      - name: Test
+        run: cargo test --workspace
+
+      - name: Build the server for the browser tests
+        run: cargo build --release
+
+      - name: Install the browser for Playwright
+        run: npx playwright install --with-deps chromium
+        working-directory: web
+
+      - name: Browser tests
+        run: npm run test:e2e
+        working-directory: web
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            web/playwright-report/
+            web/test-results/
+          retention-days: 7
