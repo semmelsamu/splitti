@@ -39,4 +39,3 @@ Die Probe liegt unter `probe/`: eine Laravel-Rust-App ohne Inertia (`default-fea
 - Die Web-Gruppe setzt auf der App-Hülle Session- und XSRF-Cookies. Splitti braucht beides nicht; in M1 entfernen (`StartSession`, `EncryptCookies`, `PreventRequestForgery`) oder die Hülle außerhalb der Web-Gruppe ausliefern.
 - Validierungsmeldungen kommen auf Englisch und in der Form `{ message, errors }`. Für den Vertrag (`{ error, message }`, deutsch) braucht es eine eigene Fehlerbehandlung (`docs/errors.md`, `docs/validation.md` im Crate).
 - Die Dokumentation liegt dem Crate bei: `~/.cargo/registry/src/*/laravel-rust-0.1.6/docs/`.
-- Auf Port 3000 läuft auf diesem Rechner die App aus 0.2 (Container `splitti-splitti-1`); für Tests einen anderen Port nehmen.

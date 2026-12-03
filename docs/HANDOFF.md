@@ -20,13 +20,18 @@ Wo das Gerüst liegt, wenn es da ist, beim Besitzer erfragen oder im Repo nachse
 
 ## Was noch im Repo liegt
 
+Das Wurzelverzeichnis ist frei für das Laravel-Gerüst (`src/`, `public/`, `database/`, `tests/*.rs`) und für das neue Frontend. Mit dem Gerüst kollidieren nur noch `CLAUDE.md`, `README.md`, `.gitignore`, `.env` und `.github/workflows/`; beim Zusammenführen von Hand abgleichen.
+
 Unverändert als Vorgabe: `docs/wireframes/`, `tests/fixtures/receipts/`, `tessdata/`, `docs/OCR-BERICHT.md`, `docs/DECISIONS.md`, `docs/PLAN.md`, `docs/compose.vorlage.yaml`. `tests/fixtures/spliit/` liegt noch da (Vorgaben unter `tests/fixtures/` werden nicht verändert), wird aber nicht mehr gebraucht: es gibt keinen Import.
 
-Ausgangspunkt für die React-App (M5): `src/app/screens/`, `src/components/`, `src/app/draft.ts`, `src/app/device.ts`, `src/app/format.ts`, `src/shared/member-colors.ts`, `src/shared/item-kind.ts` (wird von `draft.ts` gebraucht), `src/styles/`, `public/`, `tests/e2e/`.
+Alles alte TypeScript liegt unter `legacy/`. Der Ordner wird nach und nach geleert und am Ende gelöscht:
 
-Vorlage für den Port, nach dem Port entfernen: `src/core/`, `src/ocr/`, `src/server/`, `src/pages/api/`, `src/shared/api-types.ts` (Formen für `docs/api/v1.yaml`), dazu `tests/unit/` (Rechenkern, Parser, OCR, Serverlogik).
+- Ausgangspunkt für die React-App (M5): `legacy/src/app/screens/`, `legacy/src/components/`, `legacy/src/app/draft.ts`, `legacy/src/app/device.ts`, `legacy/src/app/format.ts`, `legacy/src/shared/member-colors.ts`, `legacy/src/shared/item-kind.ts` (wird von `draft.ts` gebraucht), `legacy/src/styles/`, `legacy/public/` (Manifest, Icons), `legacy/tests/e2e/` (Abnahme für API und Oberfläche).
+- Vorlage für den Port, nach dem Port entfernen: `legacy/src/core/`, `legacy/src/ocr/`, `legacy/src/server/`, `legacy/src/pages/api/`, `legacy/src/shared/api-types.ts` (Formen für `docs/api/v1.yaml`), dazu `legacy/tests/unit/` (Rechenkern, Parser, OCR, Serverlogik).
 
 Die Screens importieren Dateien, die gelöscht sind (`api.ts`, `group.tsx`, `paths.ts`, `members.ts`, `connection.ts`, `share.ts`, `App.tsx`). Wer sie als Vorlage braucht: `git show main:src/app/<datei>`. Dasselbe gilt für `Dockerfile`, `docker/entrypoint.sh`, `compose.yaml`, `playwright.config.ts`, `scripts/` und `biome.json`.
+
+Vorschlag für den Aufbau (nicht entschieden, gehört in `docs/DECISIONS.md`): Rust im Wurzelverzeichnis nach Laravel-Konvention, die React-App in einem eigenen Ordner `web/` mit eigener `package.json`, die nach `public/` baut. So ist es in der Probe gelöst.
 
 ## Die Probe (`probe/`)
 
@@ -38,9 +43,9 @@ Wegwerf-Code, der zeigt, dass es geht; in M1 in das echte Gerüst übernehmen un
 - `probe/src/http/handlers/probe_scans.rs`: Upload, Tesseract über `laravel::process`, `db::query!`.
 - `probe/Dockerfile`, `probe/docker/entrypoint.sh`, `probe/compose.yaml`: drei Stufen (Node, Rust, Debian mit Tesseract), Schlüssel und Migrationen beim Start, Besitzer von `/data`. Der Build-Kontext ist das Repo-Wurzelverzeichnis.
 - `probe/web/`: Vite 8, React 19, `vite-plugin-pwa` mit eigenem Service Worker (`injectManifest`).
-- `probe/pwa-check.mjs`: Installierbarkeit und Offline-Start in Chromium. Braucht `@playwright/test`; lief mit dem `node_modules` der alten App im Wurzelverzeichnis, das nicht mehr von einer `package.json` gedeckt ist.
+- `probe/pwa-check.mjs`: Installierbarkeit und Offline-Start in Chromium. Braucht `@playwright/test`, das derzeit nirgends installiert ist (das `node_modules` der alten App ist gelöscht).
 
-Probe starten: `SPLITTI_PORT=3917 docker compose -f probe/compose.yaml up -d --build`. Port 3000 ist durch die laufende App aus 0.2 belegt (Container `splitti-splitti-1`, Daten in `./data`); diesen Container und `./data` nicht anfassen.
+Probe starten: `docker compose -f probe/compose.yaml up -d --build` (Port 3000, anders über `SPLITTI_PORT`). Der Container der App aus 0.2 ist entfernt, seine Daten unter `./data` sind auf Wunsch des Besitzers gelöscht.
 
 ## Bekannte Lücken der Probe
 
