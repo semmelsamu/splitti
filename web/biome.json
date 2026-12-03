@@ -9,6 +9,7 @@
         "includes": [
             "src/**",
             "e2e/**",
+            "tests/**",
             "scripts/**",
             "*.ts",
             "*.mjs",

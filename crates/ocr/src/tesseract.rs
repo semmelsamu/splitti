@@ -87,7 +87,10 @@ pub fn recognize_images(
         .arg(&config.tessdata_dir)
         .args(["-l", &config.language, "--psm", SINGLE_LINE, "--dpi", "300"])
         // Words with their position as tab-separated values.
-        .args(["-c", "tessedit_create_tsv=1"]);
+        .args(["-c", "tessedit_create_tsv=1"])
+        // One thread: Tesseract's own threads do not help on single text lines, and on a machine
+        // with few cores they get in each other's way until a run takes minutes.
+        .env("OMP_THREAD_LIMIT", "1");
 
     let tsv = run(command, config.timeout)?;
     let mut pages = parse_tsv(&tsv);

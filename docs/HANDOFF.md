@@ -11,7 +11,7 @@ Für den nächsten Agenten. Vorgabe ist Issue #9 (`gh issue view 9`); es ersetzt
 | M2 | Rechenkern | fertig: `crates/core`, 53 Tests |
 | M3 | Vertrag + API v1 | fertig |
 | M4 | OCR-Port | fertig: `crates/ocr`, 124 Tests, Fotos 6/6, 14/14, 11/12; Bericht `docs/OCR-BERICHT-0.3.md` |
-| M5 | React-App | offen |
+| M5 | React-App | fertig: elf Screens in `web/`, 111 Browser- und API-Tests, 11 Unit-Tests |
 | M6 | Unterwegs + PWA | offen |
 | M7 | Abschluss | offen |
 
@@ -41,13 +41,18 @@ Für den nächsten Agenten. Vorgabe ist Issue #9 (`gh issue view 9`); es ersetzt
 - Tests: `cargo test -p splitti-ocr` (braucht `tesseract`), `web/e2e/api-scan.spec.ts`, Scan im Vertragstest und im Idempotenz-Test.
 - Offen für echte Geräte: Erkennung an großen Handyfotos (Nr. 129).
 
+## M5: was steht
+
+- `web/src/app/App.tsx`: Routen mit React Router 8 (`BrowserRouter`, `/g/:token` als Eltern-Route, die die Gruppe einmal lädt: `group.tsx`).
+- `web/src/app/api.ts`: einziger Weg zum Server, nur `/api/v1`, Typen aus `web/src/api/v1.d.ts` (Aliase in `api-types.ts`).
+- `web/src/app/connection.ts`: ob der Server antwortet (Probe an `/up`, jede Anfrage meldet ihr Ergebnis). `web/src/components/OfflineBar.tsx` zeigt den Hinweis „Keine Verbindung zum Server. Bist du im Heimnetz?“ unter jeder Titelleiste.
+- Gerätespeicher: `device.ts` (localStorage: bekannte Gruppen, eigenes Mitglied), `draft.ts` (sessionStorage: Entwurf eines Belegs).
+- Keine Rechenlogik in der App; sie zeigt `shares`, `balances`, `transfers` aus den Antworten.
+- Tests: `web/e2e/{groups,receipts,balances,scan-camera,smoke}.spec.ts` aus 0.2, `npm test` (Vitest) für `draft` und die Farbpalette.
+
 ## Was noch unter `legacy/` liegt
 
-Alles alte TypeScript. Der Ordner wird nach und nach geleert und am Ende gelöscht:
-
-- Ausgangspunkt für die React-App (M5): `legacy/src/app/screens/`, `legacy/src/components/`, `legacy/src/app/draft.ts`, `legacy/src/app/device.ts`, `legacy/src/app/format.ts`, `legacy/src/shared/member-colors.ts`, `legacy/src/shared/item-kind.ts`, `legacy/src/styles/`, `legacy/public/`, `legacy/tests/e2e/`.
-
-Die Screens importieren Dateien, die gelöscht sind (`shared/api-types.ts`, `api.ts`, `group.tsx`, `paths.ts`, `members.ts`, `connection.ts`, `share.ts`, `App.tsx`). Wer sie als Vorlage braucht: `git show main:src/app/<datei>`. Dasselbe gilt für `scripts/` und `playwright.config.ts`.
+Nur noch `legacy/tests/e2e/{offline,pwa,background-sync}.spec.ts`: die Offline-Tests aus 0.2 als Vorlage für M6. Der Ordner wird mit M6 gelöscht.
 
 ## Hinweise
 

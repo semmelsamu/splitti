@@ -83,9 +83,11 @@ Die Laravel-CLI liegt unter `~/.laravel/bin/laravel`; `laravel` ohne Pfad kann d
 | Neue Migration | `cargo run -- make:migration <name>` |
 | Lint und Format der App prüfen / anwenden (Biome) | `npm run lint` / `npm run format` in `web/` |
 | Typprüfung der App | `npm run check` in `web/` |
+| Unit-Tests der App (Vitest) | `npm test` in `web/` |
+| Typen aus dem Vertrag erzeugen / prüfen | `npm run api:types` / `npm run api:check` in `web/` |
 | App bauen (nach `public/`) | `npm run build` in `web/` |
 | Browser-Tests (brauchen `cargo build --release` und die gebaute App; Port 4317, Daten in `web/.tmp/`) | `npm run test:e2e` in `web/` |
 | Einzelner Browser-Test | `npx playwright test e2e/<datei>.spec.ts` in `web/` |
 | Container bauen und starten | `docker compose up -d --build` |
 
-Alles vor einem Commit: `cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && cargo build --release && (cd web && npm run lint && npm run check && npm run build && npm run test:e2e)`.
+Alles vor einem Commit: `cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && cargo build --release && (cd web && npm run lint && npm run check && npm run api:check && npm test && npm run build && npm run test:e2e)`.

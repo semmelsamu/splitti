@@ -62,6 +62,10 @@ jobs:
         run: npm run check
         working-directory: web
 
+      - name: Unit tests of the app
+        run: npm test
+        working-directory: web
+
       # The Rust server serves the built app; its tests ask for the shell.
       - name: Build the app
         run: npm run build

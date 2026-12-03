@@ -13,6 +13,7 @@
         "check": "tsc --noEmit",
         "lint": "biome check .",
         "format": "biome check --write .",
+        "test": "vitest run",
         "test:e2e": "playwright test",
         "api:types": "openapi-typescript ../docs/api/v1.yaml -o src/api/v1.d.ts",
         "api:check": "openapi-typescript ../docs/api/v1.yaml -o .tmp/v1.d.ts && diff -q .tmp/v1.d.ts src/api/v1.d.ts"
@@ -42,6 +43,7 @@
         "typescript": "^5.9.3",
         "vite": "^8.4.1",
         "vite-plugin-pwa": "^2.0.0",
+        "vitest": "^5.1.2",
         "yaml": "^2.9.1"
     }
 }
