@@ -208,7 +208,7 @@ pub struct ReceiptDetail {
     pub summary: ReceiptSummary,
     pub detected_total_cents: Option<i64>,
     pub items: Vec<Item>,
-    /// What each member bears of this receipt, rounded per the rules of the plan.
+    /// What each member bears of this receipt, rounded per docs/split-rules.md.
     pub shares: Vec<Share>,
     pub history: Vec<Change>,
 }

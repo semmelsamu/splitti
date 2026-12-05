@@ -1,45 +1,42 @@
 # Splitti
 
-Self-hosted cost-splitting app for shared flats: scan receipts, assign items to members with a tap, settle balances. Runs as one Docker container in the home network. Nobody can reach the server from outside the home network. Away from home, the app shows the last known balances and queues photos and entries.
-
-Version 0.3 is the rebuild after Issue #9. The server is **Laravel Rust as a pure JSON API**. In front of it is a **React app (Vite+, React Router)** in `web/`. You can install the app as a PWA, and it starts without the server.
+Self-hosted cost-splitting app for shared flats: scan receipts, assign items to members with a tap, settle balances. Runs as one Docker container in the home network.
 
 ## Language
 
-- Everything is in English with American spelling (color, behavior, canceled, recognize): interface texts, API error messages, docs, READMEs, comments, identifiers and commits.
-- Amounts and dates keep the German format in the interface: `12,34 €`, `05.12.2026`.
-- These exceptions stay German:
-  - receipt content: the Kaufland receipts in `tests/fixtures/`, the keywords that the Kaufland parser recognizes (such as "Summe" or "Pfandartikel"), and receipt lines quoted in docs
-  - the German Tesseract model
-  - Issue #9 on GitHub. The owner wrote it in German. Do not edit it.
-- Load the `asd-ste100` skill before writing or changing English text, and apply it: Strict mode for API error messages, interface messages and instructions for agents. STE-flavored mode for docs, READMEs, comments and commit messages. `python3 .agents/skills/asd-ste100/scripts/ste-lint.py <file>` checks the structural rules.
+- Load the `asd-ste100` skill before writing or changing English text. STE-flavored mode for docs, READMEs, comments and commit messages. `python3 .agents/skills/asd-ste100/scripts/ste-lint.py <file>` checks the structural rules.
 
-## Authoritative documents
+## Docs
 
-- **Issue #9** (`gh issue view 9`, in German) is the specification for scope, architecture, API contract, away mode and milestones. It replaces `docs/PLAN.md` where the two contradict each other.
-- `docs/PLAN.md` still applies to the split rules, "Groups and access" and "Text recognition in detail".
-- `docs/DECISIONS.md` records what the specifications left open. The section "Rebuild on Laravel Rust" and the sections after it apply to this version. The older sections describe the behavior of 0.2.
-- `docs/HANDOFF.md` describes the current state for the next agent.
-- `docs/api/v1.yaml` is the API contract (OpenAPI).
-- `tests/fixtures/receipts/` contains three Kaufland receipts as photo, as typed text lines and as expected result. `docs/OCR-REPORT.md` is the benchmark for recognition.
+Read the doc of an area before you change it. If you change a rule, update its doc.
+
+| Doc | Area |
+| --- | --- |
+| `docs/api/v1.yaml` | API contract (OpenAPI) |
+| `docs/split-rules.md` | Split, rounding, saving rules, balances, settle up |
+| `docs/text-recognition.md` | OCR pipeline, Kaufland parser, test receipts |
+| `docs/groups-and-access.md` | Link code, devices, members, group image, history |
+| `docs/away-mode.md` | Device storage, queue, upload, new app version |
+| `docs/wireframes/*.html` | Structure and texts of the screens |
+| `docs/delivery.md` | Commit, push, release |
 
 ## Structure
 
-| Location | Content | More rules |
-| --- | --- | --- |
-| `src/`, `database/migrations/` | The server (Laravel Rust) and its migrations | `src/AGENTS.md` |
-| `crates/core/` | Calculation core: split, rounding, balances, settle up, money amounts | |
-| `crates/ocr/` | Text recognition and the Kaufland parser | |
-| `tests/` | The server's feature tests and the specifications under `tests/fixtures/` | `src/AGENTS.md` |
-| `web/` | The React app. It builds to `public/`, and the Rust server delivers it | `web/AGENTS.md` |
+| Location                       | Content                                                                   | More rules      |
+| ------------------------------ | ------------------------------------------------------------------------- | --------------- |
+| `src/`, `database/migrations/` | The server (Laravel Rust) and its migrations                              | `src/AGENTS.md` |
+| `crates/core/`                 | Calculation core: split, rounding, balances, settle up, money amounts     |                 |
+| `crates/ocr/`                  | Text recognition and the Kaufland parser                                  |                 |
+| `tests/`                       | The server's feature tests and the specifications under `tests/fixtures/` | `src/AGENTS.md` |
+| `web/`                         | The React app. It builds to `public/`, and the Rust server delivers it    | `web/AGENTS.md` |
 
 ## Way of working
 
 - If an acceptance check does not turn green: try other approaches. Only stop when there really is no way left, and then describe exactly where it is stuck.
 - Never weaken or skip tests to turn green. `tests/fixtures/` stays unchanged.
-- Decide gaps yourself and record them with reasons in `docs/DECISIONS.md`.
-- Build nothing outside the specification: no accounts, no access from outside, no cloud services, no telemetry.
-- Before a commit, a push or a release, read `docs/agents/delivery.md`. Push only when the owner tells you to.
+- Decide gaps yourself.
+- Build nothing outside the scope: no accounts, no access from outside, no cloud services, no telemetry.
+- Before a commit, a push or a release, read `docs/delivery.md`. Push only when the owner tells you to.
 
 ## Fixed rules in the code
 
@@ -54,11 +51,11 @@ Version 0.3 is the rebuild after Issue #9. The server is **Laravel Rust as a pur
 
 ## Commands
 
-| Purpose | Command |
-| --- | --- |
-| Server for development (port 8000, data in `./data`) | `cargo run -- migrate && cargo run` |
-| Rust tests (calculation core, recognition, server) | `cargo test --workspace` |
-| Single Rust test | `cargo test -p splitti-core <name>` or `cargo test --test <file> <name>` |
-| Rust lint | `cargo clippy --workspace --all-targets -- -D warnings` |
+| Purpose                                              | Command                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------------ |
+| Server for development (port 8000, data in `./data`) | `cargo run -- migrate && cargo run`                                      |
+| Rust tests (calculation core, recognition, server)   | `cargo test --workspace`                                                 |
+| Single Rust test                                     | `cargo test -p splitti-core <name>` or `cargo test --test <file> <name>` |
+| Rust lint                                            | `cargo clippy --workspace --all-targets -- -D warnings`                  |
 
 The commands of the app are in `web/AGENTS.md`.

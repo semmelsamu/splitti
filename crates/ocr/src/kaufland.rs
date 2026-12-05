@@ -1,7 +1,7 @@
 //! Rule set for the Kaufland receipt layout. Pure logic on text lines: it knows
 //! nothing about images or Tesseract and is tested against typed-out receipts.
 //!
-//! Layout (see docs/PLAN.md, "Test receipts"):
+//! Layout (see docs/text-recognition.md):
 //!   - The article block starts after "Preis EUR" and ends at "Summe".
 //!   - An article line is text, price and a tax code (A or B).
 //!   - A quantity line ("3 * 1,00") or weight line ("0,440 kg") belongs to the

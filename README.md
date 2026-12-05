@@ -185,11 +185,8 @@ Tests: `cargo test --workspace` (calculation core, recognition, server) and `npm
 
 Documents:
 
-- Issue #9 is the specification (in German).
 - `docs/api/v1.yaml` is the API contract.
-- `docs/DECISIONS.md` records decisions.
-- `docs/FINAL-REPORT.md` is the final report.
-- `docs/OCR-REPORT-0.3.md` shows the text recognition result on the three test receipts.
+- `docs/split-rules.md`, `docs/text-recognition.md`, `docs/groups-and-access.md` and `docs/away-mode.md` describe the rules of each area.
 
 ## Third-party licenses
 

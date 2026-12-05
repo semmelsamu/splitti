@@ -10,8 +10,8 @@ All tests must be green. Run the full chain:
 cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && cargo build --release && (cd web && npm run lint && npm run check && npm run api:check && npm test && npm run build && npm run test:e2e)
 ```
 
-- Record new decisions with reasons in `docs/DECISIONS.md`.
-- Update `docs/HANDOFF.md` when the next agent must know about the change.
+- If the change changes a rule, update the doc of its area (see the table "Docs" in `AGENTS.md`).
+- The Rust tests of the server request the app shell. They need `public/index.html` from `npm run build`.
 
 ## Push
 
@@ -23,4 +23,5 @@ Push only when the owner tells you to. A push to `main` builds the image `latest
 - Installation: clone the repo, `docker compose up -d`. Update: `docker compose pull && docker compose up -d`.
 - The data stays after updates and after `docker compose down`. Migrations run at start. If one migration fails, the container does not start.
 - The container runs as the owner of `./data`, not as root.
-- `docs/compose.template.yaml` shows the placeholder for the proxy network, which must be kept in `compose.yaml`.
+- `compose.yaml` keeps the commented lines for the proxy network with the placeholder `YOUR_PROXY_NETWORK_NAME`.
+- The SQLite database runs in WAL mode with one connection. Back up `data/` with the container stopped.

@@ -16,7 +16,7 @@ fn item(amount_cents: i64, member_ids: &[i64]) -> SplitItem {
     SplitItem::new(amount_cents, member_ids)
 }
 
-/// The worked example from the plan: receipt A, 11,63 €.
+/// The worked example from docs/split-rules.md: receipt A, 11,63 €.
 fn receipt_a() -> Vec<SplitItem> {
     vec![
         item(279, &[DU, ROSI]),               // KLC.Nougat Pockets
@@ -87,7 +87,7 @@ fn random_receipts() -> Vec<Vec<SplitItem>> {
     (0..500).map(|_| random_receipt(&mut random)).collect()
 }
 
-// worked example from the plan (receipt A, 11,63 €)
+// worked example from docs/split-rules.md (receipt A, 11,63 €)
 
 #[test]
 fn receipt_a_gives_du_504_and_the_fourth_person_075_in_every_case() {

@@ -74,7 +74,7 @@ pub struct ParsedReceipt {
     pub items: Vec<ParsedItem>,
 }
 
-/// The second check from the plan: items against total and tax table.
+/// The second check (docs/text-recognition.md): items against total and tax table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReceiptChecks {

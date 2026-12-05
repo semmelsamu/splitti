@@ -274,7 +274,7 @@ mod special_lines {
     }
 }
 
-/// The plan has no real receipt with a discount line, so these templates are invented.
+/// No test receipt has a discount line, so these templates are invented.
 mod discounts_invented_templates {
     use super::*;
 

@@ -6,8 +6,8 @@
 //!   4. Convert to grayscale and even out shadows and creases.
 //!   5. Mark where there is print (the "ink mask" used to find the text lines).
 //!
-//! Steps 3 to 5 go beyond the minimum in the plan. They make crumpled
-//! receipts on a wooden table readable (see docs/DECISIONS.md).
+//! Steps 3 to 5 make crumpled receipts on a wooden table readable
+//! (see docs/text-recognition.md).
 //!
 //! The numbers of this file were tuned on images scaled by libvips (the engine
 //! of the earlier implementation), so `scale` reproduces its enlargement and

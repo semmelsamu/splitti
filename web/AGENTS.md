@@ -12,6 +12,10 @@ The React app with its own `package.json`. It builds to `public/` in the reposit
 - What the device assigns when queuing (the key) makes repeated sending harmless. The device remembers only three things in IndexedDB: the last state per group, the queued entries and recognized receipts not yet saved. The device does not cache receipts, history or images.
 - The service worker only answers navigations and the precached app, never `/api/` or `/up`. A new version only takes over after "Update".
 - The Playwright tests in `e2e/` are the acceptance tests.
+- Away mode, device storage and the service worker follow `docs/away-mode.md`.
+- The app does no calculation. It shows `shares`, `balances` and `transfers` from the server. The hint "10,00 € each" only shows a rounded value.
+- React Router runs as a library (`BrowserRouter`, `useTransitions={false}`), without framework mode. `ScrollToTop` in `App.tsx` replaces `ScrollRestoration`.
+- `src/app/api-types.ts` gives the generated schemas the old names (`GroupDto` etc.). `src/app/api.ts` is the only way to the server.
 
 ## Commands
 

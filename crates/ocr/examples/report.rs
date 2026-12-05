@@ -1,4 +1,4 @@
-//! Runs the text recognition on the three test photos and writes docs/OCR-REPORT-0.3.md.
+//! Runs the text recognition on the three test photos and writes target/ocr-report.md.
 //!
 //! ```sh
 //! cargo run --release -p splitti-ocr --example report
@@ -210,7 +210,7 @@ fn total_text(total: Option<i64>) -> String {
 fn main() -> Result<(), Box<dyn Error>> {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let fixtures = repo.join("tests/fixtures/receipts");
-    let output = repo.join("docs/OCR-REPORT-0.3.md");
+    let output = repo.join("target/ocr-report.md");
 
     let mut config =
         OcrConfig::new(std::env::var_os("TESSDATA_DIR").map_or_else(|| repo.join("tessdata"), PathBuf::from));
@@ -321,7 +321,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut report: Vec<String> = vec![
         "# Text recognition results on the three test photos (version 0.3)".to_owned(),
         String::new(),
-        "The command `cargo run --release -p splitti-ocr --example report` (`crates/ocr/examples/report.rs`) generates this report. It compares what the recognition reads from the three photos with the expected results in `tests/fixtures/receipts/*.expected.json`. The report for version 0.2 is in `docs/OCR-REPORT.md`.".to_owned(),
+        "The command `cargo run --release -p splitti-ocr --example report` (`crates/ocr/examples/report.rs`) generates this report. It compares what the recognition reads from the three photos with the expected results in `tests/fixtures/receipts/*.expected.json`.".to_owned(),
         String::new(),
         format!("- Recognition: {}, language pack `{}`", tesseract_version(&config.tesseract_bin), config.language),
         "- Pipeline: preprocessing (crate `image` and own pixel routines) → find text fragments → Tesseract reads each fragment → build lines → Kaufland rules".to_owned(),
@@ -339,6 +339,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     report.extend(details);
 
     std::fs::write(&output, report.join("\n"))?;
-    println!("written: docs/OCR-REPORT-0.3.md");
+    println!("written: target/ocr-report.md");
     Ok(())
 }

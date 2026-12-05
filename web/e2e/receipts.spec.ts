@@ -48,7 +48,7 @@ test.describe('Receipts', () => {
         await expect(page.getByText('6 items are not assigned to anyone yet')).toBeVisible();
         await expect(items.nth(0).getByText('unassigned')).toBeVisible();
 
-        // --- assign: the worked example from the plan ---------------------------
+        // --- assign: the worked example from docs/split-rules.md ----------------
         await assign(items.nth(0), 'You', 'Rosi'); // KLC.Nougat Pockets
         await assign(items.nth(1), 'You'); // KVeg.No Milk
         await assign(items.nth(2), 'everyone'); // Barilla Girandole

@@ -1,6 +1,6 @@
 //! Splitting a receipt among people.
 //!
-//! Rules (docs/PLAN.md, "Split rules"):
+//! Rules (docs/split-rules.md):
 //!   - Every item is shared equally by the members selected for it.
 //!     An item without members is borne by nobody.
 //!   - Per receipt, each person's exact share is summed over all items and

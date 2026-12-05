@@ -1,6 +1,6 @@
 //! Receipt recognition: image in, items out.
 //!
-//! The steps behind this interface (see docs/PLAN.md, "Text recognition in detail"):
+//! The steps behind this interface (see docs/text-recognition.md):
 //!
 //! | module       | step                                                    |
 //! | ------------ | ------------------------------------------------------- |
