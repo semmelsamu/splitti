@@ -17,6 +17,15 @@ The owner installed the `asd-ste100` skill under `.claude/skills/asd-ste100/` (s
 
 `python3 .claude/skills/asd-ste100/scripts/ste-lint.py <file>` checks the structural rules. The docs have no hard findings except a few domain terms ("remove" a member is not "delete"). Many passive sentences in `docs/DECISIONS.md` and `docs/PLAN.md` stay. The linter reports them only as advice.
 
+## Vite+ (2026-12-05)
+
+The owner asked for Vite+ and for the removal of Biome. The app now uses Vite+ 1.9.0. Decisions: `docs/DECISIONS.md` no. 174 to 178.
+
+- `web/vite.config.ts` holds build, `test`, `lint` and `fmt`. `vitest.config.ts` and `biome.json` are gone.
+- `npm run lint` runs `vp check` (Oxfmt, Oxlint with type information). `npm run format` runs `vp check --fix`. The commands in `CLAUDE.md` stay the same.
+- Lint fixes: the app marks calls of `navigate` and `loadAway` with `void`. The avatar takes its first letter with `Intl.Segmenter`. The browser tests sort numbers with `byNumber` (`e2e/helpers/api.ts`).
+- The import sorting of Oxfmt is different from Biome. It added blank lines between import groups in many files.
+
 ## Status
 
 | No. | Milestone | Status |

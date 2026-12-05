@@ -2,7 +2,7 @@
 
 Self-hosted cost-splitting app for shared flats: scan receipts, assign items to members with a tap, settle balances. Runs as one Docker container in the home network. Nobody can reach the server from outside the home network. Away from home, the app shows the last known balances and queues photos and entries.
 
-Version 0.3 is the rebuild after Issue #9. The server is **Laravel Rust as a pure JSON API**. In front of it is a **React app (Vite, React Router)**. You can install the app as a PWA, and it starts without the server.
+Version 0.3 is the rebuild after Issue #9. The server is **Laravel Rust as a pure JSON API**. In front of it is a **React app (Vite+, React Router)**. You can install the app as a PWA, and it starts without the server.
 
 ## Language
 
@@ -35,7 +35,7 @@ Version 0.3 is the rebuild after Issue #9. The server is **Laravel Rust as a pur
 | `crates/core/` | Calculation core (`splitti-core`): split, rounding, balances, settle up, money amounts. Pure functions, no database |
 | `crates/ocr/` | Text recognition (`splitti-ocr`): preprocessing, segmentation, Tesseract call, line building, Kaufland parser |
 | `tests/` | The server's feature tests (`#[laravel::test]`) and the specifications under `tests/fixtures/` |
-| `web/` | The React app with its own `package.json`. It builds to `public/` |
+| `web/` | The React app with its own `package.json`. It builds to `public/`. `vite.config.ts` holds the configuration for build, test, lint and format (Vite+) |
 | `web/src/components/` | Interface components, one file per component |
 | `web/src/app/` | Screens, router, API access, device storage (`device.ts`, `draft.ts`, `away-store.ts`), upload of queued entries (`away-sync.ts`) |
 | `web/e2e/` | Playwright tests for API and interface. They are the acceptance tests |
@@ -66,7 +66,7 @@ Version 0.3 is the rebuild after Issue #9. The server is **Laravel Rust as a pur
 - With a connection every answer comes fresh from the server. Without the server there is only away mode: last state of the balances, queue a photo, queue an entry. Everything else needs the server.
 - What the device assigns when queuing (the key) makes repeated sending harmless. The device remembers only three things in IndexedDB: the last state per group, the queued entries and recognized receipts not yet saved. The device does not cache receipts, history or images.
 - The service worker only answers navigations and the precached app, never `/api/` or `/up`. A new version only takes over after "Update".
-- Indentation: 4 spaces (Biome, rustfmt). YAML files and the Dockerfile use 2.
+- Indentation: 4 spaces (Oxfmt, rustfmt). YAML files and the Dockerfile use 2.
 
 ## Operation (target picture)
 
@@ -81,6 +81,8 @@ Requirements: Rust per `rust-toolchain.toml`, Node.js 22.23 or later and the pro
 
 The Laravel CLI is at `~/.laravel/bin/laravel`. The command `laravel` without a path may be the old Composer installer. `cargo run -- <command>` always works.
 
+The app uses Vite+ 1.9.0 (`vp`) from `web/node_modules`. You do not need a global installation. Use `npm exec -- vp <command>` in `web/`, for example `vp dev`, `vp test`, `vp check` or `vp run <script>`.
+
 | Purpose | Command |
 | --- | --- |
 | Server for development (port 8000, data in `./data`) | `cargo run -- migrate && cargo run` |
@@ -90,9 +92,9 @@ The Laravel CLI is at `~/.laravel/bin/laravel`. The command `laravel` without a 
 | Rust tests (calculation core, recognition, server) | `cargo test --workspace` |
 | Single Rust test | `cargo test -p splitti-core <name>` or `cargo test --test <file> <name>` |
 | New migration | `cargo run -- make:migration <name>` |
-| Check / apply lint and format of the app (Biome) | `npm run lint` / `npm run format` in `web/` |
+| Check / apply lint and format of the app (Vite+: `vp check`, Oxlint, Oxfmt) | `npm run lint` / `npm run format` in `web/` |
 | Type check of the app | `npm run check` in `web/` |
-| Unit tests of the app (Vitest) | `npm test` in `web/` |
+| Unit tests of the app (Vitest through `vp test`) | `npm test` in `web/` |
 | Generate / check types from the contract | `npm run api:types` / `npm run api:check` in `web/` |
 | Build the app (to `public/`) | `npm run build` in `web/` |
 | Browser tests (need `cargo build --release` and the built app. Port 4317, data in `web/.tmp/`) | `npm run test:e2e` in `web/` |
