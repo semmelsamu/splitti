@@ -50,6 +50,7 @@ Version 0.3 is the rebuild after Issue #9. The server is **Laravel Rust as a pur
 - Decide gaps yourself and record them with reasons in `docs/DECISIONS.md`.
 - Never weaken or skip tests to turn green. `tests/fixtures/` stays unchanged.
 - Build nothing outside the specification: no accounts, no access from outside, no cloud services, no telemetry.
+- Load the `modern-web-guidance` skill (`.claude/skills/modern-web-guidance/`) before you write or change HTML, CSS or client-side code in `web/`. Search the guides first. Then apply them. Put `DISABLE_TELEMETRY=1` before each call of its CLI. Use `npx -y skills@latest update modern-web-guidance -p -y` to update the skill.
 
 ## Fixed rules in the code
 
