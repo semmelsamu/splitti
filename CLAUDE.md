@@ -36,7 +36,7 @@ Version 0.3 ist der Neuaufbau nach Issue #9: **Laravel Rust als reines JSON-API*
 
 - Die Meilensteine aus Issue #9 der Reihe nach durcharbeiten, ohne Rückfrage, bis die App fertig ist.
 - Wird eine Abnahme nicht grün: andere Lösungswege probieren. Erst anhalten, wenn wirklich kein Weg mehr bleibt, und dann genau beschreiben, woran es hängt.
-- Nach jedem Meilenstein: alle Tests grün, dann Commit auf `rust`. Nicht auf `main` pushen und nicht zusammenführen.
+- Vor jedem Commit: alle Tests grün. Ein Push auf `main` baut das Image `latest` neu, das der Home-Server holt; gepusht wird deshalb nur auf Anweisung des Besitzers.
 - Lücken selbst entscheiden und mit Begründung in `docs/DECISIONS.md` festhalten.
 - Tests nie abschwächen oder überspringen, um grün zu werden. `tests/fixtures/` und `docs/wireframes/` bleiben unverändert.
 - Nichts außerhalb der Vorgabe bauen: keine Konten, kein Zugriff von außen, keine Cloud-Dienste, keine Telemetrie.
