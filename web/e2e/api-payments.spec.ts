@@ -1,4 +1,5 @@
 import { type APIRequestContext, expect, test } from '@playwright/test';
+
 import { as, createGroup, type TestGroup } from './helpers/api';
 
 /** One receipt: Karl pays 40,00 for everybody. */

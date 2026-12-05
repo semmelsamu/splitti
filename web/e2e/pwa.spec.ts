@@ -2,6 +2,7 @@
 // The app opens without network on every path. It tells when a new version waits.
 
 import { expect, type Page, test } from '@playwright/test';
+
 import { createGroup } from './helpers/api';
 import { openGroupAs, serviceWorkerInCharge } from './helpers/ui';
 

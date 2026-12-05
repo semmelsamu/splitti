@@ -1,6 +1,7 @@
 // The live camera path of the scan screen, with Chromium's built-in fake camera.
 
 import { expect, test } from '@playwright/test';
+
 import { createGroup } from './helpers/api';
 import { openGroupAs, SCAN_TIMEOUT } from './helpers/ui';
 

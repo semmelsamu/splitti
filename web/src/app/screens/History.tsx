@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
+
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Dialog } from '../../components/Dialog';
@@ -42,7 +43,7 @@ export function History() {
     }, [group.token]);
 
     // The screen loads the lists again each time the group loads, for example when the server is back.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the signal to load again
+    // `revision` is the signal to load again.
     useEffect(() => {
         void load();
     }, [load, group.revision]);

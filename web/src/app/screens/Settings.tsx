@@ -4,6 +4,7 @@
 import { CheckIcon, PencilIcon, XIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
+
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Dialog } from '../../components/Dialog';
@@ -378,7 +379,7 @@ export function Settings() {
                         onClick={() => {
                             setIdentity(group.token, null);
                             forgetGroup(group.token);
-                            navigate('/', { replace: true });
+                            void navigate('/', { replace: true });
                         }}
                     >
                         Remove from this device

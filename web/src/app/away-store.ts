@@ -4,6 +4,7 @@
 // receipts and no history.
 
 import { useEffect, useState } from 'react';
+
 import type { GroupDto, MemberDto, ScanDto } from './api-types';
 import { byAge, type Queued, type QueuedChange } from './away-queue';
 
@@ -187,7 +188,7 @@ export function useAwayData(): AwayData | null {
         const load = () => {
             latest += 1;
             const mine = latest;
-            loadAway()
+            void loadAway()
                 .catch(() => NOTHING)
                 .then((loaded) => {
                     if (!canceled && mine === latest) setData(loaded);

@@ -5,6 +5,7 @@
 import { CameraIcon, ImageIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
+
 import { Button } from '../../components/Button';
 import { ErrorNote } from '../../components/ErrorNote';
 import { Hint } from '../../components/Hint';
@@ -71,7 +72,7 @@ export function AwayPhoto() {
             });
             showNotice('Photo queued');
             requestSync();
-            navigate('/away', { replace: true });
+            void navigate('/away', { replace: true });
         } catch {
             setError('The device could not save the photo. Is the storage full?');
             setBusy(false);

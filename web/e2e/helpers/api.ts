@@ -28,3 +28,6 @@ export async function createGroup(
 export function as(memberId: number): { 'X-Splitti-Member': string } {
     return { 'X-Splitti-Member': String(memberId) };
 }
+
+/** Compares two numbers for `Array.prototype.sort`, smallest first. */
+export const byNumber = (a: number, b: number) => a - b;

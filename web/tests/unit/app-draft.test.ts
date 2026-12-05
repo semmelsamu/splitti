@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
+
 import { type DraftItem, draftStatus, emptyDraft, type ReceiptDraft } from '../../src/app/draft';
 
 function item(amountCents: number, memberIds: number[]): DraftItem {

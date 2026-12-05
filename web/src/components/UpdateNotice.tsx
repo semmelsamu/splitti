@@ -1,4 +1,5 @@
 import { RefreshCwIcon } from 'lucide-react';
+
 import { applyUpdate, useUpdateWaiting } from '../app/update';
 
 /**

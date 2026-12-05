@@ -5,6 +5,7 @@
 import { ChevronRightIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Dialog } from '../../components/Dialog';
@@ -59,11 +60,11 @@ export function Start() {
     // Without the server there is nothing to do here: the last state and what can
     // be queued are in the away mode. Back in reach, people stay where they are.
     useEffect(() => {
-        if (reach === 'offline') navigate('/away', { replace: true });
+        if (reach === 'offline') void navigate('/away', { replace: true });
     }, [reach, navigate]);
 
     // Member count and own balance come from the server, per group.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: `returns` asks again when the server is back
+    // `returns` asks again when the server is back.
     useEffect(() => {
         let canceled = false;
         for (const group of groups) {
@@ -202,7 +203,7 @@ function JoinDialog({ onClose }: { onClose: () => void }) {
             setError('That is not a Splitti invite link.');
             return;
         }
-        navigate(`/g/${token}`);
+        void navigate(`/g/${token}`);
     };
 
     return (

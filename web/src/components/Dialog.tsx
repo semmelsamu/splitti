@@ -1,5 +1,6 @@
 import { XIcon } from 'lucide-react';
 import { type ReactNode, useEffect, useId, useRef } from 'react';
+
 import { IconButton } from './IconButton';
 
 interface DialogProps {

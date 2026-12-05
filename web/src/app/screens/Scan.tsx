@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
+
 import { Button } from '../../components/Button';
 import { ErrorNote } from '../../components/ErrorNote';
 import { Hint } from '../../components/Hint';
@@ -95,7 +96,7 @@ export function Scan() {
             if (!(await probeServer())) {
                 // Without the server, the app queues the photo instead. The photo goes to the away screen.
                 handOverPhoto(group.token, photo);
-                navigate(queuePath);
+                void navigate(queuePath);
                 return;
             }
             try {
@@ -103,12 +104,12 @@ export function Scan() {
                     setPhase(share >= 1 ? { step: 'recognizing' } : { step: 'uploading', share });
                 });
                 storeDraft(group.token, draftFromScan(scan, group.me.id));
-                navigate(`/g/${group.token}/receipt/new`, { replace: true });
+                void navigate(`/g/${group.token}/receipt/new`, { replace: true });
             } catch (failure) {
                 if (isUnreachable(failure)) {
                     // The server became unreachable during the upload. Use the same way out.
                     handOverPhoto(group.token, photo);
-                    navigate(queuePath);
+                    void navigate(queuePath);
                     return;
                 }
                 setError(errorMessage(failure));

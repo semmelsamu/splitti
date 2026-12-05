@@ -6,6 +6,7 @@
 import { WifiIcon, WifiOffIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Loading } from '../../components/Loading';
@@ -32,7 +33,7 @@ export function Away() {
     useEffect(() => onUploaded(() => setUploads((count) => count + 1)), []);
 
     // When the server is in reach, the app sends the queue and fetches the states again.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: `uploads` asks again after an upload
+    // `uploads` asks again after an upload.
     useEffect(() => {
         if (reach !== 'online') return;
         requestSync();

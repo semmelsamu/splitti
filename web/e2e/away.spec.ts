@@ -5,6 +5,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+
 import {
     type APIRequestContext,
     type BrowserContext,
@@ -14,7 +15,8 @@ import {
     type Route,
     test,
 } from '@playwright/test';
-import { as, createGroup, type TestGroup } from './helpers/api';
+
+import { as, byNumber, createGroup, type TestGroup } from './helpers/api';
 import {
     assign,
     balanceRow,
@@ -423,8 +425,8 @@ test.describe('without network', () => {
         expect(detail).toMatchObject({ date: '2026-11-07', paidBy: group.ids.Samu });
         expect(detail.items).toHaveLength(1);
         expect(detail.items[0]).toMatchObject({ label: 'Bakery', amountCents: 900 });
-        expect([...detail.items[0].memberIds].sort()).toEqual(
-            [group.ids.Samu, group.ids.Karl].sort(),
+        expect([...detail.items[0].memberIds].sort(byNumber)).toEqual(
+            [group.ids.Samu as number, group.ids.Karl as number].sort(byNumber),
         );
         expect(detail.history[0].memberId).toBe(group.ids.Samu);
         // 9,00 for Samu and Karl, paid by Samu: on the cent.

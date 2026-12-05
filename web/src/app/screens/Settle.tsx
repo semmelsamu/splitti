@@ -1,6 +1,7 @@
 // Screen 9 shows who owes whom how much. The user records payments here (wireframe settle-up.html).
 
 import { useCallback, useEffect, useState } from 'react';
+
 import { Button } from '../../components/Button';
 import { DateField } from '../../components/DateField';
 import { Dialog } from '../../components/Dialog';
@@ -33,7 +34,7 @@ export function Settle() {
     }, [group.token]);
 
     // The screen loads the transfers again each time the group loads, for example when the server is back.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the signal to load again
+    // `revision` is the signal to load again.
     useEffect(() => {
         void load();
     }, [load, group.revision]);

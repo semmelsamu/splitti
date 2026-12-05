@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
+
 import type { ScanDto } from '../../src/app/api-types';
 import {
     byAge,

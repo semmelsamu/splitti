@@ -6,6 +6,7 @@
 import { ChevronLeftIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
+
 import { IconButton } from './IconButton';
 import { OfflineBar } from './OfflineBar';
 import { UpdateNotice } from './UpdateNotice';

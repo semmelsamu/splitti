@@ -1,5 +1,6 @@
 import { type APIRequestContext, expect, test } from '@playwright/test';
-import { as, createGroup, type TestGroup } from './helpers/api';
+
+import { as, byNumber, createGroup, type TestGroup } from './helpers/api';
 
 /** A receipt as the UI would send it. Names refer to the members of the group. */
 function receipt(group: TestGroup, overrides: Record<string, unknown> = {}) {
@@ -120,7 +121,9 @@ test.describe('receipts API', () => {
                 share.cents,
             ]),
         );
-        expect(Object.keys(shares).map(Number).sort()).toEqual([Samu, Karl].sort());
+        expect(Object.keys(shares).map(Number).sort(byNumber)).toEqual(
+            [Samu as number, Karl as number].sort(byNumber),
+        );
         expect((shares[Samu as number] as number) + (shares[Karl as number] as number)).toBe(274);
 
         // Samu paid, but gets back only what Karl bears.

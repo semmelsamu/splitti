@@ -1,6 +1,7 @@
 // Milestone 6: balances are right after two receipts and one payment.
 
 import { expect, test } from '@playwright/test';
+
 import { createGroup } from './helpers/api';
 import { assign, balanceRow, openGroupAs, positions } from './helpers/ui';
 

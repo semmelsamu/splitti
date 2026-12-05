@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
+
 import { as, createGroup } from './helpers/api';
 
 /** A photo in landscape format, as a phone would send it. */

@@ -1,5 +1,13 @@
 import { useState } from 'react';
 
+const graphemes = new Intl.Segmenter('de', { granularity: 'grapheme' });
+
+/** The first character as the reader sees it, also for emoji made of several code points. */
+function firstCharacter(text: string): string {
+    for (const { segment } of graphemes.segment(text)) return segment;
+    return '';
+}
+
 interface GroupAvatarProps {
     /** Name of the group. Its first letter replaces a missing picture. */
     name: string;
@@ -29,7 +37,7 @@ export function GroupAvatar({ name, src, size = 40, alt = '' }: GroupAvatarProps
             />
         );
     }
-    const initial = [...name.trim()][0]?.toLocaleUpperCase('de') ?? '';
+    const initial = firstCharacter(name.trim()).toLocaleUpperCase('de');
     return (
         <span
             aria-hidden="true"

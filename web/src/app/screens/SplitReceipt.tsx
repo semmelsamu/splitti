@@ -5,6 +5,7 @@
 import { ChevronDownIcon, PencilIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
+
 import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { DateField } from '../../components/DateField';
@@ -77,7 +78,7 @@ export function SplitReceipt({ receiptId }: Props) {
 
     // Without a receipt in progress there is nothing to split.
     useEffect(() => {
-        if (!editing && !draft) navigate(`/g/${group.token}`, { replace: true });
+        if (!editing && !draft) void navigate(`/g/${group.token}`, { replace: true });
     }, [editing, draft, group.token, navigate]);
 
     const backPath = editing ? `/g/${group.token}/receipt/${receiptId}` : `/g/${group.token}`;
@@ -179,7 +180,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                 await api.updateReceipt(group.token, draft.receiptId, input);
             }
             await group.reload();
-            navigate(backPath, { replace: true });
+            void navigate(backPath, { replace: true });
         } catch (failure) {
             setError(errorMessage(failure));
             setBusy(false);
@@ -188,7 +189,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
 
     const leave = () => {
         if (!editing) forget();
-        navigate(backPath, { replace: true });
+        void navigate(backPath, { replace: true });
     };
 
     /** Returns to the single amount. The items stay. The single amount takes name, date and payer. */
@@ -202,7 +203,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
             date: draft.date || todayIso(),
             paidBy: draft.paidBy,
         });
-        navigate(`/g/${group.token}/manual`, { replace: true });
+        void navigate(`/g/${group.token}/manual`, { replace: true });
     };
 
     const imageSrc =

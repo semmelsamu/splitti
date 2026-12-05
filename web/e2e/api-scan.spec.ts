@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+
 import { type APIRequestContext, expect, test } from '@playwright/test';
 import sharp from 'sharp';
+
 import { as, createGroup, type TestGroup } from './helpers/api';
 
 const photoA = fs.readFileSync(path.resolve('../tests/fixtures/receipts/kaufland-a.png'));
@@ -90,9 +92,10 @@ test.describe('scan API', () => {
         );
         expect(small.status()).toBe(200);
         expect(small.headers()['content-type']).toBe('image/jpeg');
+        const [savedBody, smallBody] = await Promise.all([saved.body(), small.body()]);
         const [full, thumb] = await Promise.all([
-            sharp(await saved.body()).metadata(),
-            sharp(await small.body()).metadata(),
+            sharp(savedBody).metadata(),
+            sharp(smallBody).metadata(),
         ]);
         expect(thumb.format).toBe('jpeg');
         expect(thumb.width).toBe(160);

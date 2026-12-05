@@ -1,7 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+
 import App from './app/App';
 import { registerServiceWorker } from './app/update';
+
 import './styles/global.css';
 
 // Not in development, where a kept shell would hide changes.

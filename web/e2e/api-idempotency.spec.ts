@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+
 import { expect, test } from '@playwright/test';
+
 import { as, createGroup } from './helpers/api';
 
 // A device that queued an entry on the way sends it with a key of its own.

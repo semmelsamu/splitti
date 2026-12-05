@@ -1,6 +1,7 @@
 import { NotebookPenIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+
 import { type Queued, queuedStatusText } from '../app/away-queue';
 import { removeQueued } from '../app/away-store';
 import { retryQueued } from '../app/away-sync';

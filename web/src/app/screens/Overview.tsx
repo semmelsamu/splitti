@@ -3,6 +3,7 @@
 import { SettingsIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Dialog } from '../../components/Dialog';
@@ -47,7 +48,7 @@ export function Overview() {
 
     // Loaded again whenever the group is, for example when the server is back.
     // The list on the screen stays until the new one is there.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the signal to load again
+    // `revision` is the signal to load again.
     useEffect(() => {
         let canceled = false;
         api.listReceipts(group.token)
@@ -99,7 +100,7 @@ export function Overview() {
                     ? { ...started, imageId: scan.imageId }
                     : { ...draftFromScan(scan, group.me.id), queuedScanId: stored.id },
             );
-            navigate(`/g/${group.token}/receipt/new`);
+            void navigate(`/g/${group.token}/receipt/new`);
         } catch (failure) {
             setQueuedError(errorMessage(failure));
             setOpening(null);
@@ -152,7 +153,7 @@ export function Overview() {
                         onClick={() => {
                             // A manual entry starts empty, whatever was left behind earlier.
                             clearManualEntry(group.token);
-                            navigate(`/g/${group.token}/manual`);
+                            void navigate(`/g/${group.token}/manual`);
                         }}
                     >
                         Manual

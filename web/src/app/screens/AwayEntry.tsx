@@ -4,6 +4,7 @@
 
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
+
 import { AmountEntryFields } from '../../components/AmountEntryFields';
 import { Button } from '../../components/Button';
 import { ErrorNote } from '../../components/ErrorNote';
@@ -121,7 +122,7 @@ function EntryForm({
                 showNotice('Entry queued');
             }
             requestSync();
-            navigate('/away', { replace: true });
+            void navigate('/away', { replace: true });
         } catch {
             setError('The device could not save the entry. Is the storage full?');
             setBusy(false);

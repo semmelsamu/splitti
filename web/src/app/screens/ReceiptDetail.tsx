@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { ErrorNote } from '../../components/ErrorNote';
@@ -35,7 +36,7 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
     }, [group.token, receiptId]);
 
     // The screen loads the receipt again each time the group loads, for example when the server is back.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the signal to load again
+    // `revision` is the signal to load again.
     useEffect(() => {
         void load();
     }, [load, group.revision]);
@@ -64,7 +65,7 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
         try {
             await api.deleteReceipt(group.token, receipt.id);
             await group.reload();
-            navigate(overview, { replace: true });
+            void navigate(overview, { replace: true });
         } catch (failure) {
             setError(errorMessage(failure));
             setBusy(false);

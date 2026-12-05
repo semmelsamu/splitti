@@ -2,6 +2,7 @@
 
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import sharp from 'sharp';
+
 import { createGroup } from './helpers/api';
 
 /** A second device: its own browser storage, same phone format. */

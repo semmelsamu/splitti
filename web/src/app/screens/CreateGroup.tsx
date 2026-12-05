@@ -3,6 +3,7 @@
 import { XIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { ErrorNote } from '../../components/ErrorNote';
@@ -48,7 +49,7 @@ export function CreateGroup() {
             const { token, memberId } = await api.createGroup({ name, ownName, members: all });
             rememberGroup(token, name.trim());
             setIdentity(token, memberId);
-            navigate(`/g/${token}`, { replace: true });
+            void navigate(`/g/${token}`, { replace: true });
         } catch (failure) {
             setError(errorMessage(failure));
             setBusy(false);

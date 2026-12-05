@@ -14,6 +14,7 @@ import {
     useState,
 } from 'react';
 import { useNavigate } from 'react-router';
+
 import { Button } from '../components/Button';
 import { ErrorNote } from '../components/ErrorNote';
 import { Loading } from '../components/Loading';
@@ -202,7 +203,7 @@ export function GroupRoot({ token, children }: { token: string; children: ReactN
                         variant="secondary"
                         onClick={() => {
                             forgetGroup(token);
-                            navigate('/', { replace: true });
+                            void navigate('/', { replace: true });
                         }}
                     >
                         To the start page

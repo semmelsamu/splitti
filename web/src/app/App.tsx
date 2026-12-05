@@ -12,6 +12,7 @@ import {
     useNavigationType,
     useParams,
 } from 'react-router';
+
 import { NoticeToast } from '../components/NoticeToast';
 import { Screen } from '../components/Screen';
 import { startAwaySync } from './away-sync';
@@ -70,7 +71,7 @@ export default function App() {
 function ScrollToTop() {
     const { pathname } = useLocation();
     const type = useNavigationType();
-    // biome-ignore lint/correctness/useExhaustiveDependencies: the path is the signal
+    // The path is the signal.
     useEffect(() => {
         if (type !== 'POP') window.scrollTo(0, 0);
     }, [pathname, type]);

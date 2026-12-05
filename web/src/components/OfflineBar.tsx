@@ -1,5 +1,6 @@
 import { WifiOffIcon } from 'lucide-react';
 import { Link } from 'react-router';
+
 import { UNREACHABLE_MESSAGE } from '../app/api';
 import { probeServer, useReachability } from '../app/connection';
 

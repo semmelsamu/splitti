@@ -2,6 +2,7 @@
 // This lives in the browser (localStorage), not in the database.
 
 import { useSyncExternalStore } from 'react';
+
 import { forgetAway } from './away-store';
 
 export interface KnownGroup {

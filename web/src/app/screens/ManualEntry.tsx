@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+
 import { AmountEntryFields } from '../../components/AmountEntryFields';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
@@ -69,7 +70,7 @@ export function ManualEntry() {
             });
             clearManualEntry(group.token);
             await group.reload();
-            navigate(`/g/${group.token}`, { replace: true });
+            void navigate(`/g/${group.token}`, { replace: true });
         } catch (failure) {
             setError(errorMessage(failure));
             setBusy(false);
@@ -91,12 +92,12 @@ export function ManualEntry() {
         const day = date || todayIso();
         const draft = positionsDraft() ?? emptyDraft(paidBy, merchant, day);
         storeDraft(group.token, { ...draft, paidBy, merchant, date: day });
-        navigate(`/g/${group.token}/receipt/new`, { replace: true });
+        void navigate(`/g/${group.token}/receipt/new`, { replace: true });
     };
 
     const leave = () => {
         clearManualEntry(group.token);
-        navigate(`/g/${group.token}`, { replace: true });
+        void navigate(`/g/${group.token}`, { replace: true });
     };
 
     /** Without this question, the user would lose the items typed on the other view. */
