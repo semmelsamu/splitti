@@ -32,7 +32,7 @@ Eine Datei `.env` neben der `compose.yaml` anlegen (sie gehört nicht zu Git):
 ```ini
 # Port auf dem Home-Server, unter dem Splitti erreichbar ist
 SPLITTI_PORT=3000
-# Welches Image: latest (Standard), ein Zweig oder eine Commit-Kennung
+# Welches Image: latest (Standard, Stand von main), eine Version wie 0.3.0 oder eine Commit-Kennung
 SPLITTI_TAG=latest
 ```
 

@@ -61,7 +61,7 @@ Version 0.3 ist der Neuaufbau nach Issue #9: **Laravel Rust als reines JSON-API*
 
 ## Betrieb (Zielbild)
 
-- GitHub Actions baut bei jedem Push das Image und legt es unter `ghcr.io/semmelsamu/splitti` ab. Auf dem Server wird nicht kompiliert.
+- GitHub Actions (`.github/workflows/release.yml`) baut bei jedem Push auf `main` das Image und legt es als `latest` unter `ghcr.io/semmelsamu/splitti` ab. Ein Tag `vX.Y.Z` auf `main` legt es zusätzlich als `X.Y.Z` ab und erstellt ein GitHub-Release; die Version in `Cargo.toml` muss zum Tag passen. Auf dem Server wird nicht kompiliert.
 - Installation: Repo klonen, `docker compose up -d`. Update: `docker compose pull && docker compose up -d`.
 - Daten bleiben bei Updates und nach `docker compose down` erhalten. Migrationen laufen beim Start; schlägt eine fehl, startet der Container nicht.
 - Der Container läuft unter dem Besitzer von `./data`, nicht als root.

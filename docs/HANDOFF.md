@@ -24,7 +24,7 @@ Für den nächsten Agenten. Vorgabe ist Issue #9 (`gh issue view 9`); es ersetzt
 - `src/app.rs`: API unter `/api/v1`, App-Hülle für jeden anderen Pfad ohne Web-Middleware (keine Cookies), `/up` als Lebenszeichen.
 - `src/support/api_error.rs`: Fehlertyp und der Haken, der jede Fehlerantwort unter `/api/` in `{ error, message }` umschreibt.
 - `Dockerfile` (Node-Stufe, Rust-Stufe, Debian mit Tesseract), `docker/entrypoint.sh` (Besitzer von `/data`, Schlüssel, Migrationen), `compose.yaml` mit dem Image aus der Registry und dem Platz für das Proxy-Netzwerk.
-- `.github/workflows/ci.yml` (Lint, Typprüfung, Tests, Browser-Tests) und `image.yml` (Image nach `ghcr.io/semmelsamu/splitti`).
+- `.github/workflows/ci.yml` (Lint, Typprüfung, Tests, Browser-Tests) und `release.yml` (Push auf `main`: Image `latest` nach `ghcr.io/semmelsamu/splitti`; Tag `vX.Y.Z` auf `main`: Image `X.Y.Z` und GitHub-Release).
 - `web/`: Vite, React 19, React Router 8, Tailwind 4, Biome, Playwright; `web/scripts/e2e-server.mjs` startet das gebaute Binary mit frischem Datenordner. Die App selbst ist noch die Probe-Seite.
 - Die Probe (`probe/`) ist übernommen und gelöscht.
 

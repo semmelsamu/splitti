@@ -1,0 +1,70 @@
+name: Release
+
+# Builds the image the home server pulls. Nothing is compiled on the server.
+#   - Push to main: the image is rebuilt as "latest".
+#   - Push of a tag vX.Y.Z on main: the image is also stored as "X.Y.Z"
+#     and a GitHub release is created.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    name: Build the image and publish the release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Decide the image tags
+        id: tags
+        run: |
+          image=ghcr.io/semmelsamu/splitti
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version="${GITHUB_REF_NAME#v}"
+            if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+              echo "::error::The tag $GITHUB_REF_NAME is not on main."
+              exit 1
+            fi
+            crate="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)"
+            if [ "$crate" != "$version" ]; then
+              echo "::error::The tag says $version, Cargo.toml says $crate."
+              exit 1
+            fi
+            echo "list=$image:$version,$image:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          else
+            echo "list=$image:latest,$image:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.tags.outputs.list }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Create the GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "Splitti ${GITHUB_REF_NAME#v}"
