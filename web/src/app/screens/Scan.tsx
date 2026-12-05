@@ -1,7 +1,7 @@
-// Screen 5: capture a receipt (wireframe scan.html). Live camera picture with
-// a frame, or a photo from the gallery; then the upload and the recognition
-// on the server, with progress. Without the server the screen leads to "Queue photo"
-// and takes the photo along.
+// Screen 5: capture a receipt (wireframe scan.html). The screen shows the live camera
+// picture with a frame, or it takes a photo from the gallery. Then the server receives
+// and recognizes the photo, with progress. Without the server, the screen opens
+// "Queue photo" and gives the photo to that screen.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -23,7 +23,7 @@ type Camera = 'starting' | 'on' | 'insecure' | 'denied' | 'missing';
 
 const NO_PICTURE: Record<Exclude<Camera, 'starting' | 'on'>, string> = {
     insecure: 'Without HTTPS the browser does not show the camera picture in the page.',
-    denied: 'The camera is not allowed for this page.',
+    denied: 'This page does not have permission to use the camera.',
     missing: 'The browser cannot find a camera.',
 };
 type Phase = { step: 'idle' } | { step: 'uploading'; share: number } | { step: 'recognizing' };
@@ -93,7 +93,7 @@ export function Scan() {
             // Ask the server for a sign of life first: an upload into a network that
             // swallows requests would hang for a long time.
             if (!(await probeServer())) {
-                // Without the server the photo is queued instead; it goes along.
+                // Without the server, the app queues the photo instead. The photo goes to the away screen.
                 handOverPhoto(group.token, photo);
                 navigate(queuePath);
                 return;
@@ -106,7 +106,7 @@ export function Scan() {
                 navigate(`/g/${group.token}/receipt/new`, { replace: true });
             } catch (failure) {
                 if (isUnreachable(failure)) {
-                    // The server went away during the upload: same way out.
+                    // The server became unreachable during the upload. Use the same way out.
                     handOverPhoto(group.token, photo);
                     navigate(queuePath);
                     return;
@@ -146,7 +146,7 @@ export function Scan() {
         canvas.toBlob(
             (blob) => {
                 if (blob) void send(blob);
-                else setError('The photo could not be taken.');
+                else setError('The app could not take the photo.');
             },
             'image/jpeg',
             0.92,
@@ -160,7 +160,7 @@ export function Scan() {
     };
 
     const busy = phase.step !== 'idle';
-    /** No live picture: the shutter hands over to the camera app of the phone. */
+    /** No live picture: the shutter opens the camera app of the phone. */
     const off = camera !== 'starting' && camera !== 'on';
 
     return (
@@ -257,8 +257,9 @@ export function Scan() {
                 {offline && !busy && (
                     <div className="flex flex-col gap-2 rounded-lg border border-line bg-panel p-3">
                         <p className="m-0 text-sm">
-                            Nothing is recognized without a connection. You can queue the photo; it
-                            is recognized once you are on your home network.
+                            Without a connection, the server cannot recognize the receipt. You can
+                            queue the photo. The server recognizes it when you are on your home
+                            network.
                         </p>
                         <Button variant="secondary" onClick={() => navigate(queuePath)}>
                             Queue photo
@@ -269,13 +270,13 @@ export function Scan() {
                     Photograph the receipt upright and in full, from the first item to the total.
                 </p>
                 {off && (
-                    // A page cannot make the browser open the camera app; it can only ask
+                    // A page cannot make the browser open the camera app. It can only ask
                     // for it. Browsers without the camera permission of the phone open
-                    // their photo picker instead, without saying why.
+                    // their photo picker instead, and they do not say why.
                     <Hint>
                         {NO_PICTURE[camera]} If the shutter opens the gallery instead of the camera,
-                        the browser lacks the camera permission: allow the camera for the browser
-                        under Apps in the settings of your phone.
+                        the browser does not have the camera permission. Open the settings of your
+                        phone. In Apps, allow the camera for the browser.
                     </Hint>
                 )}
             </div>

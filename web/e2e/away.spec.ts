@@ -1,7 +1,7 @@
-// Milestone 6: on the way. The server lives in the home network; away from it
+// Milestone 6: away mode. The server is only in the home network. Away from it,
 // the app starts from the service worker, shows the balances of the last state
-// and collects photos and entries. Back in the home network both reach the
-// group exactly once, also when an upload breaks off and is sent again.
+// and keeps photos and entries. Back in the home network, both reach the group
+// exactly once, also when an upload stops and the app sends it again.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -143,7 +143,7 @@ async function deviceStorage(page: Page): Promise<Record<string, Record<string, 
                 stores[store] = await new Promise<unknown[]>((resolve, reject) => {
                     const request = db.transaction(store, 'readonly').objectStore(store).getAll();
                     request.onsuccess = () =>
-                        // Photos do not survive the way out of the page; their size is enough.
+                        // Photos do not survive the way out of the page. Their size is enough.
                         resolve(
                             request.result.map((row: Record<string, unknown>) =>
                                 row.photo instanceof Blob
@@ -265,7 +265,7 @@ test.describe('without network', () => {
         ]);
         await atHome(page, trip.token, 'Samu');
         await atHome(page, wg.token, 'Samu');
-        // Receipts and history are looked at in the home network; they are not kept (see below).
+        // You see receipts and history only in the home network. The device does not keep them (see below).
         await page.getByRole('button', { name: 'All receipts and change history' }).click();
         await expect(page.getByRole('region', { name: 'Change history' })).toBeVisible();
 
@@ -358,7 +358,7 @@ test.describe('without network', () => {
             .poll(() => photo.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
             .toBeGreaterThan(0);
 
-        // An entry with the fields of "Manual entry · One amount"; members from the last state.
+        // An entry with the fields of "Manual entry · One amount". The members come from the last state.
         await section.getByRole('button', { name: 'Queue entry' }).click();
         await expect(page.getByRole('heading', { name: 'Queue entry' })).toBeVisible();
         await expectNoSidewaysScroll(page, 'Queue entry');
@@ -592,7 +592,7 @@ test.describe('interrupted and repeated upload', () => {
         expect(receipts).toHaveLength(1);
         expect(receipts[0]).toMatchObject({ merchant: 'Bakery', totalCents: 900 });
         expect(await balancesOf(request, group)).toEqual({ Samu: 450, Karl: -450 });
-        // Nothing is left to send; another start sends nothing again.
+        // Nothing is left to send. Another start sends nothing.
         await page.reload();
         await expect(page.getByText('The server is in reach.')).toBeVisible();
         await expect(queuedRows(page)).toHaveCount(0);
@@ -657,7 +657,7 @@ test.describe('interrupted and repeated upload', () => {
         });
     });
 
-    test('if the server already cleaned up the image of a recognized receipt, the photo is recognized again when splitting', async ({
+    test('if the server already deleted the image of a recognized receipt, the server recognizes the photo again for the split', async ({
         page,
         context,
         request,
@@ -706,7 +706,7 @@ test.describe('interrupted and repeated upload', () => {
         expect(receipts[0]).toMatchObject({ totalCents: 1163, hasImage: true });
     });
 
-    test('if an upload keeps breaking off, the queued entry stays with a message', async ({
+    test('if an upload stops again and again, the queued entry stays with a message', async ({
         page,
         context,
         request,
@@ -730,7 +730,7 @@ test.describe('interrupted and repeated upload', () => {
         await goOnline(context);
         const row = queuedRows(page);
         await expect(row.getByTestId('queued-status')).toHaveText(
-            'Sending was interrupted several times. Check the connection and send it again.',
+            'The upload stopped several times. Check the connection and send it again.',
         );
         // It stops trying by itself.
         expect(attempts).toBe(3);
@@ -773,8 +773,8 @@ test.describe('permanently refused', () => {
         });
         await goOnline(context);
 
-        // The two refused entries stay, with what the server said; the one behind them went through.
-        const refusal = 'Whoever paid is not in the group.';
+        // The two refused entries stay, with what the server said. The entry after them went through.
+        const refusal = 'The payer is not in the group.';
         const baker = queuedRows(page).filter({ hasText: 'Bakery' });
         const kiosk = queuedRows(page).filter({ hasText: 'Kiosk' });
         await expect(baker.getByTestId('queued-status')).toHaveText(refusal);
@@ -799,13 +799,13 @@ test.describe('permanently refused', () => {
 
         // The group shows them too.
         await page.getByRole('button', { name: 'Open the app' }).click();
-        await expect(page.getByText('2 queued entries have not been sent yet.')).toBeVisible();
+        await expect(page.getByText('2 queued entries are not sent yet.')).toBeVisible();
         await page.getByRole('button', { name: /Flat/ }).click();
         const waiting = page.getByRole('region', { name: 'Queued receipts' });
         await expect(queuedRows(waiting)).toHaveCount(2);
         await expect(waiting).toContainText(refusal);
 
-        // Changed, it goes through: the payer falls back to the device's own member.
+        // After the change, the server accepts it: the payer is now the device's own member.
         await queuedRows(waiting)
             .filter({ hasText: 'Bakery' })
             .getByRole('button', { name: 'Edit' })
@@ -826,13 +826,15 @@ test.describe('permanently refused', () => {
         ).toBeVisible();
         let receipts = await receiptsOf(request, group.token);
         expect(receipts.map((receipt) => receipt.merchant).sort()).toEqual(['Bakery', 'Ice cream']);
-        // Ice cream 3,00 for Karl paid by Samu; Bakery 9,00 for both paid by Karl.
+        // Ice cream 3,00 for Karl, paid by Samu. Bakery 9,00 for both, paid by Karl.
         expect(await balancesOf(request, group)).toEqual({ Samu: -150, Karl: 150 });
 
         // The other one is thrown away, after a question.
         await kiosk.getByRole('button', { name: 'Discard' }).click();
         const dialog = page.getByRole('dialog', { name: 'Discard queued entry?' });
-        await expect(dialog).toContainText('The entry “Kiosk” will be deleted from this device');
+        await expect(dialog).toContainText(
+            'This device deletes the entry “Kiosk” and does not send it.',
+        );
         await dialog.getByRole('button', { name: 'Cancel' }).click();
         await expect(queuedRows(page)).toHaveCount(1);
         await kiosk.getByRole('button', { name: 'Discard' }).click();
@@ -936,7 +938,7 @@ test.describe('the other screens without network', () => {
         // The away mode says it in its own words and needs no bar.
         await expect(bar).toHaveCount(0);
 
-        // A group opened without the server cannot load; the hint offers the same way.
+        // A group opened without the server cannot load. The hint shows the same way.
         await page.goto(`/g/${group.token}/history`);
         await expect(page.getByRole('alert')).toHaveText(
             'No connection to the server. Are you on your home network?',
@@ -952,7 +954,7 @@ test.describe('the other screens without network', () => {
         await expect(page).toHaveURL(/\/away$/);
     });
 
-    test('“Scan receipt” leads to “Queue photo” and takes the photo along', async ({
+    test('“Scan receipt” leads to “Queue photo” and keeps the photo', async ({
         page,
         context,
         request,
@@ -982,7 +984,7 @@ test.describe('the other screens without network', () => {
             .toBeGreaterThan(0);
         await expect(
             page.getByText(
-                /The receipt is only recognized once you open\s+Splitti on your home network/,
+                /The server recognizes the receipt only when you\s+open Splitti on your home network/,
             ),
         ).toBeVisible();
         await expectNoSidewaysScroll(page, 'Queue photo');
@@ -1079,13 +1081,13 @@ test.describe('on the home network', () => {
         await tamperQueuedEntry(page, 'Toll', 999_999);
         await page.reload();
         await goOnline(context);
-        await expect(queuedRows(page).getByText('Whoever paid')).toHaveCount(2);
+        await expect(queuedRows(page).getByText('The payer is not in the group.')).toHaveCount(2);
 
         await page.goto(`/g/${group.token}/settings`);
         await page.getByRole('button', { name: 'Remove group from this device' }).click();
         const dialog = page.getByRole('dialog', { name: 'Remove group from this device?' });
         await expect(dialog.getByRole('alert')).toHaveText(
-            'Something is still queued for this group. It will be deleted.',
+            'Something is still queued for this group. Removing the group deletes it.',
         );
         await dialog.getByRole('button', { name: 'Remove from this device' }).click();
         await expect(page.getByText('Your groups on this device')).toBeVisible();

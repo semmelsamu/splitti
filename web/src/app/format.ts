@@ -1,9 +1,9 @@
 // Text for people: amounts, dates, and how balances are worded.
 
-// Money is always an integer number of cents; here cents turn into text and typed
-// text into cents. Nothing in the app calculates with amounts beyond that.
+// Money is always an integer number of cents. This file turns cents into text and
+// typed text into cents. Nothing in the app calculates with amounts beyond that.
 
-/** 1163 → "11,63"; -50 → "-0,50". */
+/** 1163 → "11,63", -50 → "-0,50". */
 export function formatCents(cents: number): string {
     if (!Number.isInteger(cents)) throw new Error(`Not an integer cent amount: ${cents}`);
     const sign = cents < 0 ? '-' : '';
@@ -114,11 +114,11 @@ export function memberCountText(count: number): string {
 }
 
 /**
- * What is still to do on a receipt with open items: "Nothing recognized",
+ * What is still to do on a receipt with open items: "Nothing recognized. Enter the items by hand",
  * "6 items, nothing assigned yet" or "2 of 6 items open".
  */
 export function openPositionsText(itemCount: number, openCount: number): string {
-    if (itemCount === 0) return 'Nothing recognized, enter the items by hand';
+    if (itemCount === 0) return 'Nothing recognized. Enter the items by hand';
     if (openCount === itemCount) {
         return itemCount === 1
             ? '1 item, not assigned yet'
@@ -133,9 +133,9 @@ export function needsSplitting(receipt: { itemCount: number; openCount: number }
 }
 
 /**
- * "4 people · 10,00 € each", or "about … each" when it does not divide evenly; only
- * the number of people without an amount. Only a hint: the amount per person
- * rounded down. The server does the split.
+ * "4 people · 10,00 € each", or "about … each" when the amount does not divide evenly.
+ * Without an amount, only the number of people. This is only a hint: it shows the
+ * amount per person rounded down. The server does the split.
  */
 export function perPersonText(cents: number | null, people: number): string {
     if (people <= 0) return 'Choose who shares the amount.';

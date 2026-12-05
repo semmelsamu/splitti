@@ -1,4 +1,4 @@
-// What is queued on the way and the rules for sending it, as plain functions
+// The queued items and the rules to send them. These are plain functions
 // without storage and without the network.
 
 import type { ReceiptInput, ScanDto } from './api-types';
@@ -14,14 +14,14 @@ export interface QueuedEntry {
 }
 
 interface QueuedBase {
-    /** Given by the device when queueing; also the `Idempotency-Key` of the upload. */
+    /** The device sets it when it queues the item. It is also the `Idempotency-Key` of the upload. */
     id: string;
     token: string;
-    /** The member the device acted as when queueing; sent as `X-Splitti-Member`. */
+    /** The member the device acted as when it queued the item. The app sends it as `X-Splitti-Member`. */
     memberId: number | null;
     /** ISO timestamp. */
     createdAt: string;
-    /** `failed`: the server refused it; it is not sent again until someone decides. */
+    /** `failed`: the server refused the item. The app does not send it again until someone decides. */
     status: 'waiting' | 'failed';
     /** The sentence of the server, for `failed`. */
     error?: string;
@@ -38,7 +38,7 @@ export interface QueuedChange {
     entry?: QueuedEntry;
 }
 
-/** Oldest first; the id settles a tie so the order is stable. */
+/** Oldest first. The id decides a tie, so the order is stable. */
 export function byAge(
     a: { createdAt: string; id: string },
     b: { createdAt: string; id: string },
@@ -56,8 +56,8 @@ export function nextToSend(
 
 /**
  * What a failed upload means.
- * - `unreachable`: no answer, or a proxy answering for a server that is down. The item waits.
- * - `server-error`: the server broke on it (5xx). The item waits and is tried again later.
+ * - `unreachable`: no answer, or a proxy answers for a server that is down. The item waits.
+ * - `server-error`: the server failed on it (5xx). The item waits, and the app tries again later.
  * - `rejected`: the server refused it (4xx). The item stays with the message until someone decides.
  */
 export type Failure = 'unreachable' | 'server-error' | 'rejected';
@@ -68,11 +68,11 @@ export function classifyFailure(status: number): Failure {
     return 'rejected';
 }
 
-/** How often an upload may break off, with the server in reach, before it stops trying by itself. */
+/** How often an upload can stop while the server is in reach before the app stops trying. */
 export const MAX_INTERRUPTIONS = 3;
 
 export const INTERRUPTED_MESSAGE =
-    'Sending was interrupted several times. Check the connection and send it again.';
+    'The upload stopped several times. Check the connection and send it again.';
 
 /** A queued entry as the receipt it becomes: one item, like the manual entry with one amount. */
 export function entryReceiptInput(entry: QueuedEntry): ReceiptInput {
@@ -93,7 +93,7 @@ export function entryReceiptInput(entry: QueuedEntry): ReceiptInput {
     };
 }
 
-/** Sum of the items of a recognized photo; it counts, not the total printed on the receipt. */
+/** Sum of the items of a recognized photo. This sum counts, not the total printed on the receipt. */
 export function scanTotalCents(scan: ScanDto): number {
     return scan.items.reduce((sum, item) => sum + item.amountCents, 0);
 }
@@ -110,12 +110,12 @@ export function uploadedText(
     euro: (cents: number) => string,
 ): string {
     if (done.kind === 'entry') return `Entry “${done.entry.label}” saved`;
-    if (done.scan.items.length === 0) return 'Receipt uploaded, nothing recognized';
+    if (done.scan.items.length === 0) return 'Receipt uploaded. Nothing recognized.';
     return `Receipt recognized: ${done.scan.merchant} · ${euro(scanTotalCents(done.scan))}`;
 }
 
 /** "sending …", "waiting for the home network" or the message of the server. */
 export function queuedStatusText(item: Queued, sending: boolean): string {
-    if (item.status === 'failed') return item.error ?? 'Sending did not work.';
+    if (item.status === 'failed') return item.error ?? 'The app could not send it.';
     return sending ? 'sending …' : 'waiting for the home network';
 }

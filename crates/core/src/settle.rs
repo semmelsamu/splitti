@@ -12,22 +12,22 @@ pub struct Transfer {
     pub from: MemberId,
     /// Who receives: a member with a positive balance.
     pub to: MemberId,
-    /// How much; always positive.
+    /// How much. Always positive.
     pub amount_cents: Cents,
 }
 
-/// Above this many people with a non-zero balance the exact search (2^n subsets)
-/// is skipped and the plain pairing is used; it needs at most n − 1 transfers.
+/// Above this many people with a non-zero balance, the exact search (2^n subsets)
+/// does not run. The plain pairing runs instead and needs at most n − 1 transfers.
 const EXACT_LIMIT: usize = 16;
 
-/// A member and their open balance; inside a group being paired up, the amount still open.
+/// A member and their open balance. Inside a group that is being paired, the amount still open.
 type Open = (MemberId, i128);
 
 /// Proposes transfers from people who owe (negative balance) to people who are
 /// owed (positive balance), largest amount first.
 ///
-/// The number of transfers is minimal: people are divided into as many groups as
-/// possible whose balances cancel out, and a group of k people needs k − 1
+/// The number of transfers is minimal. The people are divided into as many groups as
+/// possible whose balances cancel out. A group of k people needs k − 1
 /// transfers. Finding these groups is exact for up to 16 people with open
 /// balances.
 ///
@@ -64,7 +64,7 @@ pub fn settle(balances: &BTreeMap<MemberId, Cents>) -> Result<Vec<Transfer>, Err
 
 /// Splits the people into the largest possible number of groups that each add
 /// up to zero. Dynamic programming over all subsets: `best[set]` is the largest
-/// number of canceling groups that can be peeled off the set.
+/// number of canceling groups that the set can be split into.
 fn canceling_groups(open: &[Open]) -> Vec<Vec<Open>> {
     let full: usize = (1 << open.len()) - 1;
     let mut sums = vec![0i128; full + 1];
@@ -82,7 +82,7 @@ fn canceling_groups(open: &[Open]) -> Vec<Vec<Open>> {
         best[set] = most + u8::from(sums[set] == 0);
     }
 
-    // Walk back from the full set; every time the remaining set adds up to zero,
+    // Walk back from the full set. Every time the remaining set adds up to zero,
     // the people removed since the last such point form one group.
     let mut groups = Vec::new();
     let mut current = Vec::new();

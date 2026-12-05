@@ -7,7 +7,7 @@ info:
 
     Rules:
     - Within v1 fields and endpoints may be added. Existing fields change neither
-      name nor meaning, nothing is removed. Breaking changes only come as `/api/v2`.
+      name nor meaning, and nothing disappears. Breaking changes only come as `/api/v2`.
     - Money amounts are whole cents. Timestamps are ISO-8601 in UTC, calendar dates `YYYY-MM-DD`.
     - Errors always have the form `{ "error": "<code>", "message": "<English sentence>" }`.
     - The link code in the path is the only authorization. Objects of other groups do not exist (404).
@@ -16,7 +16,7 @@ info:
       the same key comes again in the same group, the server returns the original
       answer (with the header `Idempotent-Replayed: true`) and creates nothing new.
 
-    The app's TypeScript types (`web/src/api/v1.d.ts`) are generated from this file.
+    `npm run api:types` generates the TypeScript types of the app (`web/src/api/v1.d.ts`) from this file.
 servers:
   - url: /api/v1
 
@@ -24,7 +24,7 @@ paths:
   /groups:
     post:
       operationId: createGroup
-      summary: Create a group with name, your own name and members; returns the link code
+      summary: Create a group with name, your own name and members. Returns the link code
       requestBody:
         required: true
         content:
@@ -32,7 +32,7 @@ paths:
             schema: { $ref: '#/components/schemas/NewGroup' }
       responses:
         '201':
-          description: The group has been created.
+          description: The server created the group.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CreatedGroup' }
@@ -83,7 +83,7 @@ paths:
       parameters:
         - name: v
           in: query
-          description: The ID from `group.image`; with it the browser may keep the image forever.
+          description: The ID from `group.image`. With it, the browser may keep the image forever.
           schema: { type: string }
       responses:
         '200':
@@ -94,7 +94,7 @@ paths:
         '404': { $ref: '#/components/responses/Error' }
     put:
       operationId: setGroupImage
-      summary: Set or replace the group image; the image itself is the request body
+      summary: Set or replace the group image. The request body is the image itself
       parameters:
         - $ref: '#/components/parameters/Member'
       requestBody:
@@ -168,7 +168,7 @@ paths:
             schema: { $ref: '#/components/schemas/MemberUpdate' }
       responses:
         '200':
-          description: The member after the change; `null` if it had no entries and was deleted completely.
+          description: The member after the change. `null` if it had no entries and the server deleted it completely.
           content:
             application/json:
               schema:
@@ -187,7 +187,7 @@ paths:
       - $ref: '#/components/parameters/Token'
     post:
       operationId: scanReceipt
-      summary: Upload a receipt image; returns recognized items as a draft, does not save a receipt yet
+      summary: Upload a receipt image. Returns recognized items as a draft and does not save a receipt yet
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -256,7 +256,7 @@ paths:
             schema: { $ref: '#/components/schemas/ReceiptInput' }
       responses:
         '201':
-          description: The receipt has been saved.
+          description: The server saved the receipt.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CreatedId' }
@@ -319,7 +319,7 @@ paths:
       summary: Restore a receipt
       responses:
         '200':
-          description: The receipt counts again; the answer is the receipt.
+          description: The receipt counts again. The answer is the receipt.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ReceiptDetail' }
@@ -381,7 +381,7 @@ paths:
             schema: { $ref: '#/components/schemas/PaymentInput' }
       responses:
         '201':
-          description: The payment has been recorded.
+          description: The server recorded the payment.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CreatedId' }
@@ -434,7 +434,7 @@ components:
     Member:
       name: X-Splitti-Member
       in: header
-      description: The acting member for the change history. A member of another group is ignored.
+      description: The acting member for the change history. The server ignores a member of another group.
       schema: { type: integer, minimum: 1 }
     IdempotencyKey:
       name: Idempotency-Key
@@ -444,7 +444,7 @@ components:
 
   responses:
     Error:
-      description: The request was rejected.
+      description: The server rejected the request.
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
@@ -475,7 +475,7 @@ components:
 
     Name:
       type: string
-      description: Trimmed; not empty, at most 40 characters.
+      description: Trimmed, not empty, at most 40 characters.
       minLength: 1
 
     Date:
@@ -576,15 +576,15 @@ components:
 
     Scan:
       type: object
-      description: A draft; apart from the image nothing is saved yet.
+      description: A draft. The server saved only the image yet.
       required: [imageId, usable, merchant, date, detectedTotalCents, items]
       properties:
         imageId:
           type: string
-          description: ID of the uploaded image; passed along when saving the receipt.
+          description: ID of the uploaded image. The app sends it when it saves the receipt.
         usable:
           type: boolean
-          description: False if nothing usable was recognized; the receipt then starts empty, with the image.
+          description: False if the server recognized nothing usable. Then the receipt starts empty, with the image.
         merchant: { type: string }
         date:
           oneOf:
@@ -604,7 +604,7 @@ components:
         kind: { $ref: '#/components/schemas/ItemKind' }
         needsReview:
           type: boolean
-          description: The line was not fully readable; the interface asks for a check.
+          description: The line was not fully readable. The interface asks for a check.
 
     ItemInput:
       type: object
@@ -612,13 +612,13 @@ components:
       properties:
         id:
           type: integer
-          description: ID of the existing item when changing a receipt; missing for new ones.
+          description: ID of the existing item when you change a receipt. Missing for new items.
         label:
           type: string
-          description: Trimmed; not empty, at most 80 characters.
+          description: Trimmed, not empty, at most 80 characters.
         amountCents:
           type: integer
-          description: Not zero; between −10 000 000 and 10 000 000.
+          description: Not zero, between −10 000 000 and 10 000 000.
         kind: { $ref: '#/components/schemas/ItemKind' }
         memberIds:
           type: array
@@ -633,12 +633,12 @@ components:
         date: { $ref: '#/components/schemas/Date' }
         merchant:
           type: string
-          description: Trimmed; not empty, at most 60 characters.
+          description: Trimmed, not empty, at most 60 characters.
         source: { $ref: '#/components/schemas/ReceiptSource' }
         detectedTotalCents: { type: [integer, 'null'] }
         imageId:
           type: [string, 'null']
-          description: From `Scan`; only when creating a scanned receipt.
+          description: From `Scan`. Only when you create a scanned receipt.
         items:
           type: array
           minItems: 1
@@ -696,7 +696,7 @@ components:
         id: { type: integer }
         memberId:
           type: [integer, 'null']
-          description: Who made the change; null if unknown.
+          description: Who made the change. Null if unknown.
         at: { $ref: '#/components/schemas/Timestamp' }
         entity:
           type: string

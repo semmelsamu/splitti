@@ -1,4 +1,4 @@
-// Screen 9: who owes whom how much, and entering payments (wireframe settle-up.html).
+// Screen 9 shows who owes whom how much. The user records payments here (wireframe settle-up.html).
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
@@ -32,13 +32,13 @@ export function Settle() {
         }
     }, [group.token]);
 
-    // Loaded again whenever the group is, for example when the server is back.
+    // The screen loads the transfers again each time the group loads, for example when the server is back.
     // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the signal to load again
     useEffect(() => {
         void load();
     }, [load, group.revision]);
 
-    /** Enters a payment and refreshes proposals and balances. */
+    /** Records a payment and loads proposals and balances again. */
     const pay = async (from: number, to: number, amountCents: number, date: string) => {
         setBusy(true);
         setError('');
@@ -118,7 +118,7 @@ export function Settle() {
 
                 {transfers && (
                     <p className="m-0 text-[13px] text-muted">
-                        A recorded payment shows up in the history and can be deleted there again.
+                        A recorded payment appears in the history. You can delete it there.
                     </p>
                 )}
             </div>
@@ -137,7 +137,7 @@ export function Settle() {
     );
 }
 
-/** Any payment between two members, e.g. a part of what is owed. */
+/** Any payment between two members, for example a part of a debt. */
 function PaymentDialog({
     busy,
     onSave,
@@ -160,7 +160,7 @@ function PaymentDialog({
         if (from === to) {
             setError('Choose two different people.');
         } else if (cents === null || cents <= 0) {
-            setError('The amount is not an amount above zero, for example 8,15.');
+            setError('Enter an amount above zero, for example 8,15.');
         } else if (date === '') {
             setError('The date is missing.');
         } else {

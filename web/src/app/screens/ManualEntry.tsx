@@ -1,7 +1,7 @@
 // Screen 7: costs without a receipt (wireframe manual-entry.html).
-// Either one amount shared by some people, or a receipt whose positions are
-// typed in on the split screen. The two are views of one entry: the switch at
-// the top is on both, and what is filled in survives switching.
+// It is one amount that some people share, or a receipt whose items the user
+// types on the split screen. The two are views of one entry. Both views show the
+// switch at the top, and the entered data stays when the user switches.
 
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -29,7 +29,7 @@ import { useGroup } from '../group';
 export function ManualEntry() {
     const navigate = useNavigate();
     const group = useGroup();
-    // What was filled in before switching to the positions and back, if anything.
+    // The data the user entered before the switch to the items and back, if any.
     const [stored] = useState(() => loadManualForm(group.token));
     const known = (id: number) => group.members.some((member) => member.id === id);
     const [form, setForm] = useState<ManualForm>(() => ({
@@ -58,7 +58,7 @@ export function ManualEntry() {
         setBusy(true);
         setError('');
         try {
-            // A manual entry is a receipt with a single position.
+            // A manual entry is a receipt with a single item.
             await api.createReceipt(group.token, {
                 paidBy,
                 date,
@@ -76,15 +76,15 @@ export function ManualEntry() {
         }
     };
 
-    /** The receipt with positions of this entry, if the other view has started one. */
+    /** The receipt with items of this entry, if the other view started one. */
     const positionsDraft = () => {
         const draft = loadDraft(group.token);
         return draft && isNewManualDraft(draft) ? draft : null;
     };
 
     /**
-     * Switches to the receipt with positions on the split screen. Positions
-     * entered there before are still there; name, date and payer go along.
+     * Switches to the receipt with items on the split screen. Items that the user
+     * entered there before are still there. The receipt takes name, date and payer.
      */
     const withPositions = () => {
         const merchant = label.trim() || DEFAULT_MERCHANT;
@@ -99,7 +99,7 @@ export function ManualEntry() {
         navigate(`/g/${group.token}`, { replace: true });
     };
 
-    /** Positions typed in on the other view would be lost without a word. */
+    /** Without this question, the user would lose the items typed on the other view. */
     const goBack = () => {
         if ((positionsDraft()?.items.length ?? 0) > 0) setLeaving(true);
         else leave();
@@ -144,8 +144,8 @@ export function ManualEntry() {
             {leaving && (
                 <Dialog title="Discard receipt?" onClose={() => setLeaving(false)}>
                     <p className="m-0 text-sm text-muted">
-                        Under "Receipt with items" there are items that are not saved yet. They will
-                        be lost.
+                        Under "Receipt with items" there are items that are not saved yet. You lose
+                        them.
                     </p>
                     <Button onClick={leave}>Discard</Button>
                     <Button variant="secondary" onClick={() => setLeaving(false)}>

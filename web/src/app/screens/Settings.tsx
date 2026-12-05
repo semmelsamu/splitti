@@ -30,7 +30,7 @@ export function Settings() {
     const group = useGroup();
     const [toast, showToast] = useToast();
     const away = useAwayData();
-    /** What is queued for this group or recognized and not yet split; it leaves the device with the group. */
+    /** What is queued for this group, or recognized and not split yet. It leaves the device with the group. */
     const waiting = away
         ? away.queue.filter((item) => item.token === group.token).length +
           away.scans.filter((stored) => stored.token === group.token).length
@@ -235,8 +235,8 @@ export function Settings() {
                         </Button>
                     </form>
                     <Hint>
-                        Anyone who already appears in receipts or payments is only hidden when
-                        removed; old receipts and balances stay as they are.
+                        When you remove a member who appears in receipts or payments, Splitti only
+                        hides that member. Old receipts and balances stay as they are.
                     </Hint>
                 </section>
 
@@ -260,7 +260,7 @@ export function Settings() {
                                             )
                                         }
                                     >
-                                        Add back
+                                        Restore
                                     </Button>
                                 </div>
                             ))}
@@ -293,7 +293,7 @@ export function Settings() {
                     </Button>
                     <Hint>
                         Whoever has the link can do everything in the group: change receipts, remove
-                        members. Only pass it on to members.
+                        members. Give it only to members.
                     </Hint>
                 </section>
 
@@ -341,7 +341,7 @@ export function Settings() {
             {removing && (
                 <Dialog title={`Remove ${removing.name}?`} onClose={() => setRemoving(null)}>
                     <p className="m-0 text-sm text-muted">
-                        {removing.name} can then no longer be chosen for new receipts. Existing
+                        You can then no longer choose {removing.name} for new receipts. Existing
                         receipts, payments and the balance stay.
                     </p>
                     <Button
@@ -363,15 +363,15 @@ export function Settings() {
             {forgetting && (
                 <Dialog title="Remove group from this device?" onClose={() => setForgetting(false)}>
                     <p className="m-0 text-sm text-muted">
-                        The group itself stays; it only disappears from the start page of this
-                        device. The invite link gets you back in, so keep it before you remove the
-                        group.
+                        The group itself stays. It only disappears from the start page of this
+                        device. With the invite link you can open the group again. Keep the link
+                        before you remove the group.
                     </p>
                     {waiting > 0 && (
                         <ErrorNote>
                             {waiting === 1
-                                ? 'Something is still queued for this group. It will be deleted.'
-                                : `${waiting} photos or entries are still queued for this group. They will be deleted.`}
+                                ? 'Something is still queued for this group. Removing the group deletes it.'
+                                : `${waiting} photos or entries are still queued for this group. Removing the group deletes them.`}
                         </ErrorNote>
                     )}
                     <Button
@@ -393,7 +393,7 @@ export function Settings() {
     );
 }
 
-/** The fixed palette to choose from; a tap saves. */
+/** The fixed palette to choose from. A tap saves. */
 function ColorDialog({
     member,
     onClose,

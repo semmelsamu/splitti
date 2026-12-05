@@ -13,7 +13,7 @@ use crate::{Cents, Error, MemberId};
 pub struct BalanceReceipt {
     /// Who paid at the till.
     pub paid_by: MemberId,
-    /// The positions and who shares them.
+    /// The items and who shares them.
     pub items: Vec<SplitItem>,
     /// Running number of the receipt within its group, see [`split_receipt`].
     pub rotation: u64,
@@ -32,8 +32,8 @@ pub struct BalancePayment {
 
 /// Balance per member in cents.
 ///
-/// Every id in `member_ids` is in the result, also with a balance of zero;
-/// members that only appear in receipts or payments are added. The balances
+/// Every id in `member_ids` is in the result, also with a balance of zero.
+/// Members that only appear in receipts or payments are added too. The balances
 /// always add up to zero.
 pub fn compute_balances(
     member_ids: &[MemberId],

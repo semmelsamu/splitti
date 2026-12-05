@@ -1,6 +1,6 @@
-//! Photo in, positions out. `POST …/scan` answers with a draft that the person in front of the
+//! Photo in, items out. `POST …/scan` answers with a draft that the person in front of the
 //! screen splits and saves. The recognition itself lives in `splitti-ocr` and knows nothing
-//! about groups; this file connects it to the group's storage.
+//! about groups. This file connects it to the group's storage.
 
 use std::path::PathBuf;
 
@@ -17,11 +17,11 @@ use crate::config::Splitti;
 /// once. Later requests wait their turn.
 static ONE_AT_A_TIME: Semaphore = Semaphore::const_new(1);
 
-/// A draft; nothing is saved yet except the image.
+/// A draft. The server saves nothing yet except the image.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Scan {
-    /// Handle of the uploaded image; passed on when the receipt is saved.
+    /// Handle of the uploaded image. The app sends it back when it saves the receipt.
     pub image_id: String,
     /// False if nothing usable was recognized: the receipt starts empty, with the image.
     pub usable: bool,
@@ -37,7 +37,7 @@ pub struct ScanItem {
     pub label: String,
     pub amount_cents: i64,
     pub kind: &'static str,
-    /// The line could not be read completely; the app asks the user to check it.
+    /// The recognition could not read the whole line. The app asks the user to check it.
     pub needs_review: bool,
 }
 
@@ -83,8 +83,8 @@ fn tessdata_dir() -> PathBuf {
     }
 }
 
-/// Name of a position in the draft. Quantity and weight have no column of their own in the data
-/// model, so they become part of the name, as in the wireframe ("Barilla Girandole · 3 × 1,00").
+/// Name of an item in the draft. Quantity and weight have no column of their own in the data
+/// model. They become part of the name, as in the wireframe ("Barilla Girandole · 3 × 1,00").
 pub fn draft_label(item: &ParsedItem) -> String {
     if let (Some(quantity), Some(unit_price)) = (item.quantity, item.unit_price_cents) {
         return format!("{} · {quantity} × {}", item.label, format_cents(unit_price));
@@ -97,7 +97,7 @@ pub fn draft_label(item: &ParsedItem) -> String {
 }
 
 fn draft_item(item: &ParsedItem) -> ScanItem {
-    // At most 80 characters as JavaScript counts them, the limit a saved position has.
+    // At most 80 characters as JavaScript counts them, the limit a saved item has.
     let mut label = draft_label(item);
     while label.encode_utf16().count() > 80 {
         label.pop();

@@ -1,7 +1,7 @@
-// On the way: the server lives in the home network, so away from it the app
-// shows what the device saw last and collects photos and entries for later.
-// Per group of this device: the balances of the last state with its time, what
-// is queued, and the two ways to queue something.
+// Away mode: the server is only in the home network. Away from it, the app
+// shows what the device saw last and keeps photos and entries for later.
+// For each group on this device, the screen shows the balances of the last
+// state with its time, the queued items, and the two ways to queue something.
 
 import { WifiIcon, WifiOffIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -26,18 +26,18 @@ export function Away() {
     const away = useAwayData();
     const reach = useReachability();
     const sendingId = useSendingId();
-    /** Counts the uploads that went through; the states are fetched again after each. */
+    /** Counts the uploads that went through. After each upload, the app fetches the states again. */
     const [uploads, setUploads] = useState(0);
 
     useEffect(() => onUploaded(() => setUploads((count) => count + 1)), []);
 
-    // With the server in reach the queue is sent and the states are brought up to date.
+    // When the server is in reach, the app sends the queue and fetches the states again.
     // biome-ignore lint/correctness/useExhaustiveDependencies: `uploads` asks again after an upload
     useEffect(() => {
         if (reach !== 'online') return;
         requestSync();
         for (const group of groups) {
-            // Every answer is kept as the last state (api.ts), which shows up here.
+            // The app keeps every answer as the last state (api.ts), and this screen shows it.
             api.getGroup(group.token).catch(() => undefined);
         }
     }, [reach, groups, uploads]);
@@ -111,7 +111,7 @@ function GroupSection({
     const balances = new Map(
         state?.data.balances.map((balance) => [balance.memberId, balance.cents]),
     );
-    // As on the overview: people who are even and no longer in the group need no line.
+    // As on the overview: a removed person with a zero balance gets no line.
     const rows =
         state?.data.members.filter(
             (member) => member.active || (balances.get(member.id) ?? 0) !== 0,
@@ -185,7 +185,7 @@ function GroupSection({
             </div>
             {!me && (
                 <p className="m-0 text-[13px] text-muted">
-                    You can queue entries once you have opened the group on your home network.
+                    To queue entries, open the group on your home network first.
                 </p>
             )}
         </section>

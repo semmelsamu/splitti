@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('health endpoint answers', async ({ request }) => {
-    // In 0.3 the sign of life is GET /up of the framework; it answers 200 without JSON.
+    // In 0.3 the sign of life is GET /up of the framework. It answers 200 without JSON.
     const response = await request.get('/up');
     expect(response.status()).toBe(200);
 });

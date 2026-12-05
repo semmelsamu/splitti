@@ -2,8 +2,8 @@
 //!
 //! Every fragment is cut out of the working image along its own tilt and scaled
 //! to a comfortable letter size. Tesseract gets each of these strips as a page
-//! of its own in "single text line" mode: no page layout to guess, and its own
-//! black-and-white threshold per strip. All strips go through one Tesseract run.
+//! of its own in "single text line" mode. So it has no page layout to guess, and
+//! it uses its own black-and-white threshold per strip. All strips go through one Tesseract run.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -21,8 +21,9 @@ use crate::types::TextFragment;
 const BAND_HEIGHT: f64 = 40.0;
 /// White border around each strip, in pixels.
 const BORDER: usize = 12;
-/// Every fragment is read several times with a different white point: the share
-/// of the way from print to paper at which a pixel counts as paper. A low value
+/// Every fragment is read several times, each time with a different white point.
+/// The white point is the share of the way from print to paper at which a pixel
+/// counts as paper. A low value
 /// erases the gray of creases, a high value keeps faint print. Which one reads
 /// best differs from strip to strip, so the readings vote.
 const WHITE_POINTS: [f64; 3] = [0.5, 0.65, 0.85];
@@ -152,7 +153,7 @@ pub struct Reading {
 }
 
 /// Chooses among several readings of the same fragment. Identical readings add
-/// up their confidence; a reading with the shape of a price, a quantity or a
+/// up their confidence. A reading with the shape of a price, a quantity or a
 /// weight gets a bonus, because that is what the number columns contain.
 pub fn pick_reading(readings: &[Reading]) -> Option<Reading> {
     struct Vote {
@@ -206,9 +207,9 @@ fn to_pgm(strip: &Strip) -> Vec<u8> {
     file
 }
 
-/// Cuts one fragment out of the working image: sheared so that its text line is
-/// level, padded, scaled to the standard letter size, contrast stretched once
-/// per white point. Returns no strips if there is nothing dark in it.
+/// Cuts one fragment out of the working image. The strip is sheared so that its
+/// text line is level, then padded and scaled to the standard letter size. Its
+/// contrast is stretched once per white point. Returns no strips if there is nothing dark in it.
 fn render_strips(image: &PreparedImage, index: usize, all: &[Fragment]) -> Vec<Strip> {
     let fragment = &all[index];
     let (slope, cx) = (fragment.slope, fragment.cx);
@@ -233,7 +234,7 @@ fn render_strips(image: &PreparedImage, index: usize, all: &[Fragment]) -> Vec<S
     let mut data = vec![0_u8; strip_width * strip_height];
 
     // Print of other fragments that reaches into the strip (the line above or
-    // below) is left out; the fragment's own letters and marks always stay.
+    // below) is left out. The fragment's own letters and marks always stay.
     let mut foreign = vec![false; strip_width * strip_height];
     // Marks the box of a letter, enlarged by `halo` source pixels, in the strip.
     let mut paint = |part: &Component, halo: f64, value: bool| {
@@ -346,7 +347,7 @@ fn render_strips(image: &PreparedImage, index: usize, all: &[Fragment]) -> Vec<S
         .collect()
 }
 
-/// Bilinear sample; outside the image is paper.
+/// Bilinear sample. Outside the image is paper.
 fn sample(image: &PreparedImage, x: f64, y: f64) -> u8 {
     let x0 = x.floor();
     let y0 = y.floor();

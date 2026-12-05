@@ -1,6 +1,7 @@
-// The frame of every screen, after the wireframes in docs/wireframes: one
-// column in phone format, title bar on top, the main action in a gray bar at
-// the bottom.
+// The frame of every screen, after the wireframes in docs/wireframes:
+// - one column in phone format,
+// - the title bar on top,
+// - the main action in a gray bar at the bottom.
 
 import { ChevronLeftIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -11,7 +12,7 @@ import { UpdateNotice } from './UpdateNotice';
 
 interface ScreenProps {
     title: ReactNode;
-    /** Path the back button leads to; without it there is no back button. */
+    /** Path of the back button. Without it there is no back button. */
     back?: string;
     /** Called instead of going to `back`, e.g. to ask before unsaved work is lost. */
     onBack?: () => void;

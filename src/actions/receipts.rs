@@ -1,8 +1,8 @@
-//! Receipts with their positions and shares. A manual entry is a receipt with a single position,
+//! Receipts with their items and shares. A manual entry is a receipt with a single item,
 //! so scanned and manual costs take the same path.
 //!
-//! Every function takes the group and checks that receipts, positions and members belong to it;
-//! an id from another group is treated as not existing.
+//! Every function takes the group and checks that receipts, items and members belong to it.
+//! An id from another group counts as not existing.
 
 use std::collections::{BTreeSet, HashMap};
 
@@ -19,12 +19,12 @@ use crate::support::time::{german_date, now_iso};
 use crate::support::{ApiError, ApiResult};
 
 pub struct ItemInput {
-    /// Id of the existing position when changing a receipt; none for new ones.
+    /// Id of the existing item when a receipt changes. None for new items.
     pub id: Option<i64>,
     pub label: String,
     pub amount_cents: i64,
     pub kind: String,
-    /// Who shares the position in equal parts. Empty: nobody bears it.
+    /// Who shares the item in equal parts. Empty: nobody bears it.
     pub member_ids: Vec<i64>,
 }
 
@@ -40,13 +40,13 @@ pub struct ReceiptInput {
 
 impl ReceiptInput {
     pub fn parse(fields: &Fields) -> ApiResult<Self> {
-        let paid_by = input::id(fields.get("paidBy"), "Who paid is missing.")?;
+        let paid_by = input::id(fields.get("paidBy"), "The payer is missing.")?;
         let date = input::date(fields.get("date"))?;
         let merchant = input::text(
             fields.get("merchant"),
-            "The merchant is missing.",
+            "The description is missing.",
             60,
-            "The merchant is too long (at most 60 characters).",
+            "The description is too long (at most 60 characters).",
         )?;
         let source = match fields.get("source") {
             Some(Value::String(source)) if source == "scan" || source == "manual" => source.clone(),
@@ -94,11 +94,11 @@ impl ItemInput {
         };
         let label = input::text(
             fields.get("label"),
-            "An item's name is missing.",
+            "An item's description is missing.",
             80,
-            "An item's name is too long (at most 80 characters).",
+            "An item's description is too long (at most 80 characters).",
         )?;
-        let amount_cents = input::cents(fields.get("amountCents"), "An item's amount")?;
+        let amount_cents = input::cents(fields.get("amountCents"), "An item's price")?;
         if amount_cents == 0 {
             return Err(ApiError::invalid("An item has no price yet."));
         }
@@ -106,7 +106,7 @@ impl ItemInput {
             Some(Value::String(kind)) if ["item", "deposit", "discount"].contains(&kind.as_str()) => kind.clone(),
             _ => return Err(ApiError::invalid("An item's kind is invalid.")),
         };
-        // May be empty: a position nobody is selected for is borne by nobody and does not count
+        // May be empty: an item nobody is selected for is borne by nobody and does not count
         // for the balances. The app warns before saving such a receipt.
         let member_ids = match fields.get("memberIds") {
             Some(Value::Array(ids)) => ids
@@ -167,7 +167,7 @@ pub struct Item {
     pub label: String,
     pub amount_cents: i64,
     pub kind: String,
-    /// Empty for a position nobody is selected for.
+    /// Empty for an item nobody is selected for.
     pub member_ids: Vec<i64>,
     /// The recognition was unsure about this line and nobody has saved the receipt since.
     pub needs_review: bool,
@@ -183,12 +183,12 @@ pub struct ReceiptSummary {
     pub date: String,
     pub source: String,
     pub paid_by: i64,
-    /// Sum of all positions: what was paid. Positions nobody is selected for are part of it,
+    /// Sum of all items: what was paid. Items nobody is selected for are part of it,
     /// but do not count for the balances.
     pub total_cents: i64,
     pub has_image: bool,
     pub item_count: usize,
-    /// Number of positions nobody is selected for: what is still to be split.
+    /// Number of items nobody is selected for: what is still to be split.
     pub open_count: usize,
     pub created_at: String,
     pub deleted_at: Option<String>,
@@ -217,7 +217,7 @@ fn unknown_receipt() -> ApiError {
     ApiError::new(404, "not_found", "This receipt does not exist in the group.")
 }
 
-/// The receipt with this id in this group, deleted or not; otherwise a 404.
+/// The receipt with this id in this group, deleted or not. Otherwise a 404.
 async fn receipt_row(group: &Group, receipt_id: i64) -> laravel::Result<ReceiptRow> {
     let group_id = group.id;
     let row = db::query!(
@@ -240,12 +240,12 @@ async fn assert_members_of_group(group: &Group, input: &ReceiptInput) -> laravel
         .collect();
 
     if !names.contains_key(&input.paid_by) {
-        return Err(ApiError::invalid("Whoever paid is not in the group.").into());
+        return Err(ApiError::invalid("The payer is not in the group.").into());
     }
     for item in &input.items {
         if item.member_ids.iter().any(|member_id| !names.contains_key(member_id)) {
             return Err(ApiError::invalid(format!(
-                "“{}” has someone selected who is not in the group.",
+                "The assignment of “{}” includes someone who is not in the group.",
                 item.label
             ))
             .into());
@@ -384,7 +384,7 @@ pub async fn list(group: &Group) -> laravel::Result<Vec<ReceiptSummary>> {
         .collect())
 }
 
-/// The receipt in full: positions, what each member bears, and its history.
+/// The receipt in full: items, what each member bears, and its history.
 pub async fn get(group: &Group, receipt_id: i64) -> laravel::Result<ReceiptDetail> {
     let row = receipt_row(group, receipt_id).await?;
     let items = load_items(&[row.id]).await?.remove(&row.id).unwrap_or_default();
@@ -425,7 +425,7 @@ fn quote(label: &str) -> String {
     format!("“{label}”")
 }
 
-/// One sentence per kind of change; many changes of a kind are counted instead of listed.
+/// One sentence per kind of change. For many changes of one kind, the sentence gives a count instead of a list.
 fn sentences(names: &[String], one: impl Fn(&str) -> String, many: impl Fn(usize) -> String) -> Vec<String> {
     match names.len() {
         0 => Vec::new(),
@@ -547,7 +547,7 @@ pub async fn update(group: &Group, receipt_id: i64, input: &ReceiptInput, actor:
         .update()
         .await?;
 
-        // Positions that are gone; their shares go with them.
+        // Items that no longer exist. Their shares go with them.
         for item in before.iter().filter(|item| !kept.contains(&item.id)) {
             let item_id = item.id;
             db::query!("DELETE FROM shares WHERE item_id = {item_id}")
@@ -586,7 +586,7 @@ pub async fn update(group: &Group, receipt_id: i64, input: &ReceiptInput, actor:
     .await
 }
 
-/// Marks the receipt as deleted; it no longer counts but can be restored.
+/// Marks the receipt as deleted. It no longer counts, but a member can restore it.
 pub async fn delete(group: &Group, receipt_id: i64, actor: Option<i64>) -> laravel::Result<()> {
     let row = receipt_row(group, receipt_id).await?;
     if row.deleted_at.is_some() {

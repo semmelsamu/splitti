@@ -1,6 +1,6 @@
 // "Share link": the invitation link of a group through the share sheet of the device.
 
-/** The link that opens the group; whoever has it may do everything in the group. */
+/** The link that opens the group. Whoever has it can do everything in the group. */
 export function invitationLink(token: string): string {
     return `${window.location.origin}/g/${encodeURIComponent(token)}`;
 }

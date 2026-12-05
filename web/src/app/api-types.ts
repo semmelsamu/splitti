@@ -1,6 +1,6 @@
 // Shapes of the JSON the API sends and receives, under the names the app uses.
 // They are aliases of the types generated from the contract (docs/api/v1.yaml,
-// `npm run api:types`); no shape is written by hand here.
+// `npm run api:types`). Nobody writes a shape by hand here.
 
 import type { components } from '../api/v1';
 

@@ -1,15 +1,15 @@
 //! Rule set for the Kaufland receipt layout. Pure logic on text lines: it knows
 //! nothing about images or Tesseract and is tested against typed-out receipts.
 //!
-//! Layout (see docs/PLAN.md, "Testzettel"):
+//! Layout (see docs/PLAN.md, "Test receipts"):
 //!   - The article block starts after "Preis EUR" and ends at "Summe".
 //!   - An article line is text, price and a tax code (A or B).
 //!   - A quantity line ("3 * 1,00") or weight line ("0,440 kg") belongs to the
 //!     name in the line above and carries the price.
 //!   - "Pfandartikel" is a deposit, optionally with the quantity in the same line.
-//!   - A negative line is a discount: directly below an article it reduces that
-//!     article, for the whole purchase it is spread over all positions by price.
-//!   - Everything below "Summe" has no cost effect; total, tax table and date are
+//!   - A negative line is a discount. Directly below an article, it reduces that
+//!     article. For the whole purchase, it is spread over all items by price.
+//!   - Everything below "Summe" has no cost effect. Total, tax table and date are
 //!     read from there as check values.
 //!
 //! The lines usually come from OCR, so the patterns tolerate its typical slips
@@ -54,7 +54,7 @@ pattern!(
     QUANTITY,
     format!(r"^(?<name>.*?)\s*(?<![0-9,.])(?<quantity>[0-9]{{1,3}})\s*(?<sign>[*x×+])\s*(?<unit>{AMOUNT})$")
 );
-// "3 *" – a quantity line whose total was lost; the "price" found is the unit price.
+// "3 *" – a quantity line whose total was lost. The "price" found is the unit price.
 pattern!(
     QUANTITY_WITHOUT_TOTAL,
     r"^(?<name>.*?)\s*(?<![0-9,.])(?<quantity>[0-9]{1,3})\s*[*×]$"
@@ -75,7 +75,7 @@ pattern!(ENDS_WITH_AMOUNT, format!(r"(?<![0-9,.])({AMOUNT})$"));
 pattern!(ANY_AMOUNT, format!(r"(?<![0-9,.]){AMOUNT}(?![0-9,.])"));
 // "179 B": a price whose comma was lost, recognizable by the tax code behind it.
 pattern!(PRICE_WITHOUT_COMMA, r"(?<=\s)([0-9]{1,2})([0-9]{2})\s?([AB])$");
-// "A 19,00% 0,95 0,80 0,15"; the rate may come out as "19,C0%" or "7,00C%".
+// "A 19,00% 0,95 0,80 0,15". The rate may come out as "19,C0%" or "7,00C%".
 pattern!(
     TAX_ROW,
     r"^(?<code>[AB])[^0-9A-Za-z_]{0,2}\s*(?<rate>[0-9]{1,2})\s?[,.]\s?\S{1,4}\s+(?<rest>.*)$"
@@ -132,7 +132,7 @@ fn tax_code_of(lookalike: &str) -> Option<char> {
 /// A quantity line whose printed total is not quantity times unit price: one of
 /// the numbers was misread. The receipt total decides at the end which one.
 struct Doubtful {
-    /// Index into the list of positions.
+    /// Index into the list of items.
     item: usize,
     computed_cents: i64,
 }
@@ -146,8 +146,8 @@ pub fn parse_kaufland_receipt<S: AsRef<str>>(raw_lines: &[S]) -> ParsedReceipt {
         .collect();
 
     let header_index = lines.iter().position(|line| is_match(&HEADER, line));
-    // Without the header (photo starts at the first article) the block starts at
-    // the top, and text before the first priced line is treated as receipt head.
+    // Without the header (photo starts at the first article), the block starts at
+    // the top. Text before the first priced line counts as receipt head.
     let has_header = header_index.is_some();
 
     let mut items: Vec<ParsedItem> = Vec::new();
@@ -214,7 +214,7 @@ pub fn parse_kaufland_receipt<S: AsRef<str>>(raw_lines: &[S]) -> ParsedReceipt {
         if negative {
             flush_pending_name(&mut pending_name, &mut items);
             if is_match(&DEPOSIT, head) {
-                // Returned deposit is a position of its own, not a discount on the article above.
+                // Returned deposit is an item of its own, not a discount on the article above.
                 items.push(ParsedItem {
                     tax_code,
                     ..ParsedItem::new(clean_label(head), -amount, ItemKind::Deposit)
@@ -296,7 +296,7 @@ pub fn parse_kaufland_receipt<S: AsRef<str>>(raw_lines: &[S]) -> ParsedReceipt {
         }
 
         if let Some(quantity_only) = captures(&QUANTITY_WITHOUT_TOTAL, head) {
-            // The total at the right edge is missing; quantity times unit price replaces it.
+            // The total at the right edge is missing. Quantity times unit price replaces it.
             let count: u32 = group(&quantity_only, "quantity")
                 .and_then(|digits| digits.parse().ok())
                 .unwrap_or(0);
@@ -317,7 +317,7 @@ pub fn parse_kaufland_receipt<S: AsRef<str>>(raw_lines: &[S]) -> ParsedReceipt {
         }
 
         if letter_count(head) < 3 {
-            // A price without a name; one or two stray letters are OCR noise, not a label.
+            // A price without a name. One or two stray letters are OCR noise, not a label.
             if let Some(awaiting) = awaiting_total {
                 // The total of the quantity line above, split off into its own line.
                 let item = &mut items[awaiting];
@@ -396,9 +396,9 @@ pub fn parse_kaufland_receipt<S: AsRef<str>>(raw_lines: &[S]) -> ParsedReceipt {
     // only complete if every row was readable.
     let detected_total_cents = most_agreed_value(&[printed_total, payment_total, tax_total]);
 
-    // Doubtful quantity lines: if quantity times unit price makes the positions
-    // add up to the receipt total, or to the gross amount of their tax code, the
-    // printed total was the misread number.
+    // Doubtful quantity lines: check whether quantity times unit price makes the items
+    // add up to the receipt total, or to the gross amount of their tax code.
+    // If it does, the printed total was the misread number.
     let items_sum: i64 = items.iter().map(|item| item.amount_cents).sum();
     for entry in &doubtful {
         let change = entry.computed_cents - items[entry.item].amount_cents;
@@ -423,7 +423,7 @@ pub fn parse_kaufland_receipt<S: AsRef<str>>(raw_lines: &[S]) -> ParsedReceipt {
     }
 
     // Exactly one article without a readable price: the receipt total says what
-    // it cost. The position stays marked so that someone looks at it.
+    // it cost. The item stays marked so that someone looks at it.
     let sum: i64 = items.iter().map(|item| item.amount_cents).sum();
     let mut unpriced = items
         .iter_mut()
@@ -457,7 +457,7 @@ fn name_or_pending(name: String, pending_name: &mut Option<String>) -> (String, 
     }
 }
 
-/// Compares the positions with the receipt total and with the tax table.
+/// Compares the items with the receipt total and with the tax table.
 pub fn check_receipt(receipt: &ParsedReceipt) -> ReceiptChecks {
     let items_sum_cents: i64 = receipt.items.iter().map(|item| item.amount_cents).sum();
     let total_matches = receipt.detected_total_cents.map(|total| total == items_sum_cents);
@@ -480,9 +480,9 @@ pub fn check_receipt(receipt: &ParsedReceipt) -> ReceiptChecks {
     }
 }
 
-/// Spreads a discount on the whole purchase over all positions in proportion to
+/// Spreads a discount on the whole purchase over all items in proportion to
 /// their price. The reductions add up to exactly the discount: leftover cents go
-/// to the positions with the largest remainder, earlier positions first.
+/// to the items with the largest remainder, earlier items first.
 pub fn spread_discount(items: &mut [ParsedItem], discount_cents: i64) {
     let base: i64 = items
         .iter()
@@ -512,7 +512,7 @@ pub fn spread_discount(items: &mut [ParsedItem], discount_cents: i64) {
         })
         .collect();
     let mut leftover = discount_cents - parts.iter().map(|part| part.cents).sum::<i64>();
-    // The sort is stable, so earlier positions come first among equal remainders.
+    // The sort is stable, so earlier items come first among equal remainders.
     parts.sort_by_key(|part| std::cmp::Reverse(part.remainder));
     for part in &mut parts {
         if leftover == 0 {
@@ -535,7 +535,7 @@ fn normalize_line(line: &str) -> String {
 }
 
 /// "Summe", also when OCR turns the narrow bold letters into "Sunne" or "Sullme".
-/// A lookalike only counts without a tax code behind the amount; "Suppe 1,49 B"
+/// A lookalike only counts without a tax code behind the amount. "Suppe 1,49 B"
 /// is an article.
 fn is_total_line(line: &str) -> bool {
     if is_match(&SUMME, line) {
@@ -582,10 +582,10 @@ fn edit_distance(a: &[char], b: &[char]) -> usize {
     previous[b.len()]
 }
 
-/// Tidies an article name. Kaufland abbreviates with full stops ("Teek.Türk.Apfel");
-/// the only commas in names are decimal commas ("2,5kg"). OCR adds stray
-/// characters at both ends, a blank in front of a full stop, and reads a full
-/// stop as a comma now and then.
+/// Tidies an article name. Kaufland abbreviates with periods ("Teek.Türk.Apfel").
+/// The only commas in names are decimal commas ("2,5kg"). OCR adds stray
+/// characters at both ends and a blank in front of a period. Now and then it
+/// reads a period as a comma.
 fn clean_label(text: &str) -> String {
     let text = WHITESPACE.replace_all(text, " ");
     let text = LEADING_JUNK.replace(&text, "");
@@ -679,7 +679,7 @@ fn to_iso_date(day: &str, month: &str, year: &str) -> Option<String> {
     valid.then(|| format!("{full_year}-{month:02}-{day:02}"))
 }
 
-/// The value most sources agree on; on a tie the earlier source wins.
+/// The value most sources agree on. On a tie, the earlier source wins.
 fn most_agreed_value(candidates: &[Option<i64>]) -> Option<i64> {
     let mut best = None;
     let mut best_count = 0;

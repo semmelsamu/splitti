@@ -12,7 +12,7 @@ pub async fn store(request: Request) -> laravel::Result<Response> {
     Ok(created(groups::create(input).await?))
 }
 
-/// The group, its members and their balances; also the "last state" a device keeps for the way.
+/// The group, its members and their balances. This is also the "last state" a device keeps for away mode.
 pub async fn show(Params(token): Params<String>, request: Request) -> laravel::Result<Response> {
     let context = GroupContext::load(&request, &token).await?;
 

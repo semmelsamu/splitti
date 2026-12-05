@@ -36,8 +36,8 @@ fn all_zero(balances: &BTreeMap<i64, i64>) -> bool {
     balances.values().all(|&cents| cents == 0)
 }
 
-/// Fewest transfers by brute force: the people are divided into groups that
-/// cancel out in every possible way; a division into g groups needs n − g.
+/// Fewest transfers by brute force. The test divides the people into groups that
+/// cancel out, in every possible way. A division into g groups needs n − g.
 fn fewest_transfers(values: &[i64]) -> usize {
     fn assign(non_zero: &[i64], index: usize, group_sums: &mut Vec<i64>, most_groups: &mut usize) {
         if index == non_zero.len() {

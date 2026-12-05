@@ -1,7 +1,7 @@
 //! Enlarging and blurring of 8-bit images, done the way libvips does it.
 //!
 //! The thresholds of the preprocessing were tuned on images that went through
-//! libvips; the same arithmetic here gives the same pixels: bicubic
+//! libvips. The same arithmetic here gives the same pixels: bicubic
 //! interpolation (Catmull-Rom) with fixed-point weights for 64 positions
 //! between two pixels, and a small integer Gaussian mask.
 
@@ -33,8 +33,8 @@ static WEIGHTS: LazyLock<[[i32; 4]; POSITIONS + 1]> = LazyLock::new(|| {
     table
 });
 
-/// Where one output pixel takes its value from: the pixel left of (above) the
-/// position, and the index of the tabulated position between it and the next.
+/// Where one output pixel takes its value from. It names the pixel left of (above)
+/// the position, and the index of the tabulated position between it and the next.
 #[derive(Clone, Copy)]
 struct Tap {
     pixel: isize,

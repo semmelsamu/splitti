@@ -1,5 +1,5 @@
 // The app: which screen belongs to which path. React Router runs as a library
-// in the browser; the server sends the same shell for every app path.
+// in the browser. The server sends the same shell for every app path.
 
 import { useEffect } from 'react';
 import {
@@ -37,8 +37,8 @@ export default function App() {
     // Sends what was queued on the way whenever the server is in reach.
     useEffect(() => startAwaySync(), []);
     return (
-        // Without transitions a tap shows the next screen at once, as the wireframes mean it;
-        // with them React may keep the old screen on display for a moment.
+        // Without transitions a tap shows the next screen at once, as the wireframes mean it.
+        // With transitions React may keep the old screen on display for a moment.
         <BrowserRouter useTransitions={false}>
             <ScrollToTop />
             <Routes>
@@ -66,7 +66,7 @@ export default function App() {
     );
 }
 
-/** A new screen starts at its top; going back keeps the place the browser remembers. */
+/** A new screen starts at its top. Going back keeps the place the browser remembers. */
 function ScrollToTop() {
     const { pathname } = useLocation();
     const type = useNavigationType();

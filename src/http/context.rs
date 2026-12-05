@@ -16,7 +16,7 @@ pub struct Group {
 }
 
 /// What every endpoint below `/groups/{token}` works with. The link code in the path is the
-/// only credential; everything a handler touches must be checked against `group.id`.
+/// only credential. Everything a handler touches must be checked against `group.id`.
 pub struct GroupContext {
     pub group: Group,
     /// The member this device acts as, if it named one that belongs to the group.
@@ -53,7 +53,7 @@ fn member_header(request: &Request) -> Option<i64> {
         .filter(|id| *id > 0)
 }
 
-/// A positive id from the path; anything else does not exist.
+/// A positive id from the path. Anything else does not exist.
 pub fn id_param(value: &str) -> ApiResult<i64> {
     value
         .parse::<i64>()

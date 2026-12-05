@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-# GitHub Actions builds this image and pushes it to ghcr.io/semmelsamu/splitti;
-# the home server only pulls it.
+# GitHub Actions builds this image and pushes it to ghcr.io/semmelsamu/splitti.
+# The home server only pulls it.
 
 # --- the React app -----------------------------------------------------------
 FROM node:26-trixie-slim AS web
@@ -26,7 +26,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 # --- the image that runs on the home server ----------------------------------
 FROM debian:trixie-slim AS runtime
 
-# The German language model comes from the repo (tessdata/), not from Debian:
+# The German language model comes from the repo (tessdata/), not from Debian.
 # Debian ships the small "fast" model, which reads receipts noticeably worse.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends tesseract-ocr curl util-linux \

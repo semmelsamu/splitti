@@ -1,6 +1,6 @@
 # Laravel for Rust Application
 
-This is Splitti: a Laravel for Rust application that serves a JSON API only (no Inertia, no server-side views, no auth) plus the built React app from `public/`. The app's own rules are in `CLAUDE.md`; this file covers the framework.
+This is Splitti, a Laravel for Rust application. It serves only a JSON API (no Inertia, no server-side views, no auth) and the built React app from `public/`. The rules of the app are in `CLAUDE.md`. This file covers the framework.
 
 ## Project Layout
 
@@ -27,11 +27,11 @@ This is Splitti: a Laravel for Rust application that serves a JSON API only (no 
 
 ## Conventions
 
-- Check the installed framework docs first. Never guess Laravel for Rust APIs from Laravel PHP or other Rust frameworks—use the `writing-laravel-rust-apps` skill to locate and read the exact Markdown docs for the installed `laravel-rust` version.
-- Check sibling files before adding new code and match the application's existing patterns. Be disciplined about creating new folders—organize cleanly by domain, keep a model's factory and policy in the same file as the model, and group small sets of events or listeners together rather than splitting every type into its own file.
-- Keep handlers lean and resource-oriented, using standard CRUD actions (`index`, `show`, `create`, `store`, `edit`, `update`, `destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler module rather than adding custom verb functions to an existing resource.
+- Check the installed framework docs first. Never guess Laravel for Rust APIs from Laravel PHP or other Rust frameworks. Use the `writing-laravel-rust-apps` skill to find and read the Markdown docs for the installed `laravel-rust` version.
+- Check sibling files before adding new code and match the application's existing patterns. Create new folders only when necessary. Organize the code by domain. Keep the factory and policy of a model in the same file as the model. Put small sets of events or listeners together, not each type in its own file.
+- Keep handlers lean and resource-oriented, using standard CRUD actions (`index`, `show`, `create`, `store`, `edit`, `update`, `destroy`). When an operation does not fit those verbs, create a focused handler module for a sub-resource. Do not add custom verb functions to an existing resource.
 - Write expressive, direct, idiomatic Rust. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
-- Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`app.get`, `app.post`, etc.) with subsystem fakes (`queue::fake`, `mail::fake`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
+- Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`app.get`, `app.post`, etc.) with subsystem fakes (`queue::fake`, `mail::fake`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Check changes with real tests, not with throwaway scripts, and do not test framework behavior itself.
 
 ## Skills
 

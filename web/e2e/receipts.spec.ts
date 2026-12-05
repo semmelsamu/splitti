@@ -107,7 +107,7 @@ test.describe('Receipts', () => {
         await expect(positions(page)).toHaveCount(6);
         // Salami vegan goes from Karl to Rosi.
         await assign(positions(page).nth(4), 'Karl', 'Rosi');
-        // The second position gets a readable name.
+        // The second item gets a readable name.
         await positions(page)
             .nth(1)
             .getByRole('button', { name: /^Edit item / })
@@ -291,7 +291,7 @@ test.describe('Receipt view', () => {
         // Only those who share the receipt are listed.
         await expect(shares.locator('[data-member-dot]')).toHaveCount(2);
 
-        // A color chosen in the group settings shows up here.
+        // A color chosen in the group settings appears here.
         await request.patch(`/api/v1/groups/${group.token}/members/${group.ids.Karl}`, {
             data: { color: '#b91c1c' },
         });
@@ -312,13 +312,13 @@ test.describe('Split receipt', () => {
     test('open items: saving warns, and the receipt can still be saved', async ({ page }) => {
         const save = page.getByRole('button', { name: 'Save' });
         const items = positions(page);
-        // Five positions for Samu and Karl; the Käseaufschnitt (1,89) stays with nobody.
+        // Five items for Samu and Karl. The Käseaufschnitt (1,89) stays with nobody.
         for (let index = 0; index < 5; index++) await assign(items.nth(index), 'You', 'Karl');
         await expect(page.getByText('1 item is not assigned to anyone yet')).toBeVisible();
         await expect(items.nth(5).getByText('unassigned')).toBeVisible();
         await expect(save).toBeEnabled();
 
-        // Saving asks first. "Keep assigning" leads back, and nothing is lost.
+        // Saving asks first. "Keep assigning" returns to the receipt, and nothing is lost.
         await save.click();
         const warning = page.getByRole('dialog', { name: 'Save without assigning?' });
         await expect(warning).toContainText(
@@ -332,7 +332,7 @@ test.describe('Split receipt', () => {
             items.nth(0).getByRole('button', { name: 'You', exact: true }),
         ).toHaveAttribute('aria-pressed', 'true');
 
-        // "Save anyway" saves the receipt with the open position.
+        // "Save anyway" saves the receipt with the open item.
         await save.click();
         await warning.getByRole('button', { name: 'Save anyway' }).click();
         await expect(page.getByRole('heading', { name: 'WG' })).toBeVisible();
@@ -359,7 +359,7 @@ test.describe('Split receipt', () => {
             'Not assigned to anyone: 1,89 €. This part does not count towards the balances.',
         );
 
-        // Changing the receipt warns again as long as the position is open …
+        // A change to the receipt warns again while the item is open …
         await page.getByRole('button', { name: 'Edit' }).click();
         await expect(items.nth(5).getByText('unassigned')).toBeVisible();
         await assign(items.nth(4), 'Rosi');
@@ -367,7 +367,7 @@ test.describe('Split receipt', () => {
         await expect(warning).toBeVisible();
         await warning.getByRole('button', { name: 'Keep assigning' }).click();
 
-        // … and saves without a word once everything has someone.
+        // … and saves without a question when every item has a person.
         await assign(items.nth(5), 'everyone');
         await expect(page.getByText(/not assigned to anyone yet/)).toHaveCount(0);
         await save.click();
@@ -378,7 +378,7 @@ test.describe('Split receipt', () => {
 
     test('the warning names several open items with their count and sum', async ({ page }) => {
         const items = positions(page);
-        // Nougat Pockets 2,79 and No Milk 0,95 for everyone; four positions stay open.
+        // Nougat Pockets 2,79 and No Milk 0,95 for everyone. Four items stay open.
         await assign(items.nth(0), 'everyone');
         await assign(items.nth(1), 'everyone');
         await page.getByRole('button', { name: 'Save' }).click();
@@ -400,7 +400,7 @@ test.describe('Split receipt', () => {
         await page.getByRole('dialog').getByRole('button', { name: 'Delete item' }).click();
         await expect(items).toHaveCount(5);
         await expect(page.getByText(/not assigned to anyone yet/)).toHaveCount(0);
-        // The positions no longer add up to the receipt total, and that is shown above the button.
+        // The items no longer add up to the receipt total. The screen shows this above the button.
         await expect(page.getByTestId('total-check')).toHaveText(
             'Receipt total 11,63 € · off by 1,89 €',
         );
@@ -421,7 +421,7 @@ test.describe('Split receipt', () => {
         await dialog.getByLabel('Description').fill('Vegan salami');
         await dialog.getByLabel('Price in €').fill('abc');
         await dialog.getByRole('button', { name: 'Apply' }).click();
-        await expect(dialog.getByRole('alert')).toContainText('not an amount');
+        await expect(dialog.getByRole('alert')).toContainText('not a valid amount');
         await dialog.getByLabel('Price in €').fill('1,50');
         await dialog.getByRole('button', { name: 'Apply' }).click();
         await expect(items.nth(4)).toContainText('Vegan salami');
@@ -471,7 +471,7 @@ test.describe('Split receipt', () => {
         );
         await expect(page.getByText('3 items are not assigned to anyone yet')).toBeVisible();
 
-        // Tapping the chip again takes the member off all marked positions.
+        // A second tap on the chip removes the member from all marked items.
         await bulk.getByRole('button', { name: 'Karl' }).click();
         await expect(items.nth(0).getByRole('button', { name: 'Karl' })).toHaveAttribute(
             'aria-pressed',
@@ -554,12 +554,12 @@ test.describe('Scan', () => {
             .toFile(blank);
 
         await scanFromGallery(page, blank);
-        await expect(page.getByText('Nothing recognized – enter the items by hand')).toBeVisible();
+        await expect(page.getByText('Nothing recognized. Enter the items by hand')).toBeVisible();
         await expect(positions(page)).toHaveCount(0);
         await expect(page.getByRole('button', { name: 'View receipt photo' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
 
-        // No positions, but a photo that would be lost: back still asks.
+        // No items, but the user would lose a photo: Back still asks.
         await page.getByRole('button', { name: 'Back' }).click();
         const confirm = page.getByRole('dialog', { name: 'Discard receipt?' });
         await expect(confirm).toBeVisible();
@@ -599,7 +599,7 @@ test.describe('Scan', () => {
         await expect(page.getByText('The browser cannot find a camera.')).toBeVisible();
         await expect(
             page.getByText(
-                'If the shutter opens the gallery instead of the camera, the browser lacks the camera permission',
+                'If the shutter opens the gallery instead of the camera, the browser does not have the camera permission',
             ),
         ).toBeVisible();
 
@@ -610,7 +610,7 @@ test.describe('Scan', () => {
         expect(await field.getAttribute('capture')).toBe('environment');
         expect(await field.getAttribute('accept')).toBe('image/*');
         await (await chooser).setFiles(PHOTO_A);
-        // Progress of upload and recognition is announced.
+        // The screen announces the progress of upload and recognition.
         await expect(page.getByRole('status')).toContainText(/Uploading photo|Recognizing items/);
         await expect(page.getByRole('heading', { name: 'Split receipt' })).toBeVisible({
             timeout: SCAN_TIMEOUT,
@@ -637,9 +637,11 @@ test.describe('Scan', () => {
                 'Without HTTPS the browser does not show the camera picture in the page.',
             ),
         ).toBeVisible();
-        await expect(page.getByText(/the browser lacks the camera permission/)).toBeVisible();
+        await expect(
+            page.getByText(/the browser does not have the camera permission/),
+        ).toBeVisible();
 
-        // The shutter still asks for the camera; "From gallery" asks for a picture file.
+        // The shutter still asks for the camera. "From gallery" asks for a picture file.
         const camera = page.waitForEvent('filechooser');
         await page.getByRole('button', { name: 'Take photo' }).click();
         expect(await (await camera).element().getAttribute('capture')).toBe('environment');
@@ -648,7 +650,7 @@ test.describe('Scan', () => {
         expect(await (await gallery).element().getAttribute('capture')).toBeNull();
     });
 
-    test('if the camera is not allowed for the page, the scan screen says so', async ({
+    test('if the page has no camera permission, the scan screen says so', async ({
         page,
         request,
     }) => {
@@ -661,10 +663,12 @@ test.describe('Scan', () => {
         await page.getByRole('button', { name: 'Scan receipt' }).click();
 
         await expect(page.getByText('No camera picture.')).toBeVisible();
-        await expect(page.getByText('The camera is not allowed for this page.')).toBeVisible();
+        await expect(
+            page.getByText('This page does not have permission to use the camera.'),
+        ).toBeVisible();
     });
 
-    test('a file that is not a picture is refused with a message', async ({
+    test('the app refuses a file that is not a picture and shows a message', async ({
         page,
         request,
     }, testInfo) => {
@@ -677,7 +681,7 @@ test.describe('Scan', () => {
         const chooser = page.waitForEvent('filechooser');
         await page.getByRole('button', { name: 'From gallery' }).click();
         await (await chooser).setFiles(notAnImage);
-        await expect(page.getByRole('alert')).toContainText('could not be read');
+        await expect(page.getByRole('alert')).toContainText('cannot read this picture');
         await expect(page.getByRole('heading', { name: 'Scan receipt' })).toBeVisible();
     });
 });
@@ -704,7 +708,7 @@ test.describe('Manual entry', () => {
             .getByRole('button', { name: 'Karl' })
             .click();
 
-        // Opt-in here, too: nobody is selected until tapped.
+        // Opt-in here, too: nobody is selected until the user taps.
         await expect(page.getByTestId('per-person')).toHaveText('Choose who shares the amount.');
         await expect(save).toBeDisabled();
         const chips = page.getByRole('group', { name: 'Split between' });
@@ -786,7 +790,7 @@ test.describe('Manual entry', () => {
             .click();
         await chips.getByRole('button', { name: 'Rosi' }).click();
 
-        // Over to the positions: the switch is still there; name, date and payer came along.
+        // Switch to the items: the switch is still there. Name, date and payer are the same.
         await toPositions.click();
         await expect(page).toHaveURL(/\/receipt\/new$/);
         await expect(toPositions).toHaveAttribute('aria-pressed', 'true');
@@ -799,7 +803,7 @@ test.describe('Manual entry', () => {
         await add.getByLabel('Price in €').fill('3,20');
         await add.getByRole('button', { name: 'Apply' }).click();
         await assign(positions(page).nth(0), 'Toni');
-        // A change made here goes back to the other view as well.
+        // A change made here also goes to the other view.
         await page.getByRole('button', { name: 'Paid by Karl' }).click();
         await page
             .getByRole('dialog', { name: 'Paid by' })
@@ -824,7 +828,7 @@ test.describe('Manual entry', () => {
             'false',
         );
 
-        // And the position waits on the other side, with its assignment, even after a reload.
+        // And the item waits on the other side, with its assignment, also after a reload.
         await toPositions.click();
         await expect(positions(page)).toHaveCount(1);
         await page.reload();
@@ -836,7 +840,7 @@ test.describe('Manual entry', () => {
         await toAmount.click();
         await expect(page.getByLabel('Amount in €')).toHaveValue('12,50');
 
-        // Leaving from here would drop the position, so the app asks first.
+        // Leaving from here would delete the item, so the app asks first.
         await page.getByRole('button', { name: 'Back' }).click();
         const confirm = page.getByRole('dialog', { name: 'Discard receipt?' });
         await expect(confirm).toBeVisible();
@@ -899,7 +903,9 @@ test.describe('Manual entry', () => {
         await expect(page.getByRole('button', { name: 'Receipt with items' })).toHaveCount(0);
     });
 
-    test('an empty receipt can be left without asking, one with items cannot', async ({ page }) => {
+    test('Back leaves an empty receipt without a question, but asks for a receipt with items', async ({
+        page,
+    }) => {
         // Nothing entered yet: back leaves at once.
         await page.getByRole('button', { name: 'Receipt with items' }).click();
         await expect(page.getByText('The receipt has no items yet')).toBeVisible();
@@ -907,7 +913,7 @@ test.describe('Manual entry', () => {
         await expect(page.getByRole('heading', { name: 'WG' })).toBeVisible();
         await expect(page.getByRole('dialog')).toHaveCount(0);
 
-        // With a position there is something to lose, so the question comes.
+        // With an item there is something to lose, so the app asks.
         await page.getByRole('button', { name: 'Manual', exact: true }).click();
         await page.getByRole('button', { name: 'Receipt with items' }).click();
         await page.getByRole('button', { name: '+ Add item' }).click();
@@ -923,14 +929,14 @@ test.describe('Manual entry', () => {
         await expect(page.getByRole('heading', { name: 'WG' })).toBeVisible();
     });
 
-    test('an amount that is not an amount is not saved', async ({ page }) => {
+    test('the app does not save text that is not an amount', async ({ page }) => {
         await page.getByLabel('Description').fill('Electricity');
         await page.getByLabel('Amount in €').fill('lots');
         await page
             .getByRole('group', { name: 'Split between' })
             .getByRole('button', { name: 'everyone' })
             .click();
-        await expect(page.getByRole('alert')).toContainText('not an amount above zero');
+        await expect(page.getByRole('alert')).toContainText('Enter an amount above zero');
         await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
     });
 });

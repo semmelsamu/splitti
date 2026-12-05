@@ -102,7 +102,7 @@ async fn receipts_of_another_group_do_not_exist(app: Application) {
         .json(receipt(mine.members[0], &other.members, 500))
         .await
         .assert_status(400)
-        .assert_json(json!({ "error": "invalid", "message": "Whoever paid is not in the group." }));
+        .assert_json(json!({ "error": "invalid", "message": "The payer is not in the group." }));
 }
 
 #[laravel::test]

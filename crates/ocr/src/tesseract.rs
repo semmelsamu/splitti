@@ -1,5 +1,5 @@
 //! Tesseract turns the prepared strips into words with their position. It runs
-//! as a local program on the same machine; nothing leaves it.
+//! as a local program on the same machine. Nothing leaves the machine.
 
 use std::collections::BTreeMap;
 use std::io::Read;
@@ -20,7 +20,7 @@ pub struct OcrConfig {
     /// repo (`tessdata/`), because the one packaged by Debian and Ubuntu reads
     /// receipts noticeably worse.
     pub tessdata_dir: PathBuf,
-    /// The program to run; `tesseract` from the search path unless set otherwise.
+    /// The program to run. Default: `tesseract` from the search path.
     pub tesseract_bin: PathBuf,
     /// Name of the language model.
     pub language: String,
@@ -62,7 +62,7 @@ pub enum TesseractError {
 }
 
 /// Recognizes the words of several images in one Tesseract run. The images are
-/// files on disk (PNG, JPEG or PNM); the result has one list of words per image.
+/// files on disk (PNG, JPEG or PNM). The result has one list of words per image.
 /// `list_file` is written by this function: it tells Tesseract which images to read.
 pub fn recognize_images(
     files: &[PathBuf],
@@ -88,8 +88,8 @@ pub fn recognize_images(
         .args(["-l", &config.language, "--psm", SINGLE_LINE, "--dpi", "300"])
         // Words with their position as tab-separated values.
         .args(["-c", "tessedit_create_tsv=1"])
-        // One thread: Tesseract's own threads do not help on single text lines, and on a machine
-        // with few cores they get in each other's way until a run takes minutes.
+        // One thread: Tesseract's own threads do not help on single text lines. On a machine
+        // with few cores, they get in each other's way until a run takes minutes.
         .env("OMP_THREAD_LIMIT", "1");
 
     let tsv = run(command, config.timeout)?;
@@ -143,7 +143,7 @@ fn run(mut command: Command, timeout: Duration) -> Result<String, TesseractError
         .spawn()
         .map_err(TesseractError::NotStarted)?;
 
-    // Both pipes are drained while the program runs; a full pipe would stall it.
+    // Both pipes are drained while the program runs. A full pipe would stall it.
     let drain = |pipe: Option<Box<dyn Read + Send>>| {
         thread::spawn(move || {
             let mut bytes = Vec::new();
@@ -163,7 +163,7 @@ fn run(mut command: Command, timeout: Duration) -> Result<String, TesseractError
             Ok(Some(status)) => break status,
             Ok(None) if started.elapsed() < timeout => thread::sleep(Duration::from_millis(5)),
             Ok(None) => {
-                // The program may have ended in this very moment; then there is nothing to stop.
+                // The program may have ended in this very moment. Then there is nothing to stop.
                 let _ = child.kill();
                 let _ = child.wait();
                 return Err(TesseractError::TimedOut);

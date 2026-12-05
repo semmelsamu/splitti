@@ -3,7 +3,7 @@
 
 use crate::Cents;
 
-/// Formats cents with a decimal comma: 1163 → "11,63"; -50 → "-0,50".
+/// Formats cents with a decimal comma: 1163 → "11,63", -50 → "-0,50".
 pub fn format_cents(cents: Cents) -> String {
     let sign = if cents < 0 { "-" } else { "" };
     let abs = cents.unsigned_abs();

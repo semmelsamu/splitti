@@ -1,9 +1,9 @@
 //! Splitting a receipt among people.
 //!
-//! Rules (docs/PLAN.md, "Aufteilungsregeln"):
-//!   - Every position is shared equally by the members selected for it;
-//!     a position without members is borne by nobody.
-//!   - Per receipt, each person's exact share is summed over all positions and
+//! Rules (docs/PLAN.md, "Split rules"):
+//!   - Every item is shared equally by the members selected for it.
+//!     An item without members is borne by nobody.
+//!   - Per receipt, each person's exact share is summed over all items and
 //!     rounded only then, so nobody is off by more than one cent per receipt.
 //!   - Leftover cents go to the people with the largest rounding remainder.
 //!     On a tie the order rotates from receipt to receipt.
@@ -13,17 +13,17 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{Cents, Error, MemberId};
 
-/// One position of a receipt.
+/// One item of a receipt.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SplitItem {
-    /// Price of the position; negative for a returned deposit or a discount.
+    /// Price of the item. Negative for a returned deposit or a discount.
     pub amount_cents: Cents,
-    /// Members who share this position; empty = nobody. Duplicates count once.
+    /// Members who share this item. Empty = nobody. Duplicates count once.
     pub member_ids: Vec<MemberId>,
 }
 
 impl SplitItem {
-    /// A position of `amount_cents` shared by `member_ids`.
+    /// An item of `amount_cents` shared by `member_ids`.
     pub fn new(amount_cents: Cents, member_ids: impl Into<Vec<MemberId>>) -> Self {
         Self {
             amount_cents,
@@ -34,8 +34,8 @@ impl SplitItem {
 
 /// Share of each member in cents.
 ///
-/// The shares add up to exactly the sum of the positions that have members.
-/// Members that take part in no position are not in the result.
+/// The shares add up to exactly the sum of the items that have members.
+/// Members that take part in no item are not in the result.
 ///
 /// `rotation` decides ties between equal remainders: the running number of the
 /// receipt within its group. Receipt n prefers the tied member at index n
@@ -110,7 +110,7 @@ pub fn split_receipt(items: &[SplitItem], rotation: u64) -> Result<BTreeMap<Memb
         .collect()
 }
 
-/// Sum of the positions that somebody bears: the amount that counts for the settlement.
+/// Sum of the items that somebody bears: the amount that counts for the settlement.
 pub fn assigned_total(items: &[SplitItem]) -> Result<Cents, Error> {
     items
         .iter()

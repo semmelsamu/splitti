@@ -14,9 +14,9 @@ import { setIdentity } from '../device';
 interface Props {
     token: string;
     group: GroupDto;
-    /** Called after the choice is stored; reloads the group. */
+    /** Runs after the device stores the choice. It reloads the group. */
     onChosen: () => void | Promise<void>;
-    /** Path for a back button; only when opened from the settings. */
+    /** Path for a back button. Only set when the settings open this screen. */
     back?: string;
 }
 
@@ -43,7 +43,7 @@ export function WhoAreYou({ token, group, onChosen, back }: Props) {
             <div className="flex flex-col gap-3 px-4 py-6">
                 <h1 className="m-0 text-2xl font-semibold">Who are you?</h1>
                 <p className="m-0 mb-2 text-sm text-muted">
-                    This device remembers your choice. It fills in “Paid by” and appears in the
+                    This device remembers your choice. Splitti uses it for “Paid by” and in the
                     change history.
                 </p>
                 {members.map((member) => (

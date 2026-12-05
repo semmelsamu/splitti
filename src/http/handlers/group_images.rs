@@ -10,8 +10,8 @@ pub struct Version {
     v: Option<String>,
 }
 
-/// The picture of the group, a square JPEG. The app asks with `?v=<handle>`; a new picture has a
-/// new handle, so each address can be kept by the browser for good.
+/// The picture of the group, a square JPEG. The app asks with `?v=<handle>`. A new picture has a
+/// new handle, so the browser can keep each address permanently.
 pub async fn show(
     Params(token): Params<String>,
     Query(version): Query<Version>,
@@ -34,7 +34,7 @@ pub async fn show(
     Ok(body.with_headers([("content-type", "image/jpeg"), ("cache-control", caching)]))
 }
 
-/// Sets or replaces the picture; the image itself is the request body.
+/// Sets or replaces the picture. The image itself is the request body.
 pub async fn update(Params(token): Params<String>, request: Request) -> laravel::Result<Response> {
     let context = GroupContext::load(&request, &token).await?;
     let image = images::uploaded_image(&request)?;

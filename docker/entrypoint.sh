@@ -12,7 +12,7 @@ if [ "$(id -u)" = "0" ]; then
     fi
 fi
 
-# The key that encrypts cookies is created once and kept with the data.
+# The script creates the key that encrypts cookies one time and keeps it with the data.
 if [ -z "$APP_KEY" ]; then
     if [ ! -s "$DATA_DIR/app.key" ]; then
         (umask 077 && splitti key:generate --show > "$DATA_DIR/app.key")

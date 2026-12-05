@@ -41,13 +41,13 @@ A scanned and a manually created receipt go through the same steps from "Check i
 
 ## Screens
 
-The app gets by with nine screens; the split screen is the core. The wireframes of all nine screens are HTML files in `docs/wireframes/` (phone format 390 × 844). They define structure, content and texts, not the final look.
+The app gets by with nine screens. The split screen is the core. The wireframes of all nine screens are HTML files in `docs/wireframes/` (phone format 390 × 844). They define structure, content and texts, not the final look.
 
 | Screen | Wireframe | Purpose | Main elements |
 | --- | --- | --- | --- |
 | Start | `start.html` | Groups on this device | List of known groups, "Create group", joining via link |
-| Create group | `create-group.html` | Create a new group | Group name, your own name, further members; then the group overview opens |
-| Who are you? | `who-are-you.html` | Assign the device to a member | Tap a member or create a new one; remembered per device and group |
+| Create group | `create-group.html` | Create a new group | Group name, your own name, further members. Then the group overview opens |
+| Who are you? | `who-are-you.html` | Assign the device to a member | Tap a member or create a new one. Remembered per device and group |
 | Group overview | `group-overview.html` | State of the group | Balances of all members, latest receipts, "Scan" and "Manual" |
 | Scan | `scan.html` | Capture a receipt | Camera or photo from the gallery, hint "Photograph the receipt upright", recognition progress |
 | Split receipt | `split-receipt.html` | Assign items | Receipt image, payer, item list with member chips, total check, "Save" |
@@ -59,7 +59,7 @@ The group settings (name, members, share link, change your own assignment) hang 
 
 ## Split rules
 
-Each item is split evenly among the members selected for it; with no selection nobody bears it.
+Each item is split evenly among the members selected for it. With no selection nobody bears it.
 
 **Assignment (opt-in)**
 
@@ -89,7 +89,7 @@ Each item is split evenly among the members selected for it; with no selection n
 - Calculation is in whole cents.
 - Per receipt, each person's exact share is summed across all items and only then rounded. This way nobody deviates by more than one cent per receipt.
 - Leftover cents go to the people with the largest rounding remainder. On a tie the order alternates from receipt to receipt, so it does not always hit the same person.
-- Worked example (receipt A, 11,63 €): Nougat Pockets 2,79 to You and Rosi; No Milk 0,95 to You; Girandole 3,00 to all four; Hauchgenuss 2,00 to You and Karl; Salami 1,00 to Karl; Käseaufschnitt 1,89 to You and Karl. Exact shares: You 5,04, Karl 3,695, Rosi 2,145, fourth person 0,75. Result: You 5,04 and fourth person 0,75; Karl and Rosi have the same remainder, one of them gets the leftover cent (3,70 and 2,14 or 3,69 and 2,15). The sum is 11,63 in both cases.
+- Worked example (receipt A, 11,63 €): Nougat Pockets 2,79 to You and Rosi. No Milk 0,95 to You. Girandole 3,00 to all four. Hauchgenuss 2,00 to You and Karl. Salami 1,00 to Karl. Käseaufschnitt 1,89 to You and Karl. Exact shares: You 5,04, Karl 3,695, Rosi 2,145, fourth person 0,75. Result: You 5,04 and fourth person 0,75. Karl and Rosi have the same remainder, one of them gets the leftover cent (3,70 and 2,14 or 3,69 and 2,15). The sum is 11,63 in both cases.
 
 **Balances and settling up**
 
@@ -98,9 +98,9 @@ Each item is split evenly among the members selected for it; with no selection n
 
 ## Groups and access
 
-Whoever has a group's link may do everything in it; there are no accounts or roles.
+Whoever has a group's link may do everything in it. There are no accounts or roles.
 
-- Whoever creates a group gives the group name, their own name and, if they like, the further members; their device is thereby assigned to them. This produces a link with a long random code. The link is the only key to the group.
+- Whoever creates a group gives the group name, their own name and, if they like, the further members. Their device is thereby assigned to them. This produces a link with a long random code. The link is the only key to the group.
 - Members are names with a color or image, not accounts. Anyone with the link can add and remove members.
 - Whoever opens the group via the link picks their name from the member list the first time, or creates themselves anew. The device remembers the choice and uses it to preset payer and "changed by".
 - A member with existing entries is deactivated on removal, not deleted, so that old receipts and balances stay correct.
@@ -112,11 +112,11 @@ Everything hangs off the group, and a manual entry is a receipt with a single it
 
 | Object | Main fields | Note |
 | --- | --- | --- |
-| Group | name, link code | Root of all other objects; currency is always euro |
-| Member | group, name, color or image, active | No account; "active" instead of deleting |
+| Group | name, link code | Root of all other objects. Currency is always euro |
+| Member | group, name, color or image, active | No account. "active" instead of deleting |
 | Receipt | group, payer, date, merchant, recognized receipt total, image, source (scan or manual), deleted at | No image for manual receipts |
 | Item | receipt, description, amount in cents, kind (article, deposit, discount), order | Amount after deducting related discounts |
-| Share | item, member | One entry per selected person; equal parts |
+| Share | item, member | One entry per selected person. Equal parts |
 | Payment | group, from, to, amount in cents, date | Settlement between two members |
 | Change | group, member, time, affected object, kind of change | Feeds the change history |
 
@@ -134,8 +134,8 @@ flowchart LR
 ```
 
 - **Operation:** A Docker Compose stack on the home server, reachable via its own subdomain that Pi-hole resolves in the home network. There is no port forwarding to the outside. Nginx Proxy Manager and Pi-hole already exist and are not part of this repo.
-- **HTTPS:** Camera and PWA installation only work in the browser over HTTPS. Nginx Proxy Manager provides the certificate; the app itself only speaks HTTP.
-- **Text recognition:** The server (i5, 4 GB RAM, no graphics card) is not enough for a local vision model. So classic text recognition runs on the CPU, followed by a rule set for the Kaufland layout; further shops come later as their own rule sets. The interface (image in, items out) stays replaceable.
+- **HTTPS:** Camera and PWA installation only work in the browser over HTTPS. Nginx Proxy Manager provides the certificate. The app itself only speaks HTTP.
+- **Text recognition:** The server (i5, 4 GB RAM, no graphics card) is not enough for a local vision model. So classic text recognition runs on the CPU, followed by a rule set for the Kaufland layout. Further shops come later as their own rule sets. The interface (image in, items out) stays replaceable.
 - **Data:** One SQLite file and a folder for receipt images, together in one directory.
 - **PWA:** The app is installable and starts like a native app. Capturing and saving need the connection to the server.
 
@@ -146,7 +146,7 @@ Splitti is an Astro application with a React interface and SQLite that runs as o
 | Component | Choice | Note |
 | --- | --- | --- |
 | Framework | Astro in server mode with the Node adapter | One process delivers pages and API endpoints |
-| Interface | React as one app island with its own routing | All nine screens are interactive; Astro delivers shell, manifest and API |
+| Interface | React as one app island with its own routing | All nine screens are interactive. Astro delivers shell, manifest and API |
 | Language | TypeScript in strict mode | Same types for interface, API and calculation core |
 | Database | SQLite with Drizzle ORM and migrations | Migrations run automatically on start |
 | Styling | Tailwind CSS | Implemented after the wireframes, texts in German |
@@ -158,7 +158,7 @@ Money amounts are whole cents everywhere, never decimals. Which groups a device 
 
 ## Database schema
 
-Seven tables map the data model; deletion happens only via a timestamp, so that receipts can be restored.
+Seven tables map the data model. Deletion happens only via a timestamp, so that receipts can be restored.
 
 | Table | Columns |
 | --- | --- |
@@ -172,16 +172,16 @@ Seven tables map the data model; deletion happens only via a timestamp, so that 
 
 ## API
 
-Every endpoint hangs below the group's link code; the code in the path is the only authorization.
+Every endpoint hangs below the group's link code. The code in the path is the only authorization.
 
 | Method and path | Purpose |
 | --- | --- |
-| POST /api/groups | Create a group with name, your own name and members; returns the link code |
+| POST /api/groups | Create a group with name, your own name and members. Returns the link code |
 | GET /api/groups/:token | Group, members and balances |
 | PATCH /api/groups/:token | Rename the group |
 | POST /api/groups/:token/members | Add a member |
 | PATCH /api/groups/:token/members/:id | Rename or deactivate a member |
-| POST /api/groups/:token/scan | Upload a receipt image; returns recognized items as a draft, does not save a receipt yet |
+| POST /api/groups/:token/scan | Upload a receipt image. Returns recognized items as a draft, does not save a receipt yet |
 | GET /api/groups/:token/receipts | The group's receipts |
 | POST /api/groups/:token/receipts | Save a receipt with items and shares |
 | GET /api/groups/:token/receipts/:id | Receipt with items, shares and history |
@@ -195,19 +195,23 @@ Every endpoint hangs below the group's link code; the code in the path is the on
 | GET /api/groups/:token/changes | Change history |
 | GET /api/health | Sign of life for Docker |
 
-On every save the server checks that every item has at least one share, all amounts are whole cents and all members belong to the group.
+On every save, the server checks three things:
+
+- Every item has at least one share.
+- All amounts are whole cents.
+- All members belong to the group.
 
 ## Text recognition in detail
 
 Recognition consists of two separate parts: image to text lines, and text lines to items. The second part is pure logic and is checked against the test receipts.
 
-1. **Preprocessing:** accept the image (JPEG or PNG), apply the camera rotation from the image data, bring the long side to about 2000 pixels, convert to grayscale, normalize contrast.
-2. **Text recognition:** Tesseract returns words with position; from these, lines with text on the left and amount on the right are formed.
+1. **Preprocessing:** accept the image (JPEG or PNG) and apply the camera rotation from the image data. Scale the long side to about 2000 pixels. Convert to grayscale and normalize contrast.
+2. **Text recognition:** Tesseract returns words with position. From these, lines with text on the left and amount on the right are formed.
 3. **Kaufland parser:** The article block starts after "Preis EUR" and ends at "Summe". An article line is text, amount and tax code A or B. A quantity or weight line belongs to the name above it and carries the price. "Pfandartikel" is marked as deposit.
 4. **Check values:** Receipt total and tax table are read and compared with the sum of the items.
 5. **Fallback:** If nothing usable is recognized, an empty receipt with the image opens and the items are entered by hand.
 
-Scan condition for the first version: the receipt is photographed upright; automatic rotation beyond the camera rotation is left out. Recognition must cope with crumpled receipts and shadows.
+Scan condition for the first version: the receipt is photographed upright. Automatic rotation beyond the camera rotation is left out. Recognition must cope with crumpled receipts and shadows.
 
 ## Operation and updates
 
@@ -215,20 +219,20 @@ Installation and update are one command each in the repo folder, and the data su
 
 - **Installation:** clone the repo into the home folder, change into the folder, `docker compose up -d --build`.
 - **Update:** `git pull`, then `docker compose up -d --build` again. A `docker compose down` beforehand is not necessary, but must not break anything.
-- **Data:** Database and receipt images live in the folder `data` in the repo directory, which is mounted into the container and excluded from Git. The folder survives updates and `down`; a backup is a copy of this folder.
+- **Data:** Database and receipt images live in the folder `data` in the repo directory, which is mounted into the container and excluded from Git. The folder survives updates and `down`. A backup is a copy of this folder.
 - **Continuous operation:** The container runs in the background and starts by itself after a server restart (`restart: unless-stopped`).
-- **Settings:** The port is in a `.env` file; Nginx Proxy Manager points at this port.
-- **Proxy network:** The Compose file contains a prepared, commented-out spot for the external Docker network of Nginx Proxy Manager, into which only the network name needs to be entered. Template: `docs/compose.template.yaml`.
+- **Settings:** The port is in a `.env` file. Nginx Proxy Manager points at this port.
+- **Proxy network:** The Compose file contains commented lines for the external Docker network of Nginx Proxy Manager. You only add the network name. Template: `docs/compose.template.yaml`.
 
 ## Milestones
 
-Seven milestones in a fixed order; each is only done when its acceptance check is automatically green.
+Seven milestones in a set order. Each is only done when its acceptance check is automatically green.
 
 | No. | Milestone | Content | Acceptance |
 | --- | --- | --- | --- |
 | 1 | Scaffold | Astro, React, SQLite, Dockerfile, Compose file, tests and build in GitHub Actions | `docker compose up` starts, `/api/health` answers, tests run |
-| 2 | Text recognition | Preprocessing, Tesseract, Kaufland parser | The parser returns exactly the expected items for the three text inputs; the result on the real photos is in the repo as a report |
-| 3 | Calculation core | Split, rounding, balances, settle up as pure functions | Tests: sum of shares equals receipt total, deviation at most one cent per person, balances add up to zero, settle up brings everyone to zero, worked example receipt A is correct |
+| 2 | Text recognition | Preprocessing, Tesseract, Kaufland parser | The parser returns exactly the expected items for the three text inputs. The result on the real photos is in the repo as a report |
+| 3 | Calculation core | Split, rounding, balances, settle up as pure functions | Tests: sum of shares equals receipt total. Deviation at most one cent per person. Balances add up to zero. Settle up brings everyone to zero. Worked example receipt A is correct |
 | 4 | Groups | API and screens Start, Create group, Who are you?, Settings | Browser test: create a group, open the link, choose a member |
 | 5 | Receipts | Scan, split receipt, manual entry, receipt detail, history, delete and restore | Browser test: upload a test receipt, assign, save, change, delete, restore |
 | 6 | Balances | Group overview, settle up, payments | Browser test: balances are correct after two receipts and one payment |
@@ -240,27 +244,27 @@ Claude Code works through the milestones in order without asking back until the 
 
 - Implement per milestone, tests green, commit to the main branch. Issues are optional.
 - For a gap in the plan, choose the most obvious solution and note it with reasons in `docs/DECISIONS.md`.
-- No milestone counts as done with red tests; tests are not weakened to turn green.
+- No milestone counts as done with red tests. Tests are not weakened to turn green.
 - Build nothing outside the plan: no accounts, no access from outside, no cloud services.
 - At the end, a report on what could not be checked automatically: camera on a real phone, HTTPS via the proxy, recognition on new receipts.
 
 ## Test receipts
 
-Three Kaufland receipts serve as test material; for all three the expected items add up exactly to the receipt total. The files are in `tests/fixtures/receipts/`:
+Three Kaufland receipts serve as test material. For all three the expected items add up exactly to the receipt total. The files are in `tests/fixtures/receipts/`:
 
 - `kaufland-a.jpg`, `kaufland-b.jpg`, `kaufland-c.jpg`: the photos, rotated upright
 - `kaufland-a.txt` etc.: the receipt's lines typed by hand, as input for parser tests
 - `kaufland-a.expected.json` etc.: the expected result
 
-Photos B and C carry highlighter and handwriting. That is not a use case, since unmarked receipts are scanned in operation. If recognition on these two photos deviates only at marked spots, that does not count as an error; it is noted in the report.
+Photos B and C carry highlighter and handwriting. That is not a use case, since unmarked receipts are scanned in operation. If recognition on these two photos deviates only at marked spots, that does not count as an error. It is noted in the report.
 
 What the receipts show about the layout:
 
-- **Article block:** Every article line ends with price and tax code (A or B). The block ends at the line "Summe"; payment method, tax table and card data below are discarded.
+- **Article block:** Every article line ends with price and tax code (A or B). The block ends at the line "Summe". Payment method, tax table and card data below are discarded.
 - **Quantity:** With "3 * 1,00" the article name without price is on the line above, the total price on the quantity line.
 - **Weight:** "0,440 kg" likewise stands below the article name and carries the price.
-- **Deposit:** "Pfandartikel" directly follows the drink; with several bottles, with the quantity on the same line ("2 * 0,25").
-- **Second check:** The gross amounts of the tax table add up to the receipt total and, per tax code, to the sum of the matching articles.
+- **Deposit:** "Pfandartikel" directly follows the drink. With several bottles, with the quantity on the same line ("2 * 0,25").
+- **Second check:** The gross amounts of the tax table add up to the receipt total. Per tax code, they add up to the sum of the matching articles.
 
 Expected recognition result (item names as printed on the receipts):
 

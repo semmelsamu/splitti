@@ -13,7 +13,7 @@ pub async fn index(Params(token): Params<String>, request: Request) -> laravel::
     Ok(json(json!({ "receipts": receipts::list(&context.group).await? })))
 }
 
-/// Saves a receipt with positions and shares.
+/// Saves a receipt with items and shares.
 pub async fn store(Params(token): Params<String>, request: Request) -> laravel::Result<Response> {
     let context = GroupContext::load(&request, &token).await?;
     let key = idempotency::key(&request)?;
@@ -27,7 +27,7 @@ pub async fn store(Params(token): Params<String>, request: Request) -> laravel::
     .await
 }
 
-/// The receipt with positions, shares and history.
+/// The receipt with items, shares and history.
 pub async fn show(Params((token, id)): Params<(String, String)>, request: Request) -> laravel::Result<Response> {
     let context = GroupContext::load(&request, &token).await?;
 
@@ -44,7 +44,7 @@ pub async fn update(Params((token, id)): Params<(String, String)>, request: Requ
     Ok(json(receipts::get(&context.group, id).await?))
 }
 
-/// Deletes the receipt; it can be restored.
+/// Deletes the receipt. A member can restore it later.
 pub async fn destroy(Params((token, id)): Params<(String, String)>, request: Request) -> laravel::Result<Response> {
     let context = GroupContext::load(&request, &token).await?;
 

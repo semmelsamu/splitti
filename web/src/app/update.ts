@@ -1,5 +1,5 @@
 // The service worker keeps the app on the device. A new version installs next
-// to the running one and waits; the app says so and switches when asked.
+// to the running one and waits. The app tells you and switches when you ask.
 
 import { useSyncExternalStore } from 'react';
 
@@ -38,7 +38,7 @@ export function applyUpdate(): void {
 
 /**
  * Registers the service worker and watches for a new version. Browsers offer
- * service workers only over HTTPS or on localhost; without one Splitti works
+ * service workers only over HTTPS or on localhost. Without one, Splitti works
  * as an ordinary web page.
  */
 export function registerServiceWorker(): void {

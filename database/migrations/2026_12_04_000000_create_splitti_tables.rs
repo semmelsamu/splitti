@@ -1,7 +1,7 @@
 use laravel::db::AnyTransaction;
 
 // Money is whole cents. Timestamps are ISO-8601 text in UTC, calendar dates `YYYY-MM-DD` text.
-// Deleting sets a timestamp; rows stay.
+// Deleting sets a timestamp. The rows stay.
 const TABLES: [&str; 14] = [
     "CREATE TABLE groups (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

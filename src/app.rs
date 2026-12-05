@@ -18,9 +18,9 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_errors(|errors, _| api_error::register(errors))
         .with_middleware(|middleware, _| {
-            // Reached by IP address, by host name and through the proxy; it never builds absolute URLs...
+            // The server is reached by IP address, by host name and through the proxy. It never builds absolute URLs.
             middleware.remove::<TrustHosts>();
-            // The API validates its JSON itself and answers in English...
+            // The API validates its JSON itself and answers in English.
             middleware.remove::<TrimStrings>();
             middleware.remove::<ConvertEmptyStringsToNull>();
         })

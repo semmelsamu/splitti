@@ -1,5 +1,5 @@
-// Milestone 6: the app can be installed, is kept on the device by the service
-// worker, opens without network on every path, and says when a new version waits.
+// Milestone 6: the app installs, and the service worker keeps it on the device.
+// The app opens without network on every path. It tells when a new version waits.
 
 import { expect, type Page, test } from '@playwright/test';
 import { createGroup } from './helpers/api';
@@ -183,7 +183,7 @@ test.describe('without network', () => {
         expect(kept).toContain('/manifest.webmanifest');
         expect(kept.filter((path) => path.startsWith('/api/') || path === '/up')).toEqual([]);
 
-        // Without the server the requests fail; nothing answers in its place.
+        // Without the server the requests fail. Nothing answers in its place.
         await context.setOffline(true);
         const answers = await page.evaluate(async (group) => {
             const outcome: Record<string, string> = {};
@@ -204,7 +204,7 @@ test.describe('without network', () => {
 });
 
 test.describe('new version', () => {
-    test('when a new service worker waits, every screen shows the notice; “Update” reloads with it', async ({
+    test('when a new service worker waits, every screen shows the notice, and “Update” reloads with it', async ({
         page,
     }) => {
         await page.goto('/');
@@ -213,9 +213,9 @@ test.describe('new version', () => {
         const notice = page.getByTestId('update-notice');
         await expect(notice).toHaveCount(0);
 
-        // A new version of the worker arrives while the app is open. The test brings it
-        // in under another address of the same script; for the browser that is a new
-        // worker for the same scope, which installs next to the running one and waits.
+        // A new version of the worker arrives while the app is open. The test loads it
+        // from another address of the same script. For the browser that is a new worker
+        // for the same scope. It installs next to the running one and waits.
         await page.evaluate(() => navigator.serviceWorker.register('/sw.js?v=2'));
         await expect(notice).toBeVisible();
         await expect(notice).toContainText('New version available');

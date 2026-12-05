@@ -283,7 +283,7 @@ test.describe('groups API', () => {
         const second = await put('#1565c0');
         expect(second).not.toBe(first);
 
-        // The address with the old handle is no fixed picture any more; it shows the new one.
+        // The address with the old handle no longer shows a fixed picture. It shows the new one.
         const stale = await request.get(`/api/v1/groups/${token}/image?v=${first}`);
         expect(stale.headers()['cache-control']).toBe('no-cache');
         const { data } = await sharp(await stale.body())
@@ -323,14 +323,14 @@ test.describe('groups API', () => {
         });
         expect(text.status()).toBe(400);
         expect((await text.json()).message).toBe(
-            'The picture could not be read. Please choose a JPEG or PNG photo.',
+            'Splitti cannot read this picture. Please choose a JPEG or PNG picture.',
         );
         const empty = await request.put(`/api/v1/groups/${token}/image`, {
             data: Buffer.alloc(0),
             headers: { 'Content-Type': 'image/jpeg' },
         });
         expect(empty.status()).toBe(400);
-        expect((await empty.json()).message).toBe('No picture was uploaded.');
+        expect((await empty.json()).message).toBe('The request contains no picture.');
         expect(
             (await (await request.get(`/api/v1/groups/${token}`)).json()).group.image,
         ).toBeNull();

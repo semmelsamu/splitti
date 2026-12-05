@@ -70,7 +70,7 @@ fn turns_a_photo_upright_as_the_camera_noted() {
         image_dimensions(&prepared.display).expect("the display image is readable"),
         (20, 40)
     );
-    // The working image is 1000 × 2000; of that, the white lower half is taken for the paper.
+    // The working image is 1000 × 2000. Of that, the white lower half is taken for the paper.
     assert_eq!((prepared.width, prepared.height), (1000, 1000));
 }
 

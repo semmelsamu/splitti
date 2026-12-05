@@ -1,5 +1,5 @@
-// The UI's only way to the server. Every call names the group by its token;
-// the member this device acts as travels in a header for the change log.
+// The UI's only way to the server. Every call names the group by its token.
+// A header carries the member this device acts as, for the change log.
 //
 // Every answer comes fresh from the server. If the server does not answer, the
 // call fails with the "no connection" error. The only thing kept is the last
@@ -42,9 +42,9 @@ export class ApiRequestError extends Error {
 
 interface RequestOptions {
     method?: string;
-    /** JSON body, or a Blob that is sent as it is (a picture). */
+    /** JSON body, or a Blob that goes out as it is (a picture). */
     body?: unknown;
-    /** Group token; adds the acting member's header. */
+    /** Group token. It adds the header of the acting member. */
     token?: string;
     /** The acting member, where it is not the one the device acts as now (queued items). */
     memberId?: number | null;
@@ -60,7 +60,7 @@ export interface SentAs {
     memberId: number | null;
 }
 
-/** In the home network the server answers in milliseconds; this is for networks that swallow requests. */
+/** In the home network the server answers in milliseconds. This limit is for networks that swallow requests. */
 const READ_TIMEOUT_MS = 8000;
 const WRITE_TIMEOUT_MS = 30_000;
 /** The server recognizes one receipt at a time and gives a scan up to three minutes. */
@@ -154,7 +154,7 @@ export const api = {
             token,
         }),
 
-    /** Sets or replaces the picture of the group; the server cuts it to a square. */
+    /** Sets or replaces the picture of the group. The server cuts it to a square. */
     setGroupImage: (token: string, picture: Blob) =>
         request<Answer<'setGroupImage'>>(paths.image(token), {
             method: 'PUT',
@@ -205,7 +205,7 @@ export const api = {
             idempotencyKey: sent.key,
         }),
 
-    /** Sends a photo that was queued on the way; the answer is the recognized draft. */
+    /** Sends a photo that was queued on the way. The answer is the recognized draft. */
     scanQueued: (token: string, photo: Blob, sent: SentAs) =>
         request<Answer<'scanReceipt'>>(paths.scan(token), {
             method: 'POST',
@@ -216,7 +216,7 @@ export const api = {
             timeoutMs: SCAN_TIMEOUT_MS,
         }),
 
-    /** Whether the server still has the picture of a draft; it drops them after a day. */
+    /** Whether the server still has the picture of a draft. The server deletes these pictures after a day. */
     hasDraftImage: async (token: string, imageId: string): Promise<boolean> => {
         try {
             await request<unknown>(paths.scanImage(token, imageId), { token });

@@ -122,7 +122,7 @@ async fn rejects_a_file_that_is_no_picture_with_a_message(_app: Application) {
     assert_eq!(error.status, 400);
     assert_eq!(
         error.message,
-        "The picture could not be read. Please choose a JPEG or PNG photo."
+        "Splitti cannot read this picture. Please choose a JPEG or PNG picture."
     );
 }
 

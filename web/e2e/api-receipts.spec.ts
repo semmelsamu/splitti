@@ -29,9 +29,7 @@ async function save(request: APIRequestContext, group: TestGroup, data = receipt
 }
 
 test.describe('receipts API', () => {
-    test('saves a receipt and returns it with positions, shares and history', async ({
-        request,
-    }) => {
+    test('saves a receipt and returns it with items, shares and history', async ({ request }) => {
         const group = await createGroup(request);
         const id = await save(request, group);
 
@@ -53,7 +51,7 @@ test.describe('receipts API', () => {
             'Sweets',
             'Deposit',
         ]);
-        // Samu: 124,5 + 99,5 + 25 = 249; Karl 124,5; Rosi 99,5 → one odd cent between Karl and Rosi.
+        // Samu: 124,5 + 99,5 + 25 = 249, Karl 124,5, Rosi 99,5 → one odd cent between Karl and Rosi.
         const shares = Object.fromEntries(
             detail.shares.map((share: { memberId: number; cents: number }) => [
                 share.memberId,
@@ -99,7 +97,7 @@ test.describe('receipts API', () => {
         expect(byMember[group.ids.Toni as number]).toBe(-1000);
     });
 
-    test('saves a position without members: nobody bears it, and it moves no balance', async ({
+    test('saves an item without members: nobody bears it, and it moves no balance', async ({
         request,
     }) => {
         const group = await createGroup(request);
@@ -136,7 +134,7 @@ test.describe('receipts API', () => {
         expect(byMember[Toni as number]).toBe(0);
     });
 
-    test('a receipt may consist of positions without members only', async ({ request }) => {
+    test('a receipt may consist of items without members only', async ({ request }) => {
         const group = await createGroup(request);
         const data = receipt(group);
         for (const item of data.items) (item as { memberIds: number[] }).memberIds = [];
@@ -151,9 +149,7 @@ test.describe('receipts API', () => {
         expect(balances.map((b: { cents: number }) => b.cents)).toEqual([0, 0, 0, 0]);
     });
 
-    test('taking everybody off a saved position is a change like any other', async ({
-        request,
-    }) => {
+    test('removing everybody from a saved item is a change like any other', async ({ request }) => {
         const group = await createGroup(request);
         const id = await save(request, group);
         const before = await (
@@ -179,7 +175,7 @@ test.describe('receipts API', () => {
         ).toBe(448);
     });
 
-    test('rejects a position whose members are missing altogether', async ({ request }) => {
+    test('rejects an item whose members are missing altogether', async ({ request }) => {
         const group = await createGroup(request);
         const data = receipt(group);
         delete (data.items[2] as { memberIds?: number[] }).memberIds;
@@ -188,7 +184,7 @@ test.describe('receipts API', () => {
         expect((await response.json()).message).toBe("An item's assignment is missing.");
     });
 
-    test('rejects amounts that are not whole cents, and positions without a price', async ({
+    test('rejects amounts that are not whole cents, and items without a price', async ({
         request,
     }) => {
         const group = await createGroup(request);
@@ -207,7 +203,7 @@ test.describe('receipts API', () => {
         expect((await second.json()).message).toBe('An item has no price yet.');
     });
 
-    test('rejects a receipt without positions and an impossible date', async ({ request }) => {
+    test('rejects a receipt without items and an impossible date', async ({ request }) => {
         const group = await createGroup(request);
         const empty = await request.post(`/api/v1/groups/${group.token}/receipts`, {
             data: receipt(group, { items: [] }),
@@ -228,7 +224,7 @@ test.describe('receipts API', () => {
             data: receipt(group, { paidBy: other.memberId }),
         });
         expect(payer.status()).toBe(400);
-        expect((await payer.json()).message).toBe('Whoever paid is not in the group.');
+        expect((await payer.json()).message).toBe('The payer is not in the group.');
 
         const data = receipt(group);
         (data.items[0] as { memberIds: number[] }).memberIds = [other.memberId];
@@ -263,7 +259,7 @@ test.describe('receipts API', () => {
             'Sweets',
             'Bread',
         ]);
-        // Positions that stayed keep their id.
+        // Items that stayed keep their id.
         expect(after.items[0].id).toBe(before.items[0].id);
 
         const summaries = after.history.map((change: { summary: string }) => change.summary);
@@ -372,7 +368,7 @@ test.describe('receipts API', () => {
         expect(list.receipts).toEqual([]);
     });
 
-    test('does not accept a position id from another receipt', async ({ request }) => {
+    test('does not accept an item id from another receipt', async ({ request }) => {
         const group = await createGroup(request);
         const first = await save(request, group);
         const second = await save(request, group);

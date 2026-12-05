@@ -74,7 +74,7 @@ pub struct CreatedGroup {
 pub struct GroupInfo {
     pub name: String,
     pub created_at: String,
-    /// Handle of the group picture, or null without one; it changes with every new picture.
+    /// Handle of the group picture, or null without one. It changes with every new picture.
     pub image: Option<String>,
 }
 
@@ -93,7 +93,7 @@ pub struct GroupState {
     pub balances: Vec<Balance>,
 }
 
-/// A long random code; the link with this code is the only key to the group.
+/// A long random code. The link with this code is the only key to the group.
 fn new_token() -> String {
     laravel::str::random(32)
 }

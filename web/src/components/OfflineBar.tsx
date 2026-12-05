@@ -7,8 +7,8 @@ const ACTION =
     'inline-flex min-h-11 shrink-0 cursor-pointer items-center border-0 bg-transparent px-2 text-[13px] font-semibold text-warn underline';
 
 /**
- * Says that the server is out of reach, with a way to ask it again and the way
- * into the mode for the time without it. Shown below the title bar of every screen.
+ * Tells that the server is out of reach. It offers a way to ask the server again
+ * and the way into away mode. It shows below the title bar of every screen.
  */
 export function OfflineBar() {
     const offline = useReachability() === 'offline';

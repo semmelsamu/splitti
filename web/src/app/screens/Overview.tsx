@@ -32,9 +32,9 @@ import { useGroup } from '../group';
 import { receiptMeta } from '../members';
 import { invitationLink, shareInvitation } from '../share';
 
-/** How many receipts the overview shows; the rest is one tap away. */
+/** How many receipts the overview shows. The rest is one tap away. */
 const LATEST = 3;
-/** How many receipts with open items it lists; the others are marked under "All receipts". */
+/** How many receipts with open items it lists. "All receipts" marks the others. */
 const OPEN = 5;
 
 export function Overview() {
@@ -64,8 +64,8 @@ export function Overview() {
         };
     }, [group.token, group.revision]);
 
-    // What was queued on the way for this group: photos the server has recognized
-    // wait here until they are split and saved; the rest is still to be sent.
+    // What was queued on the way for this group. Photos that the server recognized
+    // wait here until someone splits and saves them. The rest still waits to be sent.
     const away = useAwayData();
     const sendingId = useSendingId();
     const scans = away?.scans.filter((stored) => stored.token === group.token) ?? [];
@@ -81,9 +81,9 @@ export function Overview() {
         setQueuedError('');
         try {
             let scan = stored.scan;
-            // The server drops the picture of a draft after a day. The photo is still
-            // on the device: recognize it again, under a new key, since the old one
-            // would only answer the draft whose picture is gone.
+            // The server deletes the picture of a draft after a day. The photo is still
+            // on the device, so recognize it again under a new key. The old key would
+            // only return the draft whose picture is gone.
             if (!(await api.hasDraftImage(group.token, scan.imageId))) {
                 scan = await api.scanQueued(group.token, stored.photo, {
                     key: `${stored.id}-${Date.now()}`,
@@ -273,7 +273,7 @@ export function Overview() {
                         </Card>
                         {open.length > OPEN && (
                             <p className="m-0 text-[13px] text-muted">
-                                And {open.length - OPEN} more, marked under “All receipts”.
+                                {open.length - OPEN} more receipts are marked in “All receipts”.
                             </p>
                         )}
                     </section>
@@ -333,8 +333,8 @@ export function Overview() {
             {discarding && (
                 <Dialog title="Discard receipt?" onClose={() => setDiscarding(null)}>
                     <p className="m-0 text-sm text-muted">
-                        The recognized receipt will be deleted from this device. No receipt will be
-                        saved from it.
+                        This device deletes the recognized receipt. Splitti saves no receipt from
+                        it.
                     </p>
                     <Button
                         onClick={() => {
@@ -352,7 +352,7 @@ export function Overview() {
             {showLink && (
                 <Dialog title="Share link" onClose={() => setShowLink(false)}>
                     <p className="m-0 text-sm text-muted">
-                        Whoever has this link can do everything in the group. Only pass it on to
+                        Whoever has this link can do everything in the group. Give it only to
                         members.
                     </p>
                     <p className="m-0 select-all break-all rounded-lg border border-line bg-panel p-3 text-sm">

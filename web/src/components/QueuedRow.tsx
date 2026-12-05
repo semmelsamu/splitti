@@ -25,8 +25,9 @@ function usePhotoUrl(photo: Blob | null): string | null {
 }
 
 /**
- * A photo or an entry that was queued on the way: what it is, whether it waits
- * for the home network or why the server refused it, and what can be done.
+ * A photo or an entry that was queued on the way. The row shows what it is,
+ * whether it waits for the home network or why the server refused it, and what
+ * you can do.
  */
 export function QueuedRow({ item, sending }: { item: Queued; sending: boolean }) {
     const navigate = useNavigate();
@@ -84,8 +85,8 @@ export function QueuedRow({ item, sending }: { item: Queued; sending: boolean })
                 <Dialog title="Discard queued entry?" onClose={() => setDiscarding(false)}>
                     <p className="m-0 text-sm text-muted">
                         {item.kind === 'photo'
-                            ? 'The photo will be deleted from this device and not sent.'
-                            : `The entry “${item.entry.label}” will be deleted from this device and not sent.`}
+                            ? 'This device deletes the photo and does not send it.'
+                            : `This device deletes the entry “${item.entry.label}” and does not send it.`}
                     </p>
                     <Button onClick={() => void removeQueued(item.id)}>Discard</Button>
                     <Button variant="secondary" onClick={() => setDiscarding(false)}>

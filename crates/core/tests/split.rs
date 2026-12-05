@@ -159,7 +159,7 @@ fn returns_nothing_when_nothing_is_assigned() {
 
 #[test]
 fn rounds_once_per_receipt_not_per_position() {
-    // Three positions of one cent shared by three people: one cent each,
+    // Three items of one cent shared by three people: one cent each,
     // not a full cent to the same person three times.
     let items: Vec<SplitItem> = (0..3).map(|_| item(1, &[1, 2, 3])).collect();
     assert_eq!(split(&items, 0), shares(&[(1, 1), (2, 1), (3, 1)]));
@@ -170,13 +170,13 @@ fn hands_out_the_leftover_cent_when_all_remainders_are_equal() {
     let result = split(&[item(100, &[1, 2, 3]), item(100, &[1, 2]), item(1, &[3])], 0);
     assert_eq!(sum_of(&result), 201);
     // Exact: 83,33… / 83,33… / 34,33…: all three have the remainder 1/3 and one
-    // cent is left; with rotation 0 it goes to the first member.
+    // cent is left. With rotation 0 it goes to the first member.
     assert_eq!(result, shares(&[(1, 84), (2, 83), (3, 34)]));
 }
 
 #[test]
 fn gives_the_leftover_cent_to_the_largest_remainder_whoever_is_first_in_turn() {
-    // 1: 0,50; 2: 0,50 + 0,333…; 3: 0,333…; 4: 0,333… → one cent left, member 2
+    // 1: 0,50, 2: 0,50 + 0,333…, 3: 0,333…, 4: 0,333… → one cent left, member 2
     // has the largest remainder (0,833…).
     let items = [item(1, &[1, 2]), item(1, &[2, 3, 4])];
     for rotation in [0, 1, 2, 3] {
@@ -204,7 +204,7 @@ fn rotates_ties_from_receipt_to_receipt() {
 #[test]
 fn spreads_several_leftover_cents_over_different_people() {
     let result = split(&[item(200, &[1, 2, 3])], 1);
-    // 66,67 each; two cents left; the turn starts with member 2.
+    // 66,67 each, two cents left. The turn starts with member 2.
     assert_eq!(result, shares(&[(1, 66), (2, 67), (3, 67)]));
 }
 
@@ -226,9 +226,9 @@ fn is_deterministic() {
 }
 
 /// The original rejected amounts that are not whole cents (`amountCents: 1.5`
-/// throws) and a negative or fractional rotation. `i64` and `u64` rule those
-/// out at compile time; the run-time refusal left in Rust is an amount too
-/// large to calculate with, which must be an error and not a wrong share.
+/// throws) and a negative or fractional rotation. `i64` and `u64` exclude those
+/// at compile time. The only refusal left at run time in Rust is an amount too
+/// large to calculate with. That must be an error and not a wrong share.
 #[test]
 fn rejects_amounts_it_cannot_calculate_with() {
     let huge = [item(i64::MAX, &[1]), item(i64::MAX, &[1])];

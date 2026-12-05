@@ -19,7 +19,7 @@ const file = path.resolve('../docs/api/v1.yaml');
 export const contract = parse(fs.readFileSync(file, 'utf8')) as Document;
 
 const ajv = new Ajv2020({ strict: false, allErrors: true });
-// Formats describe, they are not checked here; dates and timestamps carry a pattern.
+// Formats only describe. This file does not check them. Dates and timestamps carry a pattern.
 for (const format of ['binary', 'uuid']) ajv.addFormat(format, true);
 ajv.addSchema(contract, 'v1');
 
@@ -48,8 +48,9 @@ function pointerPart(part: string): string {
 }
 
 /**
- * Checks an answer of the server against the contract: the status must be one
- * the operation names, and a JSON body must fit the schema given for it.
+ * Checks an answer of the server against the contract:
+ * - The status must be one that the operation names.
+ * - A JSON body must fit the schema of that status.
  */
 export async function expectContract(
     operation: string,

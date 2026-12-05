@@ -1,7 +1,7 @@
 // What the device keeps for the time without the server (IndexedDB, database
-// `splitti`): the last state of each group, what was queued on the way, and
-// the drafts recognized from queued photos. Nothing else is kept: no receipts,
-// no history.
+// `splitti`): the last state of each group, the queued items, and the drafts
+// the server recognized from queued photos. The device keeps nothing else, no
+// receipts and no history.
 
 import { useEffect, useState } from 'react';
 import type { GroupDto, MemberDto, ScanDto } from './api-types';
@@ -15,7 +15,7 @@ export interface StoredState {
     data: GroupDto;
 }
 
-/** A queued photo the server has recognized; waits on the device until it is split and saved. */
+/** A queued photo that the server recognized. It waits on the device until someone splits and saves it. */
 export interface StoredScan {
     /** The id of the queued photo it came from. */
     id: string;
@@ -24,8 +24,8 @@ export interface StoredScan {
     createdAt: string;
     scan: ScanDto;
     /**
-     * The photo itself. The server drops the picture of a draft after a day;
-     * with the photo the draft can be recognized again when it is split later.
+     * The photo itself. The server deletes the picture of a draft after a day.
+     * With the photo, the server can recognize the draft again for a later split.
      */
     photo: Blob;
 }
@@ -71,7 +71,7 @@ function open(): Promise<IDBDatabase> {
         request.onerror = () => reject(request.error);
         request.onblocked = () => reject(new Error('IndexedDB is blocked'));
     });
-    // A failed attempt must not stick: the next call tries again.
+    // A failed attempt must not stay. The next call tries again.
     opening.catch(() => {
         opening = null;
     });
@@ -123,7 +123,7 @@ async function change<T>(
     const db = await open();
     const transaction = db.transaction(stores, 'readwrite');
     const done = finished(transaction);
-    // Awaited below; this only keeps a failure during `work` from being reported twice.
+    // The code below awaits it. This line only stops a second report of a failure during `work`.
     done.catch(() => undefined);
     let value: T;
     try {
@@ -151,7 +151,7 @@ export async function saveState(token: string, data: GroupDto): Promise<void> {
             transaction.objectStore(STATES).put(state);
         });
     } catch {
-        // No storage on this device: the app works, only not on the way.
+        // No storage on this device. The app works, but not in away mode.
     }
 }
 
@@ -178,7 +178,7 @@ export async function loadAway(): Promise<AwayData> {
 
 const NOTHING: AwayData = { states: [], queue: [], scans: [] };
 
-/** What the device keeps, loaded again after every change. Null until the first load. */
+/** What the device keeps. It loads again after every change. Null until the first load. */
 export function useAwayData(): AwayData | null {
     const [data, setData] = useState<AwayData | null>(null);
     useEffect(() => {
@@ -205,7 +205,7 @@ export function useAwayData(): AwayData | null {
 
 // --- the queue ------------------------------------------------------------------
 
-/** What is still to be sent, oldest first. */
+/** The items the app must still send, oldest first. */
 export async function listQueue(): Promise<Queued[]> {
     const db = await open();
     const queue = await result(
@@ -214,10 +214,10 @@ export async function listQueue(): Promise<Queued[]> {
     return queue.sort(byAge);
 }
 
-/** The key the device gives a queued item; the server sees it as `Idempotency-Key`. */
+/** The key the device gives a queued item. The server gets it as `Idempotency-Key`. */
 export function newQueueId(): string {
     if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-    // Pages without HTTPS have no randomUUID; the random source is the same.
+    // Pages without HTTPS have no randomUUID. The random source is the same.
     const bytes = crypto.getRandomValues(new Uint8Array(16));
     return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
@@ -226,11 +226,11 @@ export async function addQueued(item: Queued): Promise<void> {
     await change([QUEUE], (transaction) => {
         transaction.objectStore(QUEUE).add(item);
     });
-    // Ask the browser not to clear this storage when space runs low.
+    // Ask the browser to keep this storage when space is low.
     void navigator.storage?.persist?.().catch(() => false);
 }
 
-/** Changes a queued item. False if it is gone, for example because it was sent meanwhile. */
+/** Changes a queued item. False if the item is gone, for example because the app sent it. */
 export function updateQueued(id: string, patch: QueuedChange): Promise<boolean> {
     return change([QUEUE], async (transaction) => {
         const store = transaction.objectStore(QUEUE);
@@ -252,8 +252,8 @@ export async function removeQueued(id: string): Promise<void> {
 // --- recognized photos ------------------------------------------------------------
 
 /**
- * A queued photo was recognized: its draft is kept and the photo leaves the
- * queue, in one step. Nothing happens if the photo was discarded meanwhile.
+ * The server recognized a queued photo. In one step, the device keeps its draft
+ * and removes the photo from the queue. If someone discarded the photo, nothing happens.
  */
 export function completeScan(id: string, scan: ScanDto): Promise<boolean> {
     return change([QUEUE, SCANS], async (transaction) => {
@@ -273,7 +273,7 @@ export function completeScan(id: string, scan: ScanDto): Promise<boolean> {
     });
 }
 
-/** Replaces the draft of a recognized photo, after it was recognized again. */
+/** Replaces the draft of a recognized photo after the server recognized it again. */
 export async function replaceScan(id: string, scan: ScanDto): Promise<void> {
     await change([SCANS], async (transaction) => {
         const store = transaction.objectStore(SCANS);
@@ -282,7 +282,7 @@ export async function replaceScan(id: string, scan: ScanDto): Promise<void> {
     });
 }
 
-/** The receipt is saved, or the draft was discarded. */
+/** Call this when someone saved the receipt or discarded the draft. */
 export async function removeScan(id: string): Promise<void> {
     await change([SCANS], (transaction) => {
         transaction.objectStore(SCANS).delete(id);
@@ -305,6 +305,6 @@ export async function forgetAway(token: string): Promise<void> {
             }
         });
     } catch {
-        // Nothing was kept.
+        // The device kept nothing.
     }
 }

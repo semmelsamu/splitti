@@ -1,8 +1,8 @@
-// Sends what was queued on the way, while the app is open and the server
-// answers: at the start, when the server comes back, when the app comes to the
-// front, and right after queueing. One item after the other, oldest first,
-// never two runs at once. Every upload carries the key the device gave the
-// item, so sending it again creates nothing twice.
+// Sends the queued items while the app is open and the server answers. A run
+// starts when the app starts, when the server is in reach again, when the app
+// is visible again, and right after queueing. It sends one item after the other,
+// oldest first, and never runs twice at the same time. Every upload carries the
+// key the device gave the item. Thus a second upload creates nothing new.
 
 import { useSyncExternalStore } from 'react';
 import { ApiRequestError, api } from './api';
@@ -29,7 +29,7 @@ export interface Uploaded {
 
 const uploadListeners = new Set<(uploaded: Uploaded) => void>();
 
-/** Calls the listener after a queued item reached the server; the group has changed. */
+/** Calls the listener after a queued item reached the server. The group changed. */
 export function onUploaded(listener: (uploaded: Uploaded) => void): () => void {
     uploadListeners.add(listener);
     return () => uploadListeners.delete(listener);
@@ -49,7 +49,7 @@ function subscribeSending(listener: () => void): () => void {
     return () => sendingListeners.delete(listener);
 }
 
-/** The id of the queued item that is being sent right now, or null. */
+/** The id of the queued item that the app sends now, or null. */
 export function useSendingId(): string | null {
     return useSyncExternalStore(
         subscribeSending,
@@ -60,7 +60,7 @@ export function useSendingId(): string | null {
 
 // --- sending -------------------------------------------------------------------
 
-/** How often the upload of an item broke off although the server was in reach, since the app started. */
+/** How often the upload of an item stopped while the server was in reach, since the app started. */
 const interruptions = new Map<string, number>();
 
 type Outcome = 'done' | 'kept' | 'stop';
@@ -74,12 +74,12 @@ async function send(item: Queued): Promise<Outcome> {
             showNotice(uploadedText(item, formatEuro));
         } else {
             const scan = await api.scanQueued(item.token, item.photo, sent);
-            // The draft is on the device before the photo leaves the queue.
+            // The device keeps the draft before it removes the photo from the queue.
             const kept = await completeScan(item.id, scan);
             if (kept) showNotice(uploadedText({ kind: 'photo', scan }, formatEuro));
         }
     } catch (error) {
-        // Not an answer of the server (the device storage, for example): try again later.
+        // The error did not come from the server (for example, from the device storage). Try again later.
         if (!(error instanceof ApiRequestError)) return 'stop';
         const failure = classifyFailure(error.status);
         if (failure === 'rejected') {
@@ -87,10 +87,10 @@ async function send(item: Queued): Promise<Outcome> {
             return 'kept';
         }
         if (failure === 'server-error') return 'kept';
-        // No answer. If the server is gone, everything waits for its return.
+        // No answer. If the server is gone, all items wait until it is in reach again.
         if (!(await probeServer())) return 'stop';
-        // The server is there, only this upload broke off. Its return starts the
-        // next run, which sends the item again under the same key.
+        // The server is in reach, but this upload stopped. The next run sends the
+        // item again with the same key.
         const count = (interruptions.get(item.id) ?? 0) + 1;
         interruptions.set(item.id, count);
         if (count >= MAX_INTERRUPTIONS) {
@@ -104,7 +104,7 @@ async function send(item: Queued): Promise<Outcome> {
     return 'done';
 }
 
-/** Goes through the queue once. */
+/** Sends the queue once. */
 async function pass(): Promise<void> {
     const tried = new Set<string>();
     for (;;) {
@@ -124,7 +124,7 @@ let again = false;
 
 async function run(): Promise<void> {
     if (running) {
-        // Something was queued or the server came back during the run: go through once more.
+        // During the run, someone queued an item or the server was in reach again. Do one more pass.
         again = true;
         return;
     }
@@ -135,14 +135,14 @@ async function run(): Promise<void> {
             await pass();
         } while (again);
     } catch {
-        // The device storage failed; the next occasion tries again.
+        // The device storage failed. The next run tries again.
     } finally {
         running = false;
         setSending(null);
     }
 }
 
-/** Sends the queue if the server is in reach; otherwise asks the server for a sign of life. */
+/** Sends the queue if the server is in reach. If not, it checks whether the server answers. */
 export function requestSync(): void {
     if (reachability() === 'online') void run();
     // The answer of the probe starts the run (see startAwaySync).
@@ -155,7 +155,7 @@ export async function retryQueued(id: string): Promise<void> {
     requestSync();
 }
 
-/** Keeps the queue going for as long as the app is open. */
+/** Sends the queue again and again while the app is open. */
 export function startAwaySync(): () => void {
     const reached = () => {
         if (reachability() === 'online') void run();

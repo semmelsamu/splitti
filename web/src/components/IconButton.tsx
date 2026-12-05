@@ -1,4 +1,4 @@
-// A square button with only an icon; touch target 44 px.
+// A square button with only an icon. The touch target is 44 px.
 
 import type { ButtonHTMLAttributes } from 'react';
 

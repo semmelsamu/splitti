@@ -1,5 +1,5 @@
-// "Queue photo": a photo of a receipt from the camera or the gallery is kept
-// on the device. Nothing is recognized on the way; the server does that when
+// "Queue photo": the device keeps a photo of a receipt from the camera or the
+// gallery. The device recognizes nothing. The server recognizes the photo when
 // the app is open in the home network again.
 
 import { CameraIcon, ImageIcon } from 'lucide-react';
@@ -95,8 +95,8 @@ export function AwayPhoto() {
                         role="status"
                         className="m-0 rounded-lg bg-warn-bg px-3 py-2 text-sm font-semibold text-warn"
                     >
-                        No connection to the server. Your photo is here; queue it and it will be
-                        recognized on your home network.
+                        No connection to the server. Your photo is still here. Queue it, and the
+                        server recognizes it when you are on your home network.
                     </p>
                 )}
                 <p className="m-0 text-sm text-muted">
@@ -140,9 +140,9 @@ export function AwayPhoto() {
                     Photograph the receipt upright and in full, from the first item to the total.
                 </p>
                 <Hint>
-                    The photo stays on this device. The receipt is only recognized once you open
-                    Splitti on your home network again; then it shows up in the group under “Queued
-                    receipts”.
+                    The photo stays on this device. The server recognizes the receipt only when you
+                    open Splitti on your home network again. Then the receipt appears in the group
+                    under “Queued receipts”.
                 </Hint>
             </div>
             <input

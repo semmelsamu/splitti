@@ -1,19 +1,19 @@
 import { useState } from 'react';
 
 interface GroupAvatarProps {
-    /** Name of the group; its first letter stands in when there is no picture. */
+    /** Name of the group. Its first letter replaces a missing picture. */
     name: string;
     /** Address of the picture, or null without one. */
     src: string | null;
     /** Edge in pixels. */
     size?: number;
-    /** Text for screen readers; empty where the name stands next to the picture anyway. */
+    /** Text for screen readers. Empty where the name stands next to the picture anyway. */
     alt?: string;
 }
 
 /** The picture of a group in a circle. Without one: the first letter of its name. */
 export function GroupAvatar({ name, src, size = 40, alt = '' }: GroupAvatarProps) {
-    /** The address that failed to load; a new picture gets a new chance. */
+    /** The address that failed to load. A new picture gets a new chance. */
     const [failed, setFailed] = useState<string | null>(null);
     if (src && failed !== src) {
         return (

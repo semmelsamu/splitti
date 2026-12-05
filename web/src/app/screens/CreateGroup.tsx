@@ -62,7 +62,7 @@ export function CreateGroup() {
             footer={
                 <>
                     <Hint>
-                        The group opens next; share the invite link there with “Share link”.
+                        The group opens next. Share the invite link there with “Share link”.
                     </Hint>
                     <Button
                         type="submit"
@@ -89,7 +89,7 @@ export function CreateGroup() {
                     onChange={setOwnName}
                     maxLength={40}
                     autoComplete="given-name"
-                    hint="This device will be assigned to you."
+                    hint="Splitti assigns this device to you."
                 />
                 <div className="flex flex-col gap-1.5">
                     <div className="text-[13px] font-semibold text-muted">Other members</div>

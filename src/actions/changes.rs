@@ -18,7 +18,7 @@ pub struct Change {
     pub summary: String,
 }
 
-/// Adds a line. `summary` is an English sentence without subject; the app puts the member in front.
+/// Adds a line. `summary` is an English sentence without a subject. The app puts the member's name in front.
 pub async fn log(
     group_id: i64,
     member_id: Option<i64>,

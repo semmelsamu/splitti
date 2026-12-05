@@ -1,9 +1,9 @@
 //! The whole recognition on the three real photos. Needs the `tesseract` program
-//! (set `TESSERACT_BIN` if it is not on the search path); the language model
+//! (set `TESSERACT_BIN` if it is not on the search path). The language model
 //! comes from `tessdata/` in the repo (or from `TESSDATA_DIR`).
 //!
 //! What is asserted is what matters for splitting costs and what proved stable:
-//! amounts, total, date. Exact names are not asserted letter by letter; the
+//! amounts, total, date. Exact names are not asserted letter by letter. The
 //! detailed result per line is in docs/OCR-REPORT-0.3.md.
 
 use std::path::{Path, PathBuf};

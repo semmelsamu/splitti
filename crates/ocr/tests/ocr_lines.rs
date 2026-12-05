@@ -57,8 +57,8 @@ fn orders_the_lines_from_top_to_bottom_regardless_of_input_order() {
 
 #[test]
 fn follows_the_tilt_of_the_page_the_right_column_sits_lower_on_a_falling_line() {
-    // Lines fall 5 px per 100 px; the price is 40 px lower than the name of its line
-    // and thereby closer to the name of the next line (pitch 50 px).
+    // Lines fall 5 px per 100 px. The price is 40 px lower than the name of its line.
+    // So it is closer to the name of the next line (pitch 50 px).
     let slope = 0.05;
     let lines = texts_with_slope(
         &[

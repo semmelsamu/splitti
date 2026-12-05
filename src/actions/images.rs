@@ -1,4 +1,4 @@
-//! Images on disk: receipt photos and group pictures. A scan first stores a draft image; saving
+//! Images on disk: receipt photos and group pictures. A scan first stores a draft image. Saving
 //! the receipt moves it to the group's image folder, where the group picture lives too.
 //! Everything is below the data directory, in a folder per group, so one group can never reach
 //! the images of another.
@@ -29,7 +29,7 @@ const SMALL_WIDTH: u32 = 160;
 const DRAFT_LIFETIME: Duration = Duration::from_secs(24 * 60 * 60);
 
 pub fn unreadable_image() -> ApiError {
-    ApiError::invalid("The picture could not be read. Please choose a JPEG or PNG photo.")
+    ApiError::invalid("Splitti cannot read this picture. Please choose a JPEG or PNG picture.")
 }
 
 fn data_dir() -> PathBuf {
@@ -48,7 +48,7 @@ pub fn uploaded_image(request: &Request) -> ApiResult<Vec<u8>> {
         .map(|content| content.as_ref().to_vec())
         .unwrap_or_default();
     if image.is_empty() {
-        return Err(ApiError::invalid("No picture was uploaded."));
+        return Err(ApiError::invalid("The request contains no picture."));
     }
     if image.len() > MAX_UPLOAD_BYTES {
         return Err(ApiError::new(
@@ -191,7 +191,7 @@ fn is_image_id(image_id: &str) -> bool {
 }
 
 fn draft_path(group_id: i64, image_id: &str) -> ApiResult<String> {
-    // The id is a UUID made here; anything else never touches the file system.
+    // The id is a UUID made here. Anything else never touches the file system.
     if !is_image_id(image_id) {
         return Err(ApiError::new(404, "not_found", "This receipt photo does not exist."));
     }
@@ -221,7 +221,7 @@ pub fn adopt_draft(group_id: i64, image_id: &str) -> laravel::Result<String> {
         return Err(ApiError::new(
             404,
             "not_found",
-            "The receipt photo is gone. Please scan the receipt again.",
+            "This receipt photo no longer exists. Please scan the receipt again.",
         )
         .into());
     }

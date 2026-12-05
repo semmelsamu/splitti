@@ -128,7 +128,7 @@ describe('texts', () => {
             'Receipt recognized: Kaufland · 11,63 €',
         );
         expect(uploadedText({ kind: 'photo', scan: scan([]) }, formatEuro)).toBe(
-            'Receipt uploaded, nothing recognized',
+            'Receipt uploaded. Nothing recognized.',
         );
     });
 

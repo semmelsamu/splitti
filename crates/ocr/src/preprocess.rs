@@ -6,7 +6,7 @@
 //!   4. Convert to grayscale and even out shadows and creases.
 //!   5. Mark where there is print (the "ink mask" used to find the text lines).
 //!
-//! Steps 3 to 5 go beyond the minimum in the plan; they are what makes crumpled
+//! Steps 3 to 5 go beyond the minimum in the plan. They make crumpled
 //! receipts on a wooden table readable (see docs/DECISIONS.md).
 //!
 //! The numbers of this file were tuned on images scaled by libvips (the engine
@@ -24,7 +24,7 @@ use crate::scale::{blur, enlarge};
 
 /// Target for the long side of the image, in pixels.
 const LONG_SIDE: u32 = 2000;
-/// The paper search works on a reduced image; this is the reduction factor.
+/// The paper search works on a reduced image. This is the reduction factor.
 const MASK_SCALE: usize = 8;
 /// Rows of the reduced image, up and down, that vote on where the paper edge is.
 const EDGE_WINDOW: usize = 6;
@@ -118,7 +118,7 @@ pub fn prepare_image(input: &[u8]) -> Result<PreparedImage, OcrError> {
     let long_side = source_width.max(source_height);
     let (width, height) = working_size(source_width, source_height);
 
-    // The display image is never enlarged; the working image always has the full size.
+    // The display image is never enlarged. The working image always has the full size.
     let (display, working) = match long_side.cmp(&LONG_SIDE) {
         std::cmp::Ordering::Greater => {
             let reduced = imageops::resize(&upright, width, height, imageops::FilterType::Lanczos3);
@@ -159,7 +159,7 @@ pub fn prepare_image(input: &[u8]) -> Result<PreparedImage, OcrError> {
         |paper| paper.area,
     );
 
-    // Grayscale cut-out; everything outside the paper becomes white.
+    // Grayscale cut-out. Everything outside the paper becomes white.
     let mut cut = vec![0_u8; area.width * area.height];
     for y in 0..area.height {
         let source_y = area.top + y;
@@ -222,10 +222,10 @@ impl Paper {
 }
 
 /// Finds the receipt: the largest bright, colorless area of the photo.
-/// White paper is bright in all three color channels and they are close together;
-/// a wooden table is strong in red and weak in blue, a dark cloth is weak in all.
+/// White paper is bright in all three color channels, and they are close together.
+/// A wooden table is strong in red and weak in blue. A dark cloth is weak in all.
 /// "Whiteness" is therefore the smallest channel minus the spread of the channels.
-/// Returns `None` if no plausible paper is found; then the whole image is used.
+/// Returns `None` if no plausible paper is found. Then the whole image is used.
 fn find_paper(rgb: &[u8], width: usize, height: usize) -> Option<Paper> {
     let w = width / MASK_SCALE;
     let h = height / MASK_SCALE;
@@ -254,11 +254,11 @@ fn find_paper(rgb: &[u8], width: usize, height: usize) -> Option<Paper> {
     let white: Vec<bool> = small.iter().map(|&value| value > threshold).collect();
 
     // Shrinking the white area by one cell cuts thin bridges to other bright things
-    // on the table; the paper itself is grown back afterwards.
+    // on the table. The paper itself grows back afterwards.
     let core = largest_component(&erode(&white, w, h), w, h)?;
     let component = dilate(&core, w, h);
 
-    // Per row, the paper spans from its leftmost to its rightmost white cell; this
+    // Per row, the paper spans from its leftmost to its rightmost white cell. This
     // fills the holes that text and dark creases leave in the white area.
     let mut row_span: Vec<Option<(usize, usize)>> = vec![None; h];
     let (mut min_x, mut max_x, mut min_y, mut max_y) = (w, 0, h, 0);
@@ -296,7 +296,7 @@ fn find_paper(rgb: &[u8], width: usize, height: usize) -> Option<Paper> {
 
     // A dark crease that reaches the paper edge dents the white area. The edge of
     // each row is therefore taken from the rows around it (about 50 px up and
-    // down), ignoring the quarter of them that reaches least far.
+    // down). The quarter of them that reaches least far is ignored.
     let rows = (0..h)
         .map(|y| {
             if y < min_y || y > max_y {
@@ -388,7 +388,7 @@ fn otsu_threshold(values: &[u8]) -> u8 {
     best as u8
 }
 
-/// Keeps the largest 4-connected group of set cells; the first one wins among equals.
+/// Keeps the largest 4-connected group of set cells. Among equals, the first one wins.
 fn largest_component(mask: &[bool], w: usize, h: usize) -> Option<Vec<bool>> {
     let mut labels = vec![0_u32; w * h];
     let mut stack: Vec<usize> = Vec::new();
@@ -433,8 +433,8 @@ fn largest_component(mask: &[bool], w: usize, h: usize) -> Option<Vec<bool>> {
 /// Evens out shadows and creases and marks the print.
 ///
 /// Every pixel is divided by the brightness of the paper around it: the brightest
-/// value per cell (text is darker than paper), widened and blurred. In the result
-/// 255 is paper; creases stay close to it, print is much darker. How dark the
+/// value per cell (text is darker than paper), widened and blurred. In the result,
+/// 255 is paper. Creases stay close to it, and print is much darker. How dark the
 /// print is varies (shadow, glare, fading), so the threshold for "this is print"
 /// follows the darkest value in the neighborhood.
 fn even_out_shading(cut: &[u8], width: usize, height: usize) -> (Vec<u8>, Vec<u8>) {
@@ -450,7 +450,7 @@ fn even_out_shading(cut: &[u8], width: usize, height: usize) -> (Vec<u8>, Vec<u8
         }
     }
 
-    // A cell that lies entirely inside a fat letter has no paper in it; take the
+    // A cell that lies entirely inside a fat letter has no paper in it. Take the
     // brightest of the neighboring cells as well.
     let paper = upscale(&windowed(&cell_max, w, h, 1, u8::max), w, h, width, height);
 
@@ -469,8 +469,8 @@ fn even_out_shading(cut: &[u8], width: usize, height: usize) -> (Vec<u8>, Vec<u8
     let darkest = upscale(&windowed(&cell_min, w, h, 2, u8::min), w, h, width, height);
 
     // Print: clearly darker than the paper and close to the darkest value around.
-    // The bounds keep plain creases (lighter than 65 % of the paper) out, and
-    // keep faint print (up to 45 %) in even next to very black print.
+    // The bounds keep plain creases (lighter than 65 % of the paper) out. They
+    // keep faint print (up to 45 %) in, even next to very black print.
     let ink = gray
         .iter()
         .zip(&darkest)

@@ -1,6 +1,6 @@
 # Template for the compose.yaml in the repo root.
-# Image build, port and data folder may be adjusted;
-# the commented-out network block must stay in this form.
+# You can change image build, port and data folder.
+# The commented network block must stay in this form.
 
 services:
   splitti:

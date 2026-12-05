@@ -148,7 +148,7 @@ test.describe('scan API', () => {
             headers: { 'Content-Type': 'image/jpeg' },
         });
         expect(response.status()).toBe(400);
-        expect((await response.json()).message).toContain('could not be read');
+        expect((await response.json()).message).toContain('cannot read this picture');
     });
 
     test('opens an empty draft with the image when nothing is recognized', async ({ request }) => {

@@ -1,5 +1,5 @@
 // Screen 8: look at a receipt (wireframe receipt-detail.html): the photo, the
-// positions with who shares them, what each person bears, and who changed what.
+// items with the people who share them, the share of each person, and who changed what.
 
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -34,7 +34,7 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
         }
     }, [group.token, receiptId]);
 
-    // Loaded again whenever the group is, for example when the server is back.
+    // The screen loads the receipt again each time the group loads, for example when the server is back.
     // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the signal to load again
     useEffect(() => {
         void load();
@@ -85,7 +85,7 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
         }
     };
 
-    /** Positions nobody is selected for: part of the total, but of nobody's share. */
+    /** Items that nobody shares: they are part of the total, but of nobody's share. */
     const unassignedCents = receipt.items.reduce(
         (sum, item) => (item.memberIds.length === 0 ? sum + item.amountCents : sum),
         0,
@@ -153,7 +153,8 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
                 <ErrorNote>{error}</ErrorNote>
                 {receipt.items.length === 0 && (
                     <p className="m-0 text-sm text-muted">
-                        Nothing was recognized on the photo. Use "Edit" to enter the items by hand.
+                        The server recognized nothing on the photo. Use "Edit" to enter the items by
+                        hand.
                     </p>
                 )}
 

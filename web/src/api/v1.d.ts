@@ -13,7 +13,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create a group with name, your own name and members; returns the link code */
+        /** Create a group with name, your own name and members. Returns the link code */
         post: operations["createGroup"];
         delete?: never;
         options?: never;
@@ -54,7 +54,7 @@ export interface paths {
         };
         /** Group image, a square JPEG */
         get: operations["getGroupImage"];
-        /** Set or replace the group image; the image itself is the request body */
+        /** Set or replace the group image. The request body is the image itself */
         put: operations["setGroupImage"];
         post?: never;
         /** Remove the group image */
@@ -68,7 +68,7 @@ export interface paths {
         parameters: {
             query?: never;
             header?: {
-                /** @description The acting member for the change history. A member of another group is ignored. */
+                /** @description The acting member for the change history. The server ignores a member of another group. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
@@ -91,7 +91,7 @@ export interface paths {
         parameters: {
             query?: never;
             header?: {
-                /** @description The acting member for the change history. A member of another group is ignored. */
+                /** @description The acting member for the change history. The server ignores a member of another group. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
@@ -123,7 +123,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upload a receipt image; returns recognized items as a draft, does not save a receipt yet */
+        /** Upload a receipt image. Returns recognized items as a draft and does not save a receipt yet */
         post: operations["scanReceipt"];
         delete?: never;
         options?: never;
@@ -200,7 +200,7 @@ export interface paths {
         parameters: {
             query?: never;
             header?: {
-                /** @description The acting member for the change history. A member of another group is ignored. */
+                /** @description The acting member for the change history. The server ignores a member of another group. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
@@ -285,7 +285,7 @@ export interface paths {
         parameters: {
             query?: never;
             header?: {
-                /** @description The acting member for the change history. A member of another group is ignored. */
+                /** @description The acting member for the change history. The server ignores a member of another group. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
@@ -342,7 +342,7 @@ export interface components {
         CreatedId: {
             id: number;
         };
-        /** @description Trimmed; not empty, at most 40 characters. */
+        /** @description Trimmed, not empty, at most 40 characters. */
         Name: string;
         /** @description Calendar date `YYYY-MM-DD`. */
         Date: string;
@@ -395,11 +395,11 @@ export interface components {
         ItemKind: "item" | "deposit" | "discount";
         /** @enum {string} */
         ReceiptSource: "scan" | "manual";
-        /** @description A draft; apart from the image nothing is saved yet. */
+        /** @description A draft. The server saved only the image yet. */
         Scan: {
-            /** @description ID of the uploaded image; passed along when saving the receipt. */
+            /** @description ID of the uploaded image. The app sends it when it saves the receipt. */
             imageId: string;
-            /** @description False if nothing usable was recognized; the receipt then starts empty, with the image. */
+            /** @description False if the server recognized nothing usable. Then the receipt starts empty, with the image. */
             usable: boolean;
             merchant: string;
             date: components["schemas"]["Date"] | null;
@@ -410,15 +410,15 @@ export interface components {
             label: string;
             amountCents: number;
             kind: components["schemas"]["ItemKind"];
-            /** @description The line was not fully readable; the interface asks for a check. */
+            /** @description The line was not fully readable. The interface asks for a check. */
             needsReview: boolean;
         };
         ItemInput: {
-            /** @description ID of the existing item when changing a receipt; missing for new ones. */
+            /** @description ID of the existing item when you change a receipt. Missing for new items. */
             id?: number;
-            /** @description Trimmed; not empty, at most 80 characters. */
+            /** @description Trimmed, not empty, at most 80 characters. */
             label: string;
-            /** @description Not zero; between −10 000 000 and 10 000 000. */
+            /** @description Not zero, between −10 000 000 and 10 000 000. */
             amountCents: number;
             kind: components["schemas"]["ItemKind"];
             /** @description Who bears the item in equal parts. Empty means nobody bears it. */
@@ -427,11 +427,11 @@ export interface components {
         ReceiptInput: {
             paidBy: number;
             date: components["schemas"]["Date"];
-            /** @description Trimmed; not empty, at most 60 characters. */
+            /** @description Trimmed, not empty, at most 60 characters. */
             merchant: string;
             source: components["schemas"]["ReceiptSource"];
             detectedTotalCents?: number | null;
-            /** @description From `Scan`; only when creating a scanned receipt. */
+            /** @description From `Scan`. Only when you create a scanned receipt. */
             imageId?: string | null;
             items: components["schemas"]["ItemInput"][];
         };
@@ -465,7 +465,7 @@ export interface components {
         };
         Change: {
             id: number;
-            /** @description Who made the change; null if unknown. */
+            /** @description Who made the change. Null if unknown. */
             memberId: number | null;
             at: components["schemas"]["Timestamp"];
             /** @enum {string} */
@@ -509,7 +509,7 @@ export interface components {
         };
     };
     responses: {
-        /** @description The request was rejected. */
+        /** @description The server rejected the request. */
         Error: {
             headers: {
                 [name: string]: unknown;
@@ -523,7 +523,7 @@ export interface components {
         /** @description The group's link code. */
         Token: string;
         Id: number;
-        /** @description The acting member for the change history. A member of another group is ignored. */
+        /** @description The acting member for the change history. The server ignores a member of another group. */
         Member: number;
         /** @description Key the device assigns when queuing (at most 200 printable ASCII characters). */
         IdempotencyKey: string;
@@ -547,7 +547,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The group has been created. */
+            /** @description The server created the group. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -587,7 +587,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The acting member for the change history. A member of another group is ignored. */
+                /** @description The acting member for the change history. The server ignores a member of another group. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
@@ -620,7 +620,7 @@ export interface operations {
     getGroupImage: {
         parameters: {
             query?: {
-                /** @description The ID from `group.image`; with it the browser may keep the image forever. */
+                /** @description The ID from `group.image`. With it, the browser may keep the image forever. */
                 v?: string;
             };
             header?: never;
@@ -648,7 +648,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The acting member for the change history. A member of another group is ignored. */
+                /** @description The acting member for the change history. The server ignores a member of another group. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
@@ -681,7 +681,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The acting member for the change history. A member of another group is ignored. */
+                /** @description The acting member for the change history. The server ignores a member of another group. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
@@ -708,7 +708,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The acting member for the change history. A member of another group is ignored. */
+                /** @description The acting member for the change history. The server ignores a member of another group. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
@@ -744,7 +744,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The acting member for the change history. A member of another group is ignored. */
+                /** @description The acting member for the change history. The server ignores a member of another group. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
@@ -760,7 +760,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The member after the change; `null` if it had no entries and was deleted completely. */
+            /** @description The member after the change. `null` if it had no entries and the server deleted it completely. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -864,7 +864,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The acting member for the change history. A member of another group is ignored. */
+                /** @description The acting member for the change history. The server ignores a member of another group. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
                 /** @description Key the device assigns when queuing (at most 200 printable ASCII characters). */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -881,7 +881,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The receipt has been saved. */
+            /** @description The server saved the receipt. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -923,7 +923,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The acting member for the change history. A member of another group is ignored. */
+                /** @description The acting member for the change history. The server ignores a member of another group. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
@@ -957,7 +957,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The acting member for the change history. A member of another group is ignored. */
+                /** @description The acting member for the change history. The server ignores a member of another group. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
@@ -985,7 +985,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The acting member for the change history. A member of another group is ignored. */
+                /** @description The acting member for the change history. The server ignores a member of another group. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
@@ -997,7 +997,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The receipt counts again; the answer is the receipt. */
+            /** @description The receipt counts again. The answer is the receipt. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1067,7 +1067,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The acting member for the change history. A member of another group is ignored. */
+                /** @description The acting member for the change history. The server ignores a member of another group. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
                 /** @description Key the device assigns when queuing (at most 200 printable ASCII characters). */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -1084,7 +1084,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The payment has been recorded. */
+            /** @description The server recorded the payment. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -1101,7 +1101,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The acting member for the change history. A member of another group is ignored. */
+                /** @description The acting member for the change history. The server ignores a member of another group. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {

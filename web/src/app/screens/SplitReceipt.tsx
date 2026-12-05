@@ -1,6 +1,6 @@
-// Screen 6, the heart of the app: assign the positions of a receipt to people
-// (wireframe split-receipt.html). Used for a fresh scan, for a manual
-// receipt with positions, and for changing a saved receipt.
+// Screen 6, the heart of the app: assign the items of a receipt to people
+// (wireframe split-receipt.html). The app uses it for a new scan, for a manual
+// receipt with items, and to change a saved receipt.
 
 import { ChevronDownIcon, PencilIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -42,7 +42,7 @@ import { useGroup } from '../group';
 import { selectableMembers } from '../members';
 
 interface Props {
-    /** Id of the saved receipt to change; without it the new receipt in progress is shown. */
+    /** Id of the saved receipt to change. Without it, the screen shows the new receipt in progress. */
     receiptId?: number;
 }
 
@@ -112,7 +112,7 @@ export function SplitReceipt({ receiptId }: Props) {
             changed={
                 editing
                     ? JSON.stringify(toReceiptInput(draft)) !== original
-                    : // A new receipt has something to lose once it has a position or a photo.
+                    : // A new receipt has something to lose when it has an item or a photo.
                       draft.items.length > 0 || draft.imageId !== null
             }
         />
@@ -131,7 +131,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
     const navigate = useNavigate();
     const group = useGroup();
     const editing = draft.receiptId !== null;
-    /** The second view of the manual entry: it can switch back to the single amount. */
+    /** The second view of the manual entry: it can return to the single amount. */
     const manual = isNewManualDraft(draft);
     const status = draftStatus(draft);
 
@@ -141,9 +141,9 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
     const [choosingPayer, setChoosingPayer] = useState(false);
     const [editingHead, setEditingHead] = useState(false);
     const [leaving, setLeaving] = useState(false);
-    /** Asking whether to save although positions have nobody. */
+    /** True while the dialog asks whether to save items that nobody shares. */
     const [confirmingOpen, setConfirmingOpen] = useState(false);
-    /** Keys of the marked positions while several are assigned at once; null = mode off. */
+    /** Keys of the marked items while the user assigns several at once. null means the mode is off. */
     const [marked, setMarked] = useState<Set<string> | null>(null);
 
     const allSelected = useMemo(
@@ -159,7 +159,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
         });
     };
 
-    /** Drops the new receipt in progress, with the other view of a manual entry. */
+    /** Deletes the new receipt in progress, together with the other view of a manual entry. */
     const forget = () => {
         if (manual) clearManualEntry(group.token);
         clearDraft(group.token);
@@ -191,13 +191,13 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
         navigate(backPath, { replace: true });
     };
 
-    /** Back to the single amount. The positions stay; name, date and payer go along. */
+    /** Returns to the single amount. The items stay. The single amount takes name, date and payer. */
     const toAmountView = () => {
         const form = loadManualForm(group.token);
         storeManualForm(group.token, {
             amount: form?.amount ?? '',
             memberIds: form?.memberIds ?? [],
-            // "Receipt" is only the stand-in for a name that was never typed.
+            // "Receipt" only replaces a name that nobody typed.
             label: draft.merchant === DEFAULT_MERCHANT ? (form?.label ?? '') : draft.merchant,
             date: draft.date || todayIso(),
             paidBy: draft.paidBy,
@@ -215,14 +215,14 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
     const countText =
         draft.recognized !== null
             ? draft.recognized === 0
-                ? 'Nothing recognized – enter the items by hand'
+                ? 'Nothing recognized. Enter the items by hand'
                 : `${draft.recognized} ${draft.recognized === 1 ? 'item' : 'items'} recognized`
-            : // A photo that waited on a device and on which nothing was recognized.
+            : // A photo that waited on a device, and the server recognized nothing on it.
               draft.items.length === 0 && draft.source === 'scan'
-              ? 'Nothing recognized – enter the items by hand'
+              ? 'Nothing recognized. Enter the items by hand'
               : `${draft.items.length} ${draft.items.length === 1 ? 'item' : 'items'}`;
 
-    // --- several positions at once ---------------------------------------------
+    // --- several items at once -------------------------------------------------
     const markedItems = marked ? draft.items.filter((item) => marked.has(item.key)) : [];
     const toggleMarked = (key: string) => {
         if (!marked) return;
@@ -231,7 +231,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
         else next.add(key);
         setMarked(next);
     };
-    /** A member is "on" for the marked positions if all of them have it. */
+    /** A member is "on" for the marked items if all of them have it. */
     const onForAllMarked = (memberId: number) =>
         markedItems.length > 0 && markedItems.every((item) => item.memberIds.includes(memberId));
     const assignToMarked = (memberIds: number[], add: boolean) => {
@@ -297,7 +297,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                                 <br />
                                 <strong>{group.label(draft.paidBy)}</strong>
                             </span>
-                            {/* Tells that a choice opens. */}
+                            {/* Shows that a choice opens. */}
                             <ChevronDownIcon size={16} className="shrink-0 text-muted" />
                         </button>
                     </div>
@@ -398,7 +398,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                     <ErrorNote>{error}</ErrorNote>
                     <Button
                         disabled={busy || !status.canSave}
-                        // Positions without anyone are allowed, but not without a word.
+                        // Items without a person are allowed, but the app asks first.
                         onClick={() =>
                             status.unassigned > 0 ? setConfirmingOpen(true) : void save()
                         }
@@ -489,7 +489,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                                 label,
                                 amountCents,
                                 kind: kindFor(label, amountCents),
-                                // Whoever corrected the line has checked it.
+                                // The person who corrected the line checked it.
                                 needsReview: false,
                             });
                         }
@@ -556,8 +556,8 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                 >
                     <p className="m-0 text-sm text-muted">
                         {editing
-                            ? 'Your changes to this receipt will be lost.'
-                            : 'The receipt is not saved yet. Its items and assignments will be lost.'}
+                            ? 'You lose your changes to this receipt.'
+                            : 'The receipt is not saved yet. You lose its items and assignments.'}
                     </p>
                     <Button onClick={leave}>Discard</Button>
                     <Button variant="secondary" onClick={() => setLeaving(false)}>
@@ -577,7 +577,7 @@ function Badge({ children }: { children: string }) {
     );
 }
 
-/** Correct, add or delete a position: name and price can be overwritten. */
+/** Correct, add or delete an item. The user can overwrite name and price. */
 function ItemDialog({
     item,
     onSave,
@@ -600,7 +600,7 @@ function ItemDialog({
         if (label.trim() === '') {
             setError('The description is missing.');
         } else if (amountCents === null) {
-            setError('The price is not an amount, for example 2,49.');
+            setError('The price is not a valid amount. Enter an amount, for example 2,49.');
         } else if (amountCents === 0) {
             setError('The price cannot be 0,00.');
         } else {
@@ -624,7 +624,7 @@ function ItemDialog({
                     onChange={setPrice}
                     inputMode="decimal"
                     autoComplete="off"
-                    hint="With a minus for deductions, for example -0,25 for a returned deposit."
+                    hint="Use a minus for deductions, for example -0,25 for a returned deposit."
                 />
                 <ErrorNote>{error}</ErrorNote>
                 <Button type="submit">Apply</Button>

@@ -12,7 +12,7 @@ export interface KnownGroup {
     image?: string | null;
     /** The member this device acts as, or null until someone picks one. */
     memberId: number | null;
-    /** ISO timestamp of the last visit; the start screen lists recent groups first. */
+    /** ISO timestamp of the last visit. The start screen lists recent groups first. */
     openedAt: string;
 }
 

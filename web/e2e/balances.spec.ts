@@ -94,14 +94,14 @@ test.describe('Balances and settling up', () => {
         expect(cents.get(group.ids.Toni as number)).toBe(-1250);
         expect([...cents.values()].reduce((a, b) => a + b, 0)).toBe(0);
 
-        // The start screen shows the own balance.
+        // The start screen shows your own balance.
         await page.goto('/');
         await expect(page.getByRole('button', { name: /WG/ })).toContainText(
             '4 members · you get 1,67 €',
         );
     });
 
-    test('the payment shows up in the history and can be deleted there', async ({
+    test('the payment appears in the history, and the user can delete it there', async ({
         page,
         request,
     }) => {
@@ -191,7 +191,7 @@ test.describe('Balances and settling up', () => {
         await dialog.getByLabel('To').selectOption({ label: 'You' });
         await dialog.getByLabel('Amount in €').fill('nothing');
         await dialog.getByRole('button', { name: 'Record payment' }).click();
-        await expect(dialog.getByRole('alert')).toContainText('not an amount above zero');
+        await expect(dialog.getByRole('alert')).toContainText('Enter an amount above zero');
 
         await dialog.getByLabel('Amount in €').fill('4,00');
         await dialog.getByLabel('Date').fill('2026-11-11');
@@ -242,7 +242,7 @@ test.describe('Balances and settling up', () => {
         await page.getByRole('button', { name: 'Settle up' }).click();
         await expect(page.getByRole('main')).toContainText('Rosi pays you');
 
-        // For new entries she can no longer be selected.
+        // Nobody can select her for new entries.
         await page.getByRole('button', { name: 'Back' }).click();
         await page.getByRole('button', { name: 'Manual', exact: true }).click();
         const chips = page.getByRole('group', { name: 'Split between' });

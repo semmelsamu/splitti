@@ -1,5 +1,5 @@
-// A photo on its way from "Scan receipt" to "Queue photo": the scan screen
-// has it in hand when it finds the server out of reach, and it must not get lost.
+// A photo on its way from "Scan receipt" to "Queue photo". The scan screen
+// holds the photo when it finds the server out of reach. The photo must not get lost.
 
 let waiting: { token: string; photo: Blob } | null = null;
 

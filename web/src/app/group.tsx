@@ -95,7 +95,7 @@ const nothingToReload = async () => undefined;
 
 /**
  * The group as the device saw it last, for the screens that work without the
- * server ("Queue entry"): the same building blocks, fed from the last state.
+ * server ("Queue entry"). They use the same building blocks, fed from the last state.
  */
 export function StoredGroup({
     token,
@@ -143,8 +143,8 @@ export function GroupRoot({ token, children }: { token: string; children: ReactN
                 shown.current = false;
                 setLoad({ status: 'missing' });
             } else if (shown.current && isUnreachable(error)) {
-                // The server went away while a screen of the group is open: the screen
-                // stays, with the bar that says so, and is refreshed when the server is back.
+                // The server went away while a screen of the group is open. The screen
+                // stays, with the bar that tells this. It refreshes when the server returns.
             } else {
                 shown.current = false;
                 setLoad({
@@ -214,8 +214,8 @@ export function GroupRoot({ token, children }: { token: string; children: ReactN
 
     if (load.status === 'error') {
         return (
-            // Without the server the hint stands here, with the way to try again;
-            // the bar below the title would only repeat it.
+            // Without the server the hint stands here, with the way to try again.
+            // The bar below the title would only repeat it.
             <Screen title={known?.name ?? 'Splitti'} titleAs="div" offlineBar={!load.offline}>
                 <div className="flex flex-col gap-4 p-4">
                     <ErrorNote>{load.message}</ErrorNote>

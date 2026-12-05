@@ -1,13 +1,13 @@
-// A receipt while it is being split: what the split screen works on, for a new
-// scan, a new manual receipt and a saved receipt that is being changed alike.
-// A new receipt lives in the session storage until it is saved, so reloading
-// the page or looking at the receipt image does not lose the work.
+// A receipt during the split: the data the split screen works on. It is the same
+// for a new scan, a new manual receipt and a change to a saved receipt.
+// A new receipt stays in the session storage until you save it. Thus a reload of
+// the page or a look at the receipt image does not lose the work.
 
 import type { ItemKind, ReceiptDetailDto, ReceiptInput, ReceiptSource, ScanDto } from './api-types';
 import { todayIso } from './format';
 
 export interface DraftItem {
-    /** Stable handle for the UI; not sent to the server. */
+    /** Stable handle for the UI. The app does not send it to the server. */
     key: string;
     /** Id of the saved position when changing a receipt. */
     id?: number;
@@ -21,7 +21,7 @@ export interface DraftItem {
 }
 
 export interface ReceiptDraft {
-    /** Id of the saved receipt being changed; null for a new one. */
+    /** Id of the saved receipt that you change, or null for a new one. */
     receiptId: number | null;
     source: ReceiptSource;
     /** Handle of the uploaded photo of a new scan. */
@@ -36,13 +36,13 @@ export interface ReceiptDraft {
     date: string;
     paidBy: number;
     detectedTotalCents: number | null;
-    /** How many positions the recognition found; null if this is not a fresh scan. */
+    /** How many positions the recognition found, or null if this is not a fresh scan. */
     recognized: number | null;
     items: DraftItem[];
 }
 
 let counter = 0;
-/** crypto.randomUUID needs HTTPS; a counter is enough for keys within one draft. */
+/** crypto.randomUUID needs HTTPS. A counter is enough for keys within one draft. */
 export function newKey(): string {
     counter += 1;
     return `${Date.now().toString(36)}-${counter}`;
@@ -215,13 +215,13 @@ export function clearManualEntry(token: string): void {
 
 export interface DraftStatus {
     itemsSumCents: number;
-    /** Positions nobody is selected for. They do not lock saving; the screen warns. */
+    /** Positions with nobody selected. They do not block saving. The screen shows a warning. */
     unassigned: number;
     /** Sum of those positions. */
     unassignedCents: number;
     /** Positions with a price of zero. */
     unpriced: number;
-    /** Difference to the total printed on the receipt; null if there is none. */
+    /** Difference to the total printed on the receipt, or null if there is no total. */
     deviationCents: number | null;
     canSave: boolean;
 }

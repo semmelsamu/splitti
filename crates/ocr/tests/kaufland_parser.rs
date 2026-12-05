@@ -75,7 +75,7 @@ fn tax_table(rows: &[(char, i64)]) -> BTreeMap<char, i64> {
 }
 
 /// The date line is printed below the part that was typed out (the templates end
-/// at the tax table); it is added here the way the photo shows it.
+/// at the tax table). This test adds it the way the photo shows it.
 fn date_line_on_photo(name: &str) -> Option<&'static str> {
     match name {
         "b" => Some("Datum 27.10.26"),
@@ -345,7 +345,7 @@ mod discounts_invented_templates {
             &["Summe 1,97"],
         );
         assert_eq!(sum(&receipt.items), 197);
-        // 33,33 cents each; the leftover cent goes to the first position.
+        // 33,33 cents each. The leftover cent goes to the first item.
         assert_eq!(amounts(&receipt.items), [65, 66, 66]);
     }
 

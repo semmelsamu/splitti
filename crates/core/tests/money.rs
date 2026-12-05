@@ -19,8 +19,8 @@ fn formats_negative_amounts() {
 }
 
 /// The original rejected fractions of a cent (`formatCents(1.5)` throws). An
-/// `i64` cannot hold one, so that is a compile error here; what remains to go
-/// wrong at run time are the ends of the range.
+/// `i64` cannot hold one, so that is a compile error here. At run time, only the
+/// ends of the range can still go wrong.
 #[test]
 fn rejects_fractions_of_a_cent_by_type_and_formats_the_whole_range() {
     assert_eq!(format_cents(i64::MAX), "92233720368547758,07");

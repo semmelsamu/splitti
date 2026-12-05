@@ -1,5 +1,5 @@
-// "All receipts and change history": every receipt of the group including the
-// deleted ones (which can be restored here), and the log of who changed what.
+// "All receipts and change history": every receipt of the group, also the deleted
+// ones (you can restore them here), and the log of who changed what.
 
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -41,7 +41,7 @@ export function History() {
         }
     }, [group.token]);
 
-    // Loaded again whenever the group is, for example when the server is back.
+    // The screen loads the lists again each time the group loads, for example when the server is back.
     // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the signal to load again
     useEffect(() => {
         void load();
@@ -217,8 +217,8 @@ export function History() {
                 <Dialog title="Delete payment?" onClose={() => setDeleting(null)}>
                     <p className="m-0 text-sm text-muted">
                         {paymentText(deleting)}, {formatEuro(deleting.amountCents)} on{' '}
-                        {formatDate(deleting.date)}. The balances are then calculated without this
-                        payment again.
+                        {formatDate(deleting.date)}. Splitti then calculates the balances without
+                        this payment.
                     </p>
                     <Button disabled={busy} onClick={() => void deletePayment(deleting)}>
                         Delete

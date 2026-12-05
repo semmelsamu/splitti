@@ -1,6 +1,6 @@
-// "Queue entry": the fields of "Manual entry · One amount", kept on
-// the device until the app is open in the home network again. The members come
-// from the last state of the group. The same screen changes a queued entry.
+// "Queue entry": the fields of "Manual entry · One amount". The device keeps
+// them until the app is open in the home network again. The members come from
+// the last state of the group. The same screen changes a queued entry.
 
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -49,7 +49,7 @@ export function AwayEntry() {
     const group = knownGroup(token);
     const state = away.states.find((stored) => stored.token === token);
     const me = group && ownMember(group, state);
-    // The entry is gone (sent meanwhile or discarded), or the device has no state to take members from.
+    // The entry is gone (sent or discarded), or the device has no state with members.
     if ((id && !queued) || !state || !me) return <Navigate to="/away" replace />;
 
     return (
@@ -75,7 +75,7 @@ function EntryForm({
         label: queued?.entry.label ?? '',
         amount: queued ? formatCents(queued.entry.amountCents) : '',
         date: queued?.entry.date ?? todayIso(),
-        // Someone the group does not know cannot have paid; the server said so.
+        // A person who is not in the group cannot be the payer. The server said so.
         paidBy: queued && known(queued.entry.paidBy) ? queued.entry.paidBy : me.id,
         memberIds: queued?.entry.memberIds.filter(known) ?? [],
     }));
@@ -107,7 +107,7 @@ function EntryForm({
             if (queued) {
                 // The same key as before: the server remembers only what it accepted.
                 const there = await updateQueued(queued.id, { entry, status: 'waiting' });
-                showNotice(there ? 'Entry queued' : 'The entry has been sent in the meantime.');
+                showNotice(there ? 'Entry queued' : 'The app already sent this entry.');
             } else {
                 await addQueued({
                     id: newQueueId(),
@@ -158,8 +158,8 @@ function EntryForm({
                 <ErrorNote>{refusal}</ErrorNote>
                 <AmountEntryFields form={form} onChange={setForm} />
                 <Hint>
-                    The entry stays on this device. As soon as you open Splitti on your home network
-                    again, it becomes a receipt of the group without asking.
+                    The entry stays on this device. When you open Splitti on your home network
+                    again, the app automatically adds it to the group as a receipt.
                 </Hint>
                 <ErrorNote>{error}</ErrorNote>
                 {/* Lets the Enter key submit the form. */}

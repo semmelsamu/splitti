@@ -2,9 +2,9 @@
 //!
 //! A crumpled receipt is not flat: lines bend, and the price column can sit a
 //! little higher or lower than the names. Page layout analysis that expects
-//! straight, parallel lines breaks on that. So the layout is worked out here,
-//! bottom-up and locally: connected blobs of print are letters, letters next to
-//! each other form a fragment ("KLC.Nougat Pockets", "2,79 B"), and each fragment
+//! straight, parallel lines breaks on that. So this module works out the layout
+//! bottom-up and locally. Connected blobs of print are letters. Letters next to
+//! each other form a fragment ("KLC.Nougat Pockets", "2,79 B"). Each fragment
 //! gets its own tilt. Pure logic on the ink mask, testable without Tesseract.
 
 use std::collections::HashMap;
@@ -63,7 +63,7 @@ pub struct Fragment {
 pub struct Segmentation {
     /// From top to bottom.
     pub fragments: Vec<Fragment>,
-    /// Median letter height of the whole receipt in pixels; 0 if no text was found.
+    /// Median letter height of the whole receipt in pixels. 0 if no text was found.
     pub letter_height: f64,
     /// Prevailing tilt of the text lines as dy/dx.
     pub slope: f64,
@@ -148,7 +148,7 @@ pub fn group_fragments(components: &[Component]) -> Segmentation {
     let typical_height = median(&candidates);
 
     // Letters and digits, including the double-height total. Wide blobs are letters
-    // that touch each other; anything larger is a crease, a shadow or a stain.
+    // that touch each other. Anything larger is a crease, a shadow or a stain.
     let is_letter: Vec<bool> = components
         .iter()
         .map(|c| {
@@ -185,7 +185,7 @@ pub fn group_fragments(components: &[Component]) -> Segmentation {
                 continue;
             }
             // Same line: they overlap vertically by at least half of the smaller one,
-            // and are of similar size (the double-height total is a line of its own).
+            // and they have a similar size. The double-height total is a line of its own.
             let overlap = f64::from(a.bottom.min(b.bottom) - a.top.max(b.top));
             if overlap < 0.5 * ha.min(hb) {
                 continue;
@@ -197,8 +197,8 @@ pub fn group_fragments(components: &[Component]) -> Segmentation {
         }
     }
 
-    // A mark joins the letters on both sides if it sits at their mid-height;
-    // that connects "3", "*" and "1,00".
+    // A mark joins the letters on both sides if it sits at their mid-height.
+    // That connects "3", "*" and "1,00".
     for mark in marks {
         let my = mark.center_y();
         let mut left_neighbor = None;
@@ -314,10 +314,10 @@ pub fn group_fragments(components: &[Component]) -> Segmentation {
     };
 
     // Where print is faint a word falls apart into two groups. Groups that
-    // continue each other on the same line, closer than about two letters, are
-    // one fragment: it is read in one piece and nothing is read twice. The
-    // second round measures the gap including the marks, i.e. the faint letters
-    // that did not make it into a group.
+    // continue each other on the same line, closer than about two letters, form
+    // one fragment. The fragment is read in one piece, and nothing is read twice.
+    // The second round measures the gap including the marks, that is, the faint
+    // letters that did not get into a group.
     let mut drafts = merge_neighbors(components, drafts, 1.2);
     let mut slope = finish(&mut drafts);
     let again = merge_neighbors(components, drafts.clone(), 1.5);
@@ -401,8 +401,8 @@ fn build_fragment(components: &[Component], mut letter_ids: Vec<usize>) -> Draft
     let letter_height = median(&group.iter().map(Component::height).collect::<Vec<_>>());
     let cx = f64::from(left + right) / 2.0;
 
-    // Tilt from the letters' bottom edges; the median of all pairwise slopes
-    // shrugs off descenders and commas.
+    // Tilt from the letters' bottom edges. The median of all pairwise slopes
+    // ignores descenders and commas.
     let span = f64::from(right - left);
     let own_slope = group.len() >= 5 && span >= 3.0 * letter_height;
     let mut slope = 0.0;
@@ -444,9 +444,9 @@ fn build_fragment(components: &[Component], mut letter_ids: Vec<usize>) -> Draft
     }
 }
 
-/// The tilt most text agrees on. Votes come from long fragments (their own tilt)
-/// and from pairs of fragments that are far apart horizontally and nearly level
-/// (name and price of the same line). Pairs from neighboring lines vote for
+/// The tilt most text agrees on. Votes come from long fragments (their own tilt).
+/// They also come from pairs of fragments that are far apart horizontally and
+/// nearly level (name and price of the same line). Pairs from neighboring lines vote for
 /// wildly different tilts and stay a minority.
 fn prevailing_slope(drafts: &[Draft], letter_height: f64) -> f64 {
     // (slope, weight)
@@ -470,7 +470,7 @@ fn prevailing_slope(drafts: &[Draft], letter_height: f64) -> f64 {
         return 0.0;
     }
 
-    // Histogram over ±0.25 in steps of 0.01; the peak including its two neighbors wins.
+    // Histogram over ±0.25 in steps of 0.01. The peak including its two neighbors wins.
     let mut bins = [0.0_f64; 51];
     for &(slope, weight) in &votes {
         // Rounds halves up, like the other roundings of the recognition.

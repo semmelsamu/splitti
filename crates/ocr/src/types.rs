@@ -1,11 +1,11 @@
 //! Shared types of the text recognition. The interface of the whole crate is
-//! "image in, positions out" (see `lib.rs`), so the engine behind it stays replaceable.
+//! "image in, items out" (see `lib.rs`), so the engine behind it stays replaceable.
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-/// What a position on a receipt is.
+/// What an item on a receipt is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ItemKind {
@@ -14,12 +14,12 @@ pub enum ItemKind {
     Discount,
 }
 
-/// One position as read from the receipt, before it becomes a draft in the UI.
+/// One item as read from the receipt, before it becomes a draft in the UI.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ParsedItem {
     pub label: String,
-    /// After deduction of discounts that belong to this position.
+    /// After deduction of discounts that belong to this item.
     pub amount_cents: i64,
     pub kind: ItemKind,
     /// Tax code printed after the price (Kaufland: A = 19 %, B = 7 %). Missing if unreadable.
@@ -40,7 +40,7 @@ pub struct ParsedItem {
 }
 
 impl ParsedItem {
-    /// A position with nothing but name, amount and kind.
+    /// An item with nothing but name, amount and kind.
     pub fn new(label: impl Into<String>, amount_cents: i64, kind: ItemKind) -> Self {
         Self {
             label: label.into(),
@@ -74,14 +74,14 @@ pub struct ParsedReceipt {
     pub items: Vec<ParsedItem>,
 }
 
-/// The second check from the plan: positions against total and tax table.
+/// The second check from the plan: items against total and tax table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReceiptChecks {
     pub items_sum_cents: i64,
     /// `None` if the receipt total could not be read.
     pub total_matches: Option<bool>,
-    /// `None` if the tax table could not be read or a position has no tax code.
+    /// `None` if the tax table could not be read or an item has no tax code.
     pub tax_table_matches: Option<bool>,
 }
 

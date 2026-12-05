@@ -43,7 +43,7 @@ export function Start() {
     const groups = useKnownGroups();
     const [summaries, setSummaries] = useState<Record<string, Summary>>({});
     const [names, setNames] = useState<Record<string, string>>({});
-    /** Handle of the group picture per group as the server has it now; null = none. */
+    /** Handle of the group picture per group as the server has it now. null means none. */
     const [images, setImages] = useState<Record<string, string | null>>({});
     const [joining, setJoining] = useState(false);
     /** Counts the returns of the server, after which the groups are asked for again. */
@@ -163,12 +163,12 @@ export function Start() {
                     </Card>
                 )}
                 {queued > 0 && (
-                    // Usually gone within seconds; what the server refused stays until someone decides.
+                    // Usually gone within seconds. What the server refused stays until someone decides.
                     <div className="flex items-center gap-2 text-[13px] text-muted">
                         <span className="min-w-0 flex-1">
                             {queued === 1
-                                ? '1 queued entry has not been sent yet.'
-                                : `${queued} queued entries have not been sent yet.`}
+                                ? '1 queued entry is not sent yet.'
+                                : `${queued} queued entries are not sent yet.`}
                         </span>
                         <Button variant="text" onClick={() => navigate('/away')}>
                             View
@@ -177,7 +177,8 @@ export function Start() {
                 )}
                 <div className="mt-2">
                     <Hint>
-                        Got an invite link? Open it on this device and the group will appear here.
+                        Do you have an invite link? Open it on this device. Then the group appears
+                        here.
                     </Hint>
                 </div>
                 <Button variant="text" className="self-start" onClick={() => setJoining(true)}>

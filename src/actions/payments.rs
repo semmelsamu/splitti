@@ -20,8 +20,8 @@ pub struct NewPayment {
 
 impl NewPayment {
     pub fn parse(fields: &Fields) -> ApiResult<Self> {
-        let from = input::id(fields.get("from"), "Who paid is missing.")?;
-        let to = input::id(fields.get("to"), "Who was paid is missing.")?;
+        let from = input::id(fields.get("from"), "The payer is missing.")?;
+        let to = input::id(fields.get("to"), "The recipient is missing.")?;
         let amount_cents = amount(fields)?;
         let date = input::date(fields.get("date"))?;
 
@@ -94,7 +94,7 @@ pub async fn propose_settlement(group: &Group) -> laravel::Result<Vec<Transfer>>
 }
 
 pub async fn create(group: &Group, input: &NewPayment, actor: Option<i64>) -> laravel::Result<i64> {
-    // Both must be members of this group; ids from elsewhere do not exist here.
+    // Both must be members of this group. Ids from elsewhere do not exist here.
     let outsiders = || ApiError::invalid("Payer and recipient must belong to the group.");
     let from = members::get(group.id, input.from).await.map_err(|_| outsiders())?;
     let to = members::get(group.id, input.to).await.map_err(|_| outsiders())?;

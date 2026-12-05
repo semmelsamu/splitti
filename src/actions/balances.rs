@@ -1,5 +1,5 @@
 //! Collects what the calculation core needs from the database. All arithmetic happens in
-//! `splitti-core`; this file only reads rows.
+//! `splitti-core`. This file only reads rows.
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -46,7 +46,7 @@ pub async fn receipt_rotations(group_id: i64) -> laravel::Result<HashMap<i64, u6
         .collect())
 }
 
-/// Balance of every member of the group in cents; positive means the group owes them.
+/// Balance of every member of the group in cents. Positive means the group owes them.
 pub async fn of_group(group_id: i64) -> laravel::Result<BTreeMap<i64, i64>> {
     let member_ids = db::query!("SELECT id FROM members WHERE group_id = {group_id} ORDER BY id ASC")
         .select_as::<i64>()

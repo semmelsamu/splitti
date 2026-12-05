@@ -96,9 +96,11 @@ export function probeServer(): Promise<boolean> {
 }
 
 /**
- * Keeps the state current for as long as the app runs: asks at the start, when
- * the phone changes its network, when the app comes back to the front, and
- * every few seconds while the server is out of reach.
+ * Keeps the state current for as long as the app runs. It asks the server:
+ * - at the start,
+ * - when the phone changes its network,
+ * - when the app returns to the front,
+ * - every few seconds while the server is out of reach.
  */
 export function watchConnection(): () => void {
     const ask = () => void probeServer();

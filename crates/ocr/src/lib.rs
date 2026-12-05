@@ -1,6 +1,6 @@
-//! Receipt recognition: image in, positions out.
+//! Receipt recognition: image in, items out.
 //!
-//! The steps behind this interface (see docs/PLAN.md, "Texterkennung im Detail"):
+//! The steps behind this interface (see docs/PLAN.md, "Text recognition in detail"):
 //!
 //! | module       | step                                                    |
 //! | ------------ | ------------------------------------------------------- |
@@ -8,11 +8,11 @@
 //! | `segment`    | working image → text fragments with position and tilt   |
 //! | `recognize`  | fragments → text (Tesseract, an external program)       |
 //! | `lines`      | fragments → text lines                                  |
-//! | `kaufland`   | text lines → positions, total, tax table, date          |
+//! | `kaufland`   | text lines → items, total, tax table, date              |
 //!
 //! The rest of the app uses [`recognize_receipt`] (or [`parse_kaufland_receipt`]
-//! for text lines that are already there), so the engine or the rule set can be
-//! replaced without touching anything else. Everything here is synchronous and
+//! for text lines that are already there). So the engine or the rule set can be
+//! replaced without changes anywhere else. Everything here is synchronous and
 //! takes a second or two per photo: call it from a blocking task.
 
 use std::path::Path;
@@ -61,14 +61,14 @@ pub struct Recognition {
     pub checks: ReceiptChecks,
     /// The text lines as read, for the report and for troubleshooting.
     pub lines: Vec<String>,
-    /// False if nothing usable was found; the UI then opens an empty receipt with the image.
+    /// False if nothing usable was found. The UI then opens an empty receipt with the image.
     pub usable: bool,
 }
 
 /// Runs the whole recognition on an encoded photo (JPEG, PNG or WebP).
 ///
 /// A photo without a receipt is not an error: the result is then not `usable`
-/// and has no positions.
+/// and has no items.
 pub fn recognize_receipt(image: &[u8], config: &OcrConfig) -> Result<Recognition, OcrError> {
     let prepared = prepare_image(image)?;
     let lines = read_lines(&prepared, config)?;

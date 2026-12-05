@@ -44,7 +44,7 @@ impl Canvas {
         }
     }
 
-    /// Draws `count` letter-sized boxes on a line; returns the x after the last one.
+    /// Draws `count` letter-sized boxes on a line. Returns the x after the last one.
     fn word(&mut self, x: usize, y: usize, count: usize) -> usize {
         self.word_of(x, y, count, Letters::default())
     }

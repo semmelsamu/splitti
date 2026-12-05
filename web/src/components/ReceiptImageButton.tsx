@@ -4,7 +4,7 @@ import { useReachability } from '../app/connection';
 import { Button } from './Button';
 
 /**
- * The small "Receipt" tile; tapping it shows the photo in full. Without the
+ * The small "Receipt" tile. A tap shows the photo in full. Without the
  * server the tile says so instead of showing a broken picture.
  */
 export function ReceiptImageButton({ src }: { src: string }) {

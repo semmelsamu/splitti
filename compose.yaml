@@ -1,4 +1,4 @@
-# Splitti on the home server. GitHub Actions builds the image; here it is only pulled.
+# Splitti on the home server. GitHub Actions builds the image. The home server only pulls it.
 #   Install:  docker compose up -d
 #   Update:   docker compose pull && docker compose up -d
 # To build the image yourself: docker compose up -d --build

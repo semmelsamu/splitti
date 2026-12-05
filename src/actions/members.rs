@@ -40,7 +40,7 @@ impl MemberUpdate {
         };
 
         if name.is_none() && active.is_none() && color.is_none() {
-            return Err(ApiError::invalid("Nothing to change was given."));
+            return Err(ApiError::invalid("The request contains no change."));
         }
 
         Ok(Self { name, active, color })
@@ -85,7 +85,7 @@ pub async fn add(group: &Group, name: &str, actor: Option<i64>) -> laravel::Resu
             db::query!("UPDATE members SET active = 1 WHERE id = {member_id}")
                 .update()
                 .await?;
-            let summary = format!("brought back “{}”", member.name);
+            let summary = format!("restored “{}”", member.name);
             changes::log(
                 group_id,
                 actor.or(Some(member.id)),
@@ -111,7 +111,7 @@ pub async fn add(group: &Group, name: &str, actor: Option<i64>) -> laravel::Resu
         .await?
         .expect("inserted member id");
 
-        // Someone who adds themselves has no identity yet; the entry is theirs.
+        // Someone who adds themselves has no identity yet. The entry is theirs.
         let summary = match actor {
             None => "joined the group".to_owned(),
             Some(_) => format!("added “{name}”"),
@@ -137,8 +137,8 @@ pub async fn add(group: &Group, name: &str, actor: Option<i64>) -> laravel::Resu
 }
 
 /// Renames, recolors, removes or re-admits a member. Removing deletes a member that has no
-/// entries at all; a member with entries is only deactivated, so that old receipts and balances
-/// stay correct. Returns the member afterwards, or `None` if it was deleted for good.
+/// entries at all. A member with entries only becomes inactive, so that old receipts and balances
+/// stay correct. Returns the member afterwards, or `None` if the member no longer exists.
 pub async fn update(
     group: &Group,
     member_id: i64,
@@ -203,7 +203,7 @@ pub async fn update(
             db::query!("UPDATE members SET active = 1 WHERE id = {member_id}")
                 .update()
                 .await?;
-            let summary = format!("brought back “{}”", current.name);
+            let summary = format!("restored “{}”", current.name);
             changes::log(group_id, actor, "member", member_id, "reactivated", &summary).await?;
             current.active = true;
         }

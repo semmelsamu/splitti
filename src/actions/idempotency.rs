@@ -39,9 +39,9 @@ pub fn key(request: &Request) -> ApiResult<Option<String>> {
     Ok(Some(key.to_owned()))
 }
 
-/// Runs `work` and answers with what it returns under `status`. With a key, the answer is kept;
-/// a repetition gets the kept answer again and `work` does not run. Failures are not
-/// kept, so a queued entry can be corrected and sent again under its key.
+/// Runs `work` and answers with what it returns under `status`. With a key, the server keeps the answer.
+/// A repetition gets the kept answer again and `work` does not run. The server does not keep
+/// failures, so a device can correct a queued entry and send it again under its key.
 pub async fn once<F>(
     group_id: i64,
     endpoint: &str,

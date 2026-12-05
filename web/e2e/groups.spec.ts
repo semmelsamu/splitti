@@ -44,7 +44,7 @@ test.describe('Groups', () => {
         await expect(page.getByText('Typo')).toHaveCount(0);
         await create.click();
 
-        // The group opens; this device is the creator and sees itself as "You".
+        // The group opens. This device is the creator and sees itself as "You".
         await expect(page.getByRole('heading', { name: 'WG' })).toBeVisible();
         await expect(page).toHaveURL(/\/g\/[A-Za-z0-9_-]{32}$/);
         const balances = page.getByRole('region', { name: 'Balances' });
@@ -233,7 +233,7 @@ test.describe('Group settings', () => {
         const chooser = page.waitForEvent('filechooser');
         await page.getByRole('button', { name: 'Choose picture' }).click();
         await (await chooser).setFiles(notAnImage);
-        await expect(page.getByRole('alert')).toContainText('could not be read');
+        await expect(page.getByRole('alert')).toContainText('cannot read this picture');
         await expect(page.getByRole('img', { name: 'Group picture' })).toHaveCount(0);
     });
 
@@ -324,7 +324,7 @@ test.describe('Group settings', () => {
     });
 
     test('“Share link” opens the share sheet of the device', async ({ page }) => {
-        // Headless Chromium has no share sheet; stand in for it and record the call.
+        // Headless Chromium has no share sheet. Replace it and record the call.
         await page.evaluate(() => {
             const w = window as unknown as { shared?: unknown };
             navigator.share = async (data) => {

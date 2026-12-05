@@ -8,7 +8,7 @@ const baseURL = `http://127.0.0.1:${port}`;
 export default defineConfig({
     testDir: 'e2e',
     fullyParallel: true,
-    // The server recognizes one receipt at a time; more workers only queue up there.
+    // The server recognizes one receipt at a time. More workers only wait in its queue.
     workers: process.env.CI ? 2 : 4,
     forbidOnly: !!process.env.CI,
     retries: 0,

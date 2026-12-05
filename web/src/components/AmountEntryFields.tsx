@@ -51,7 +51,7 @@ export function AmountEntryFields({
                 />
             </div>
             {form.amount.trim() !== '' && !amountOk && (
-                <ErrorNote>The amount is not an amount above zero, for example 40,00.</ErrorNote>
+                <ErrorNote>Enter an amount above zero, for example 40,00.</ErrorNote>
             )}
 
             <div className="flex flex-col gap-1.5">

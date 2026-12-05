@@ -24,7 +24,7 @@ export function positions(page: Page): Locator {
     return page.getByRole('main').getByRole('listitem');
 }
 
-/** Taps member chips of one item; "everyone" selects everyone. */
+/** Taps member chips of one item. "everyone" selects everyone. */
 export async function assign(position: Locator, ...names: string[]): Promise<void> {
     for (const name of names) {
         await position.getByRole('button', { name, exact: true }).click();
@@ -76,7 +76,7 @@ export async function expectTouchTargets(page: Page, where: string): Promise<voi
         for (const control of controls) {
             const box = control.getBoundingClientRect();
             if (box.width === 0 || box.height === 0) continue; // not shown
-            // A checkbox sits inside a label of full size; a link inside a sentence is text.
+            // A checkbox sits inside a label of full size. A link inside a sentence is text.
             if (control instanceof HTMLInputElement && control.type === 'checkbox') {
                 const label = control.closest('label')?.getBoundingClientRect();
                 if (label && label.height >= 44 && label.width >= 44) continue;
@@ -86,7 +86,7 @@ export async function expectTouchTargets(page: Page, where: string): Promise<voi
                 getComputedStyle(control).display === 'inline'
             )
                 continue;
-            // The invisible backdrop button of a sheet covers the screen; skip nothing else.
+            // The invisible backdrop button of a sheet covers the screen. Skip nothing else.
             if (box.height < 44 || box.width < 44) {
                 found.push(
                     `${control.tagName.toLowerCase()} “${(control.getAttribute('aria-label') ?? control.textContent ?? '').trim().slice(0, 30)}” ${Math.round(box.width)}×${Math.round(box.height)}`,
