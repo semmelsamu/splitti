@@ -170,7 +170,7 @@ Over HTTPS (see above), the browser lets you install the app. In Chrome on Andro
 
 ## Development
 
-Structure, rules and all commands are in `CLAUDE.md`. In short:
+Structure, rules and all commands are in `AGENTS.md`. In short:
 
 ```sh
 cp .env.example .env && cargo run -- key:generate   # once

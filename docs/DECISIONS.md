@@ -305,3 +305,11 @@ Specification from the owner on 2026-12-05: the app uses Vite+ (`vp`, viteplus.d
 | 176 | Lint and format (replaces no. 8) | Oxlint and Oxfmt through `vp check`. `npm run lint` runs `vp check` (format check, lint, type-aware rules). `npm run format` runs `vp check --fix`. Oxfmt keeps the Biome style: 4 spaces, single quotes, 100 columns. `sortImports` replaces the import sorting of Biome. | One command for format, lint and types. The style of the code stays the same. CSS now also uses single quotes, because no Biome exception for CSS is necessary. |
 | 177 | Which lint rules? | The Oxlint plugins `eslint`, `typescript`, `unicorn`, `oxc`, `react`, `jsx-a11y` and `import` with their default rules, plus the type-aware rules. Three rules are off. `react/set-state-in-effect` is a rule for the React Compiler, and the app does not use it. `react/refs` gives a false alarm on `reload` in `group.tsx`. `jsx-a11y/prefer-tag-over-role` asks for `<output>` and `<dialog>`, but `<output>` accepts only phrasing content and `<dialog>` has its own modal behavior. | `react` and `jsx-a11y` give the hook and accessibility checks that Biome did. The three rules conflict with intended code, and Biome did not have them. |
 | 178 | Does `vp check` replace `tsc`? | No. `npm run check` stays `tsc --noEmit`. `vp check` also checks types (tsrs). | `tsc` is the reference compiler for the types. The second check costs less than one second. |
+
+## Agent files
+
+Specification from the owner on 2026-12-05: one file for the agent rules, one folder for the skills.
+
+| No. | Question | Decision | Reasoning |
+| --- | --- | --- | --- |
+| 179 | Where are the agent rules and the skills? | `AGENTS.md` holds all rules. `CLAUDE.md` is a relative symlink to it. All skills are in `.agents/skills/`, and `.claude/skills` is a relative symlink to that folder. `asd-ste100` and `modern-web-guidance` moved from `.claude/skills/` to `.agents/skills/`. No. 173 still applies, at the new path. | Claude Code reads only `CLAUDE.md` and `.claude/skills/`. Other agents read `AGENTS.md` and `.agents/skills/`. With symlinks, all agents get the same text, and nobody must keep two copies equal. |

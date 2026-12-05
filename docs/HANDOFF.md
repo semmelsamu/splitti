@@ -10,12 +10,20 @@ The owner asked for English in the whole application, the docs, the READMEs and 
 
 ## STE pass (2026-12-05)
 
-The owner installed the `asd-ste100` skill under `.claude/skills/asd-ste100/` (see `CLAUDE.md`, section "Language", and `docs/DECISIONS.md` no. 173). One pass rewrote the existing English text where it broke the rules:
+The owner installed the `asd-ste100` skill under `.agents/skills/asd-ste100/` (see `CLAUDE.md`, section "Language", and `docs/DECISIONS.md` no. 173). One pass rewrote the existing English text where it broke the rules:
 
 - Strict mode: API error messages, history summaries and interface texts. The wireframes follow the interface texts.
 - STE-flavored mode: README, `CLAUDE.md`, `AGENTS.md`, `docs/*.md`, comments and the descriptions in `docs/api/v1.yaml`.
 
 `python3 .claude/skills/asd-ste100/scripts/ste-lint.py <file>` checks the structural rules. The docs have no hard findings except a few domain terms ("remove" a member is not "delete"). Many passive sentences in `docs/DECISIONS.md` and `docs/PLAN.md` stay. The linter reports them only as advice.
+
+## Agent files (2026-12-05)
+
+The owner asked for one place for agent rules and skills. Decision: `docs/DECISIONS.md` no. 179.
+
+- `AGENTS.md` holds all agent rules. It contains the old `CLAUDE.md` and, in the section "Laravel Rust", the framework rules. `CLAUDE.md` is a symlink to `AGENTS.md`.
+- All skills are in `.agents/skills/`. `.claude/skills` is a symlink to `.agents/skills`.
+- Edit only `AGENTS.md` and `.agents/skills/`. Do not replace the symlinks with copies.
 
 ## Vite+ (2026-12-05)
 
