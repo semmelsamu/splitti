@@ -9,16 +9,16 @@ import { as, createGroup } from './helpers/api';
 const receipt = (paidBy: number, memberIds: number[]) => ({
     paidBy,
     date: '2026-11-07',
-    merchant: 'Bäcker',
+    merchant: 'Bakery',
     source: 'manual',
     detectedTotalCents: null,
-    items: [{ label: 'Bäcker', amountCents: 900, kind: 'item', memberIds }],
+    items: [{ label: 'Bakery', amountCents: 900, kind: 'item', memberIds }],
 });
 
 const photoA = fs.readFileSync(path.resolve('../tests/fixtures/receipts/kaufland-a.png'));
 
 test.describe('Idempotency-Key', () => {
-    test('a photo sent twice under one key is recognised once and answers the same draft', async ({
+    test('a photo sent twice under one key is recognized once and answers the same draft', async ({
         request,
     }) => {
         const group = await createGroup(request);
@@ -143,7 +143,7 @@ test.describe('Idempotency-Key', () => {
     test('a payment sent twice under one key is entered once and moves the balances once', async ({
         request,
     }) => {
-        const group = await createGroup(request, 'WG', ['Samu', 'Karl']);
+        const group = await createGroup(request, 'Flat', ['Samu', 'Karl']);
         const url = `/api/v1/groups/${group.token}/payments`;
         const data = {
             from: group.ids.Karl,
@@ -167,7 +167,7 @@ test.describe('Idempotency-Key', () => {
         expect(history.payments).toHaveLength(1);
     });
 
-    test('a key that is no key is refused in German', async ({ request }) => {
+    test('a key that is no key is refused with a message', async ({ request }) => {
         const group = await createGroup(request);
         const response = await request.post(`/api/v1/groups/${group.token}/receipts`, {
             data: receipt(group.memberId, Object.values(group.ids)),
@@ -176,7 +176,7 @@ test.describe('Idempotency-Key', () => {
         expect(response.status()).toBe(400);
         expect(await response.json()).toEqual({
             error: 'invalid',
-            message: 'Der Schlüssel der Anfrage ist ungültig.',
+            message: 'The request key is invalid.',
         });
     });
 });

@@ -1,4 +1,4 @@
-// Screen 4: the state of the group (wireframe gruppenuebersicht.html).
+// Screen 4: the state of the group (wireframe group-overview.html).
 
 import { SettingsIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -34,7 +34,7 @@ import { invitationLink, shareInvitation } from '../share';
 
 /** How many receipts the overview shows; the rest is one tap away. */
 const LATEST = 3;
-/** How many receipts with open positions it lists; the others are marked under "Alle Belege". */
+/** How many receipts with open items it lists; the others are marked under "All receipts". */
 const OPEN = 5;
 
 export function Overview() {
@@ -49,40 +49,40 @@ export function Overview() {
     // The list on the screen stays until the new one is there.
     // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the signal to load again
     useEffect(() => {
-        let cancelled = false;
+        let canceled = false;
         api.listReceipts(group.token)
             .then((list) => {
-                if (cancelled) return;
+                if (canceled) return;
                 setReceipts(list.receipts.filter((receipt) => !receipt.deletedAt));
                 setError('');
             })
             .catch((failure) => {
-                if (!cancelled) setError(errorMessage(failure));
+                if (!canceled) setError(errorMessage(failure));
             });
         return () => {
-            cancelled = true;
+            canceled = true;
         };
     }, [group.token, group.revision]);
 
-    // What was queued on the way for this group: photos the server has recognised
+    // What was queued on the way for this group: photos the server has recognized
     // wait here until they are split and saved; the rest is still to be sent.
     const away = useAwayData();
     const sendingId = useSendingId();
     const scans = away?.scans.filter((stored) => stored.token === group.token) ?? [];
     const queued = away?.queue.filter((item) => item.token === group.token) ?? [];
-    /** Id of the recognised photo that is being opened. */
+    /** Id of the recognized photo that is being opened. */
     const [opening, setOpening] = useState<string | null>(null);
     const [discarding, setDiscarding] = useState<StoredScan | null>(null);
     const [queuedError, setQueuedError] = useState('');
 
-    /** Opens a recognised photo on the split screen, like a scan that just came back. */
+    /** Opens a recognized photo on the split screen, like a scan that just came back. */
     const split = async (stored: StoredScan) => {
         setOpening(stored.id);
         setQueuedError('');
         try {
             let scan = stored.scan;
             // The server drops the picture of a draft after a day. The photo is still
-            // on the device: recognise it again, under a new key, since the old one
+            // on the device: recognize it again, under a new key, since the old one
             // would only answer the draft whose picture is gone.
             if (!(await api.hasDraftImage(group.token, scan.imageId))) {
                 scan = await api.scanQueued(group.token, stored.photo, {
@@ -99,7 +99,7 @@ export function Overview() {
                     ? { ...started, imageId: scan.imageId }
                     : { ...draftFromScan(scan, group.me.id), queuedScanId: stored.id },
             );
-            navigate(`/g/${group.token}/beleg/neu`);
+            navigate(`/g/${group.token}/receipt/new`);
         } catch (failure) {
             setQueuedError(errorMessage(failure));
             setOpening(null);
@@ -111,7 +111,7 @@ export function Overview() {
 
     const share = async () => {
         const result = await shareInvitation(group.token, group.name);
-        if (result === 'copied') showToast('Link kopiert');
+        if (result === 'copied') showToast('Link copied');
         if (result === 'unavailable') setShowLink(true);
     };
 
@@ -135,7 +135,7 @@ export function Overview() {
             }
             // One level up from a group are the groups of this device.
             back="/"
-            backLabel="Zur Startseite"
+            backLabel="To the start page"
             footer={
                 <div className="flex gap-2.5">
                     <Button
@@ -143,7 +143,7 @@ export function Overview() {
                         className="flex-[2]"
                         onClick={() => navigate(`/g/${group.token}/scan`)}
                     >
-                        Zettel scannen
+                        Scan receipt
                     </Button>
                     <Button
                         variant="secondary"
@@ -152,21 +152,21 @@ export function Overview() {
                         onClick={() => {
                             // A manual entry starts empty, whatever was left behind earlier.
                             clearManualEntry(group.token);
-                            navigate(`/g/${group.token}/manuell`);
+                            navigate(`/g/${group.token}/manual`);
                         }}
                     >
-                        Manuell
+                        Manual
                     </Button>
                 </div>
             }
             actions={
                 <>
                     <Button variant="text" className="px-3" onClick={() => void share()}>
-                        Link teilen
+                        Share link
                     </Button>
                     <IconButton
-                        label="Gruppeneinstellungen"
-                        onClick={() => navigate(`/g/${group.token}/einstellungen`)}
+                        label="Group settings"
+                        onClick={() => navigate(`/g/${group.token}/settings`)}
                     >
                         <SettingsIcon size={22} />
                     </IconButton>
@@ -174,16 +174,13 @@ export function Overview() {
             }
         >
             <div className="flex flex-col gap-5 p-4">
-                <section className="flex flex-col gap-2" aria-label="Salden">
+                <section className="flex flex-col gap-2" aria-label="Balances">
                     <div className="flex min-h-11 items-center">
                         <div className="flex-1">
-                            <SectionTitle>Salden</SectionTitle>
+                            <SectionTitle>Balances</SectionTitle>
                         </div>
-                        <Button
-                            variant="text"
-                            onClick={() => navigate(`/g/${group.token}/begleichen`)}
-                        >
-                            Begleichen
+                        <Button variant="text" onClick={() => navigate(`/g/${group.token}/settle`)}>
+                            Settle up
                         </Button>
                     </div>
                     <Card>
@@ -197,7 +194,7 @@ export function Overview() {
                                     >
                                         {group.label(member.id)}
                                         {!member.active && (
-                                            <span className="text-muted"> (entfernt)</span>
+                                            <span className="text-muted"> (removed)</span>
                                         )}
                                     </span>
                                     <span className={cents > 0 ? 'font-semibold' : 'text-muted'}>
@@ -210,8 +207,8 @@ export function Overview() {
                 </section>
 
                 {scans.length + queued.length > 0 && (
-                    <section className="flex flex-col gap-2" aria-label="Vorgemerkte Zettel">
-                        <SectionTitle>Vorgemerkte Zettel</SectionTitle>
+                    <section className="flex flex-col gap-2" aria-label="Queued receipts">
+                        <SectionTitle>Queued receipts</SectionTitle>
                         <ErrorNote>{queuedError}</ErrorNote>
                         <Card>
                             {scans.map((stored) => (
@@ -236,16 +233,16 @@ export function Overview() {
                 )}
 
                 {open.length > 0 && (
-                    <section className="flex flex-col gap-2" aria-label="Noch aufzuteilen">
-                        <SectionTitle>Noch aufzuteilen</SectionTitle>
+                    <section className="flex flex-col gap-2" aria-label="Still to split">
+                        <SectionTitle>Still to split</SectionTitle>
                         <Card>
                             {open.slice(0, OPEN).map((receipt) => (
                                 <button
                                     key={receipt.id}
                                     type="button"
-                                    // Straight to where the positions are assigned.
+                                    // Straight to where the items are assigned.
                                     onClick={() =>
-                                        navigate(`/g/${group.token}/beleg/${receipt.id}/bearbeiten`)
+                                        navigate(`/g/${group.token}/receipt/${receipt.id}/edit`)
                                     }
                                     className="flex min-h-16 cursor-pointer items-center gap-3 border-0 bg-transparent px-3.5 py-2 text-left text-[15px] text-ink"
                                 >
@@ -276,19 +273,18 @@ export function Overview() {
                         </Card>
                         {open.length > OPEN && (
                             <p className="m-0 text-[13px] text-muted">
-                                Und {open.length - OPEN} weitere, markiert unter „Alle Belege“.
+                                And {open.length - OPEN} more, marked under “All receipts”.
                             </p>
                         )}
                     </section>
                 )}
 
-                <section className="flex flex-col gap-2" aria-label="Letzte Belege">
-                    <SectionTitle>Letzte Belege</SectionTitle>
+                <section className="flex flex-col gap-2" aria-label="Latest receipts">
+                    <SectionTitle>Latest receipts</SectionTitle>
                     <ErrorNote>{error}</ErrorNote>
                     {receipts && receipts.length === 0 && (
                         <p className="m-0 rounded-lg border border-line px-3.5 py-4 text-sm text-muted">
-                            Noch keine Belege. Scanne einen Zettel oder trag einen Betrag von Hand
-                            ein.
+                            No receipts yet. Scan a receipt or enter an amount by hand.
                         </p>
                     )}
                     {receipts && receipts.length > 0 && (
@@ -298,7 +294,7 @@ export function Overview() {
                                     key={receipt.id}
                                     type="button"
                                     onClick={() =>
-                                        navigate(`/g/${group.token}/beleg/${receipt.id}`)
+                                        navigate(`/g/${group.token}/receipt/${receipt.id}`)
                                     }
                                     className="flex min-h-16 cursor-pointer items-center gap-3 border-0 bg-transparent px-3.5 py-2 text-left text-[15px] text-ink"
                                 >
@@ -328,17 +324,17 @@ export function Overview() {
                             ))}
                         </Card>
                     )}
-                    <Button variant="text" onClick={() => navigate(`/g/${group.token}/verlauf`)}>
-                        Alle Belege und Änderungsverlauf
+                    <Button variant="text" onClick={() => navigate(`/g/${group.token}/history`)}>
+                        All receipts and change history
                     </Button>
                 </section>
             </div>
             {toast}
             {discarding && (
-                <Dialog title="Zettel verwerfen?" onClose={() => setDiscarding(null)}>
+                <Dialog title="Discard receipt?" onClose={() => setDiscarding(null)}>
                     <p className="m-0 text-sm text-muted">
-                        Der erkannte Zettel wird von diesem Gerät gelöscht. Ein Beleg entsteht
-                        daraus nicht.
+                        The recognized receipt will be deleted from this device. No receipt will be
+                        saved from it.
                     </p>
                     <Button
                         onClick={() => {
@@ -346,18 +342,18 @@ export function Overview() {
                             setDiscarding(null);
                         }}
                     >
-                        Verwerfen
+                        Discard
                     </Button>
                     <Button variant="secondary" onClick={() => setDiscarding(null)}>
-                        Abbrechen
+                        Cancel
                     </Button>
                 </Dialog>
             )}
             {showLink && (
-                <Dialog title="Link teilen" onClose={() => setShowLink(false)}>
+                <Dialog title="Share link" onClose={() => setShowLink(false)}>
                     <p className="m-0 text-sm text-muted">
-                        Wer diesen Link hat, darf in der Gruppe alles. Gib ihn nur an Mitglieder
-                        weiter.
+                        Whoever has this link can do everything in the group. Only pass it on to
+                        members.
                     </p>
                     <p className="m-0 select-all break-all rounded-lg border border-line bg-panel p-3 text-sm">
                         {invitationLink(group.token)}

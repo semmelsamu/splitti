@@ -1,11 +1,11 @@
-# Sprachmodell für die Texterkennung
+# Language model for text recognition
 
-`deu.traineddata` ist das deutsche Standardmodell von Tesseract, unverändert übernommen:
+`deu.traineddata` is Tesseract's standard German model, taken over unchanged:
 
-- Quelle: <https://github.com/tesseract-ocr/tessdata>, Version 4.1.0, Datei `deu.traineddata`
+- Source: <https://github.com/tesseract-ocr/tessdata>, version 4.1.0, file `deu.traineddata`
 - SHA-256: `896b3b4956503ab9daa10285db330881b2d74b70d889b79262cc534b9ec699a4`
-- Lizenz: Apache 2.0 (siehe `LICENSE` in diesem Ordner)
+- License: Apache 2.0 (see `LICENSE` in this folder)
 
-Warum liegt es im Repo? Die Linux-Distributionen liefern unterschiedliche Modelle aus: Debian und Ubuntu das kleine „fast“-Modell (1,5 MB), andere das Standardmodell (15 MB). An den Testzetteln liest das kleine Modell deutlich schlechter (zum Beispiel „2,19“ statt „2,79“). Mit der Datei im Repo benutzen Container, Entwicklung und Tests dasselbe Modell, und der Container lässt sich ohne weiteren Download bauen. Begründung und Alternativen stehen in `docs/DECISIONS.md`.
+Why is it in the repo? Linux distributions ship different models: Debian and Ubuntu the small "fast" model (1.5 MB), others the standard model (15 MB). On the test receipts the small model reads noticeably worse (for example "2,19" instead of "2,79"). With the file in the repo, container, development and tests use the same model, and the container builds without a further download. Reasons and alternatives are in `docs/DECISIONS.md`.
 
-Ein anderes Modell lässt sich über die Umgebungsvariable `TESSDATA_DIR` (Ordner mit `deu.traineddata`) einstellen.
+A different model can be set via the environment variable `TESSDATA_DIR` (folder containing `deu.traineddata`).

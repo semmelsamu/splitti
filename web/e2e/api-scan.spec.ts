@@ -16,9 +16,9 @@ function receipt(group: TestGroup, overrides: Record<string, unknown> = {}) {
         source: 'manual',
         detectedTotalCents: null,
         items: [
-            { label: 'Käse', amountCents: 249, kind: 'item', memberIds: [Samu, Karl] },
-            { label: 'Süßigkeiten', amountCents: 199, kind: 'item', memberIds: [Samu, Rosi] },
-            { label: 'Pfand', amountCents: 25, kind: 'deposit', memberIds: [Samu] },
+            { label: 'Cheese', amountCents: 249, kind: 'item', memberIds: [Samu, Karl] },
+            { label: 'Sweets', amountCents: 199, kind: 'item', memberIds: [Samu, Rosi] },
+            { label: 'Deposit', amountCents: 25, kind: 'deposit', memberIds: [Samu] },
         ],
         ...overrides,
     };
@@ -34,7 +34,7 @@ async function save(request: APIRequestContext, group: TestGroup, data = receipt
 }
 
 test.describe('scan API', () => {
-    test('recognises test receipt A and keeps the image as a draft', async ({ request }) => {
+    test('recognizes test receipt A and keeps the image as a draft', async ({ request }) => {
         const group = await createGroup(request);
         const response = await request.post(`/api/v1/groups/${group.token}/scan`, {
             data: photoA,
@@ -144,14 +144,14 @@ test.describe('scan API', () => {
     test('answers a file that is no image with a clear message', async ({ request }) => {
         const group = await createGroup(request);
         const response = await request.post(`/api/v1/groups/${group.token}/scan`, {
-            data: Buffer.from('das ist kein Bild'),
+            data: Buffer.from('this is not a picture'),
             headers: { 'Content-Type': 'image/jpeg' },
         });
         expect(response.status()).toBe(400);
-        expect((await response.json()).message).toContain('konnte nicht gelesen werden');
+        expect((await response.json()).message).toContain('could not be read');
     });
 
-    test('opens an empty draft with the image when nothing is recognised', async ({ request }) => {
+    test('opens an empty draft with the image when nothing is recognized', async ({ request }) => {
         const group = await createGroup(request);
         // A valid but blank image: 1×1 white PNG.
         const blank = Buffer.from(

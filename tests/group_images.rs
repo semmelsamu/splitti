@@ -115,14 +115,14 @@ async fn puts_a_transparent_picture_on_white(_app: Application) -> laravel::Resu
 }
 
 #[laravel::test]
-async fn rejects_a_file_that_is_no_picture_in_german(_app: Application) {
-    let error = save_group_image(7, b"kein Bild".to_vec()).await.unwrap_err();
+async fn rejects_a_file_that_is_no_picture_with_a_message(_app: Application) {
+    let error = save_group_image(7, b"not a picture".to_vec()).await.unwrap_err();
 
     let error = error.downcast_ref::<ApiError>().expect("an ApiError");
     assert_eq!(error.status, 400);
     assert_eq!(
         error.message,
-        "Das Bild konnte nicht gelesen werden. Bitte ein JPEG- oder PNG-Foto wählen."
+        "The picture could not be read. Please choose a JPEG or PNG photo."
     );
 }
 
@@ -144,7 +144,10 @@ async fn gives_every_upload_a_new_handle(_app: Application) -> laravel::Result<(
 async fn removes_a_replaced_picture_and_nothing_outside_the_data_folder(_app: Application) -> laravel::Result<()> {
     let stored = save_group_image(7, png(&red_blue(200, 200))).await?;
     remove_stored(&stored);
-    assert_eq!(read_stored(&stored).unwrap_err().message, "Dieses Bild gibt es nicht.");
+    assert_eq!(
+        read_stored(&stored).unwrap_err().message,
+        "This picture does not exist."
+    );
     // Removing it again is fine.
     remove_stored(&stored);
 

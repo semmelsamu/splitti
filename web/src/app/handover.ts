@@ -1,4 +1,4 @@
-// A photo on its way from "Zettel scannen" to "Foto vormerken": the scan screen
+// A photo on its way from "Scan receipt" to "Queue photo": the scan screen
 // has it in hand when it finds the server out of reach, and it must not get lost.
 
 let waiting: { token: string; photo: Blob } | null = null;

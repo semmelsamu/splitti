@@ -4,7 +4,7 @@ import { useReachability } from '../app/connection';
 import { Button } from './Button';
 
 /**
- * The small "Zettel" tile; tapping it shows the photo in full. Without the
+ * The small "Receipt" tile; tapping it shows the photo in full. Without the
  * server the tile says so instead of showing a broken picture.
  */
 export function ReceiptImageButton({ src }: { src: string }) {
@@ -21,7 +21,7 @@ export function ReceiptImageButton({ src }: { src: string }) {
         return (
             <span
                 role="img"
-                aria-label="Zettelbild, ohne Verbindung zum Server nicht verfügbar"
+                aria-label="Receipt photo, not available without a connection to the server"
                 className="flex h-16 w-12 shrink-0 items-center justify-center rounded border border-dashed border-field bg-white text-muted"
             >
                 <ImageOffIcon size={18} />
@@ -32,7 +32,7 @@ export function ReceiptImageButton({ src }: { src: string }) {
         <>
             <button
                 type="button"
-                aria-label="Zettelbild ansehen"
+                aria-label="View receipt photo"
                 onClick={() => setOpen(true)}
                 className="h-16 w-12 shrink-0 cursor-pointer overflow-hidden rounded border border-dashed border-field bg-white p-0 text-[11px] text-muted"
             >
@@ -51,19 +51,19 @@ export function ReceiptImageButton({ src }: { src: string }) {
                 <div
                     role="dialog"
                     aria-modal="true"
-                    aria-label="Zettelbild"
+                    aria-label="Receipt photo"
                     className="fixed inset-0 z-50 flex flex-col bg-black"
                 >
                     <div className="flex shrink-0 justify-end p-2">
                         <Button variant="secondary" onClick={() => setOpen(false)}>
-                            Schließen
+                            Close
                         </Button>
                     </div>
                     {/* The photo scrolls and can be pinched larger. */}
                     <div className="min-h-0 flex-1 overflow-auto">
                         <img
                             src={src}
-                            alt="Foto des Kassenzettels"
+                            alt="Scanned receipt"
                             className="mx-auto block w-full max-w-[900px]"
                         />
                     </div>

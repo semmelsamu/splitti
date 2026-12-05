@@ -28,7 +28,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
         <div className="fixed inset-0 z-50 flex items-end justify-center">
             <button
                 type="button"
-                aria-label="Schließen"
+                aria-label="Close"
                 tabIndex={-1}
                 className="absolute inset-0 cursor-default border-0 bg-black/40"
                 onClick={onClose}
@@ -45,7 +45,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
                     <h2 id={titleId} className="m-0 flex-1 text-[17px] font-semibold">
                         {title}
                     </h2>
-                    <IconButton label="Schließen" onClick={onClose} className="-mr-2">
+                    <IconButton label="Close" onClick={onClose} className="-mr-2">
                         <XIcon size={18} />
                     </IconButton>
                 </div>

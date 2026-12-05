@@ -7,11 +7,11 @@ interface MemberChipsProps {
     members: readonly MemberDto[];
     selected: readonly number[];
     onChange: (memberIds: number[]) => void;
-    /** Accessible name of the group of chips, e.g. the position's label. */
+    /** Accessible name of the group of chips, e.g. the item's label. */
     label: string;
 }
 
-/** One chip per member plus "alle": who shares this position. */
+/** One chip per member plus "everyone": who shares this item. */
 export function MemberChips({ members, selected, onChange, label }: MemberChipsProps) {
     const group = useGroup();
     const chosen = new Set(selected);
@@ -36,7 +36,7 @@ export function MemberChips({ members, selected, onChange, label }: MemberChipsP
                 className="px-2.5 text-[13px]"
                 onClick={() => onChange(members.map((member) => member.id))}
             >
-                alle
+                everyone
             </Button>
         </div>
     );

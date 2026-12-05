@@ -20,7 +20,7 @@ const entry = (id: string, createdAt: string, status: Queued['status'] = 'waitin
     memberId: 1,
     createdAt,
     status,
-    entry: { label: 'Bäcker', amountCents: 900, date: '2026-11-07', paidBy: 1, memberIds: [1, 2] },
+    entry: { label: 'Bakery', amountCents: 900, date: '2026-11-07', paidBy: 1, memberIds: [1, 2] },
 });
 
 const scan = (items: Array<[string, number]>): ScanDto => ({
@@ -87,10 +87,10 @@ describe('what a failed upload means', () => {
 });
 
 describe('a queued entry as a receipt', () => {
-    it('is a manual receipt with one position, like "Ein Betrag"', () => {
+    it('is a manual receipt with one item, like "One amount"', () => {
         expect(
             entryReceiptInput({
-                label: 'Bäcker',
+                label: 'Bakery',
                 amountCents: 900,
                 date: '2026-11-07',
                 paidBy: 1,
@@ -99,51 +99,51 @@ describe('a queued entry as a receipt', () => {
         ).toEqual({
             paidBy: 1,
             date: '2026-11-07',
-            merchant: 'Bäcker',
+            merchant: 'Bakery',
             source: 'manual',
             detectedTotalCents: null,
-            items: [{ label: 'Bäcker', amountCents: 900, kind: 'item', memberIds: [1, 2] }],
+            items: [{ label: 'Bakery', amountCents: 900, kind: 'item', memberIds: [1, 2] }],
         });
     });
 });
 
 describe('texts', () => {
-    it('counts and sums the positions of a recognised photo', () => {
-        const recognised = scan([
-            ['Milch', 95],
-            ['Brot', 279],
+    it('counts and sums the items of a recognized photo', () => {
+        const recognized = scan([
+            ['Milk', 95],
+            ['Bread', 279],
         ]);
-        // The positions count, not the total printed on the receipt.
-        expect(scanTotalCents(recognised)).toBe(374);
-        expect(scanCountText(recognised)).toBe('2 Positionen');
-        expect(scanCountText(scan([['Milch', 95]]))).toBe('1 Position');
-        expect(scanCountText(scan([]))).toBe('Nichts erkannt');
+        // The items count, not the total printed on the receipt.
+        expect(scanTotalCents(recognized)).toBe(374);
+        expect(scanCountText(recognized)).toBe('2 items');
+        expect(scanCountText(scan([['Milk', 95]]))).toBe('1 item');
+        expect(scanCountText(scan([]))).toBe('Nothing recognized');
     });
 
     it('says what went through', () => {
         const queued = entry('a', '2026-12-01T10:00:00.000Z');
         if (queued.kind !== 'entry') throw new Error('not an entry');
-        expect(uploadedText(queued, formatEuro)).toBe('Eintrag „Bäcker“ gespeichert');
-        expect(uploadedText({ kind: 'photo', scan: scan([['Milch', 1163]]) }, formatEuro)).toBe(
-            'Zettel erkannt: Kaufland · 11,63 €',
+        expect(uploadedText(queued, formatEuro)).toBe('Entry “Bakery” saved');
+        expect(uploadedText({ kind: 'photo', scan: scan([['Milk', 1163]]) }, formatEuro)).toBe(
+            'Receipt recognized: Kaufland · 11,63 €',
         );
         expect(uploadedText({ kind: 'photo', scan: scan([]) }, formatEuro)).toBe(
-            'Zettel hochgeladen, nichts erkannt',
+            'Receipt uploaded, nothing recognized',
         );
     });
 
     it('says whether an item waits, is sent or was refused', () => {
         const waiting = entry('a', '2026-12-01T10:00:00.000Z');
-        expect(queuedStatusText(waiting, false)).toBe('wartet auf das Heimnetz');
-        expect(queuedStatusText(waiting, true)).toBe('wird gesendet …');
-        const failed = { ...waiting, status: 'failed' as const, error: 'Die Bezeichnung fehlt.' };
-        expect(queuedStatusText(failed, false)).toBe('Die Bezeichnung fehlt.');
+        expect(queuedStatusText(waiting, false)).toBe('waiting for the home network');
+        expect(queuedStatusText(waiting, true)).toBe('sending …');
+        const failed = { ...waiting, status: 'failed' as const, error: 'The label is missing.' };
+        expect(queuedStatusText(failed, false)).toBe('The label is missing.');
     });
 
     it('hints at the amount per person', () => {
-        expect(perPersonText(4000, 4)).toBe('4 Personen · je 10,00 €');
-        expect(perPersonText(1000, 3)).toBe('3 Personen · je etwa 3,33 €');
-        expect(perPersonText(null, 1)).toBe('1 Person');
-        expect(perPersonText(4000, 0)).toBe('Wähle aus, wer sich den Betrag teilt.');
+        expect(perPersonText(4000, 4)).toBe('4 people · 10,00 € each');
+        expect(perPersonText(1000, 3)).toBe('3 people · about 3,33 € each');
+        expect(perPersonText(null, 1)).toBe('1 person');
+        expect(perPersonText(4000, 0)).toBe('Choose who shares the amount.');
     });
 });

@@ -28,11 +28,11 @@ impl Component {
         f64::from(self.right - self.left)
     }
 
-    fn centre_x(&self) -> f64 {
+    fn center_x(&self) -> f64 {
         f64::from(self.left + self.right) / 2.0
     }
 
-    fn centre_y(&self) -> f64 {
+    fn center_y(&self) -> f64 {
         f64::from(self.top + self.bottom) / 2.0
     }
 }
@@ -45,7 +45,7 @@ pub struct Fragment {
     pub top: i32,
     pub right: i32,
     pub bottom: i32,
-    /// Centre of the band of letters.
+    /// Center of the band of letters.
     pub cx: f64,
     pub cy: f64,
     /// Tilt of the text line as dy/dx (positive: falls to the right).
@@ -200,9 +200,9 @@ pub fn group_fragments(components: &[Component]) -> Segmentation {
     // A mark joins the letters on both sides if it sits at their mid-height;
     // that connects "3", "*" and "1,00".
     for mark in marks {
-        let my = mark.centre_y();
-        let mut left_neighbour = None;
-        let mut right_neighbour = None;
+        let my = mark.center_y();
+        let mut left_neighbor = None;
+        let mut right_neighbor = None;
         let mut left_gap = f64::INFINITY;
         let mut right_gap = f64::INFINITY;
         for (index, &id) in letters.iter().enumerate() {
@@ -215,14 +215,14 @@ pub fn group_fragments(components: &[Component]) -> Segmentation {
             let gap_to_right = f64::from(letter.left - mark.right);
             if gap_to_left >= -2.0 && gap_to_left <= h && gap_to_left < left_gap {
                 left_gap = gap_to_left;
-                left_neighbour = Some(index);
+                left_neighbor = Some(index);
             }
             if gap_to_right >= -2.0 && gap_to_right <= h && gap_to_right < right_gap {
                 right_gap = gap_to_right;
-                right_neighbour = Some(index);
+                right_neighbor = Some(index);
             }
         }
-        if let (Some(left), Some(right)) = (left_neighbour, right_neighbour) {
+        if let (Some(left), Some(right)) = (left_neighbor, right_neighbor) {
             sets.union(left, right);
         }
     }
@@ -245,7 +245,7 @@ pub fn group_fragments(components: &[Component]) -> Segmentation {
         if group.len() < 2 {
             continue;
         }
-        // A blob much taller than its neighbours is a letter fused with the shadow
+        // A blob much taller than its neighbors is a letter fused with the shadow
         // of a crease. It stays visible to the reader but does not define the line.
         let typical = median(&group.iter().map(|&id| components[id].height()).collect::<Vec<_>>());
         let mut i = group.len();
@@ -292,8 +292,8 @@ pub fn group_fragments(components: &[Component]) -> Segmentation {
             fragment.marks = loose
                 .iter()
                 .filter(|c| {
-                    let x = c.centre_x();
-                    let y = c.centre_y() - fragment.slope * (x - fragment.cx);
+                    let x = c.center_x();
+                    let y = c.center_y() - fragment.slope * (x - fragment.cx);
                     if x < f64::from(fragment.left) - side_reach || x > f64::from(fragment.right) + side_reach {
                         return false;
                     }
@@ -318,9 +318,9 @@ pub fn group_fragments(components: &[Component]) -> Segmentation {
     // one fragment: it is read in one piece and nothing is read twice. The
     // second round measures the gap including the marks, i.e. the faint letters
     // that did not make it into a group.
-    let mut drafts = merge_neighbours(components, drafts, 1.2);
+    let mut drafts = merge_neighbors(components, drafts, 1.2);
     let mut slope = finish(&mut drafts);
-    let again = merge_neighbours(components, drafts.clone(), 1.5);
+    let again = merge_neighbors(components, drafts.clone(), 1.5);
     if again.len() != drafts.len() {
         drafts = again;
         slope = finish(&mut drafts);
@@ -340,7 +340,7 @@ pub(crate) fn band_of(fragment: &Fragment) -> (f64, f64) {
     let mut band_top = f64::INFINITY;
     let mut band_bottom = f64::NEG_INFINITY;
     for letter in &fragment.letters {
-        let shift = fragment.slope * (letter.centre_x() - fragment.cx);
+        let shift = fragment.slope * (letter.center_x() - fragment.cx);
         band_top = band_top.min(f64::from(letter.top) - shift);
         band_bottom = band_bottom.max(f64::from(letter.bottom) - shift);
     }
@@ -349,7 +349,7 @@ pub(crate) fn band_of(fragment: &Fragment) -> (f64, f64) {
 
 /// Joins fragments that continue each other on the same line with a gap of at
 /// most `max_gap` letter heights.
-fn merge_neighbours(components: &[Component], drafts: Vec<Draft>, max_gap: f64) -> Vec<Draft> {
+fn merge_neighbors(components: &[Component], drafts: Vec<Draft>, max_gap: f64) -> Vec<Draft> {
     let mut list = drafts;
     list.sort_by_key(|draft| draft.fragment.left);
     loop {
@@ -410,7 +410,7 @@ fn build_fragment(components: &[Component], mut letter_ids: Vec<usize>) -> Draft
         let mut slopes = Vec::new();
         for (i, a) in group.iter().enumerate() {
             for b in &group[i + 1..] {
-                let dx = b.centre_x() - a.centre_x();
+                let dx = b.center_x() - a.center_x();
                 if dx >= letter_height {
                     slopes.push(f64::from(b.bottom - a.bottom) / dx);
                 }
@@ -421,10 +421,10 @@ fn build_fragment(components: &[Component], mut letter_ids: Vec<usize>) -> Draft
         }
     }
 
-    // Centre line of the letters at the fragment's centre.
-    let centres: Vec<f64> = group
+    // Center line of the letters at the fragment's center.
+    let centers: Vec<f64> = group
         .iter()
-        .map(|c| c.centre_y() - slope * (c.centre_x() - cx))
+        .map(|c| c.center_y() - slope * (c.center_x() - cx))
         .collect();
     Draft {
         fragment: Fragment {
@@ -433,7 +433,7 @@ fn build_fragment(components: &[Component], mut letter_ids: Vec<usize>) -> Draft
             right,
             bottom,
             cx,
-            cy: median(&centres),
+            cy: median(&centers),
             slope,
             letter_height,
             letters: group,
@@ -446,7 +446,7 @@ fn build_fragment(components: &[Component], mut letter_ids: Vec<usize>) -> Draft
 
 /// The tilt most text agrees on. Votes come from long fragments (their own tilt)
 /// and from pairs of fragments that are far apart horizontally and nearly level
-/// (name and price of the same line). Pairs from neighbouring lines vote for
+/// (name and price of the same line). Pairs from neighboring lines vote for
 /// wildly different tilts and stay a minority.
 fn prevailing_slope(drafts: &[Draft], letter_height: f64) -> f64 {
     // (slope, weight)
@@ -470,7 +470,7 @@ fn prevailing_slope(drafts: &[Draft], letter_height: f64) -> f64 {
         return 0.0;
     }
 
-    // Histogram over ±0.25 in steps of 0.01; the peak including its two neighbours wins.
+    // Histogram over ±0.25 in steps of 0.01; the peak including its two neighbors wins.
     let mut bins = [0.0_f64; 51];
     for &(slope, weight) in &votes {
         // Rounds halves up, like the other roundings of the recognition.
@@ -490,16 +490,16 @@ fn prevailing_slope(drafts: &[Draft], letter_height: f64) -> f64 {
             best = bin;
         }
     }
-    let centre = (best as f64 - 25.0) * 0.01;
+    let center = (best as f64 - 25.0) * 0.01;
     let mut sum = 0.0;
     let mut total = 0.0;
     for &(slope, weight) in &votes {
-        if (slope - centre).abs() <= 0.015 {
+        if (slope - center).abs() <= 0.015 {
             sum += slope * weight;
             total += weight;
         }
     }
-    if total > 0.0 { sum / total } else { centre }
+    if total > 0.0 { sum / total } else { center }
 }
 
 /// Union-find over the letters.

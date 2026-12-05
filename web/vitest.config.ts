@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
-// Unit tests of the app's own logic (draft, colours). The browser tests under
+// Unit tests of the app's own logic (draft, colors). The browser tests under
 // e2e/ belong to Playwright.
 export default defineConfig({
     test: {

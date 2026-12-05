@@ -14,7 +14,7 @@ async fn app_paths_get_the_shell_without_cookies(app: Application) {
 
 #[laravel::test]
 async fn unknown_api_paths_answer_with_json(app: Application) {
-    let expected = json!({ "error": "not_found", "message": "Diesen Endpunkt gibt es nicht." });
+    let expected = json!({ "error": "not_found", "message": "This endpoint does not exist." });
 
     app.get("/api/v1/nothing-here")
         .await

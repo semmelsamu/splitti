@@ -1,5 +1,5 @@
 // Screen 6, the heart of the app: assign the positions of a receipt to people
-// (wireframe beleg-aufteilen.html). Used for a fresh scan, for a manual
+// (wireframe split-receipt.html). Used for a fresh scan, for a manual
 // receipt with positions, and for changing a saved receipt.
 
 import { ChevronDownIcon, PencilIcon } from 'lucide-react';
@@ -59,19 +59,19 @@ export function SplitReceipt({ receiptId }: Props) {
     // Changing a saved receipt starts from what the server has.
     useEffect(() => {
         if (!editing) return;
-        let cancelled = false;
+        let canceled = false;
         api.getReceipt(group.token, receiptId)
             .then((receipt) => {
-                if (cancelled) return;
+                if (canceled) return;
                 const loaded = draftFromReceipt(receipt);
                 setDraftState(loaded);
                 setOriginal(JSON.stringify(toReceiptInput(loaded)));
             })
             .catch((failure) => {
-                if (!cancelled) setLoadError(errorMessage(failure));
+                if (!canceled) setLoadError(errorMessage(failure));
             });
         return () => {
-            cancelled = true;
+            canceled = true;
         };
     }, [editing, receiptId, group.token]);
 
@@ -80,11 +80,11 @@ export function SplitReceipt({ receiptId }: Props) {
         if (!editing && !draft) navigate(`/g/${group.token}`, { replace: true });
     }, [editing, draft, group.token, navigate]);
 
-    const backPath = editing ? `/g/${group.token}/beleg/${receiptId}` : `/g/${group.token}`;
+    const backPath = editing ? `/g/${group.token}/receipt/${receiptId}` : `/g/${group.token}`;
 
     if (loadError) {
         return (
-            <Screen title="Beleg aufteilen" back={backPath}>
+            <Screen title="Split receipt" back={backPath}>
                 <div className="p-4">
                     <ErrorNote>{loadError}</ErrorNote>
                 </div>
@@ -93,7 +93,7 @@ export function SplitReceipt({ receiptId }: Props) {
     }
     if (!draft) {
         return (
-            <Screen title="Beleg aufteilen" back={backPath}>
+            <Screen title="Split receipt" back={backPath}>
                 <Loading />
             </Screen>
         );
@@ -197,12 +197,12 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
         storeManualForm(group.token, {
             amount: form?.amount ?? '',
             memberIds: form?.memberIds ?? [],
-            // "Beleg" is only the stand-in for a name that was never typed.
+            // "Receipt" is only the stand-in for a name that was never typed.
             label: draft.merchant === DEFAULT_MERCHANT ? (form?.label ?? '') : draft.merchant,
             date: draft.date || todayIso(),
             paidBy: draft.paidBy,
         });
-        navigate(`/g/${group.token}/manuell`, { replace: true });
+        navigate(`/g/${group.token}/manual`, { replace: true });
     };
 
     const imageSrc =
@@ -215,12 +215,12 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
     const countText =
         draft.recognized !== null
             ? draft.recognized === 0
-                ? 'Nichts erkannt – trag die Positionen von Hand ein'
-                : `${draft.recognized} ${draft.recognized === 1 ? 'Position' : 'Positionen'} erkannt`
-            : // A photo that waited on a device and on which nothing was recognised.
+                ? 'Nothing recognized – enter the items by hand'
+                : `${draft.recognized} ${draft.recognized === 1 ? 'item' : 'items'} recognized`
+            : // A photo that waited on a device and on which nothing was recognized.
               draft.items.length === 0 && draft.source === 'scan'
-              ? 'Nichts erkannt – trag die Positionen von Hand ein'
-              : `${draft.items.length} ${draft.items.length === 1 ? 'Position' : 'Positionen'}`;
+              ? 'Nothing recognized – enter the items by hand'
+              : `${draft.items.length} ${draft.items.length === 1 ? 'item' : 'items'}`;
 
     // --- several positions at once ---------------------------------------------
     const markedItems = marked ? draft.items.filter((item) => marked.has(item.key)) : [];
@@ -248,7 +248,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
 
     return (
         <Screen
-            title="Beleg aufteilen"
+            title="Split receipt"
             back={backPath}
             onBack={() => (changed ? setLeaving(true) : leave())}
             actions={
@@ -259,7 +259,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                         aria-pressed={marked !== null}
                         onClick={() => setMarked(marked ? null : new Set())}
                     >
-                        {marked ? 'Fertig' : 'Mehrere'}
+                        {marked ? 'Done' : 'Select'}
                     </Button>
                 )
             }
@@ -279,11 +279,11 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                         <button
                             type="button"
                             onClick={() => setEditingHead(true)}
-                            aria-label={`Bezeichnung und Datum ändern: ${draft.merchant}, ${formatDate(draft.date)}`}
+                            aria-label={`Change description and date: ${draft.merchant}, ${formatDate(draft.date)}`}
                             className="flex min-h-11 min-w-0 flex-1 cursor-pointer flex-col justify-center gap-1 border-0 bg-transparent p-0 text-left text-ink"
                         >
                             <span className="truncate font-semibold">
-                                {draft.merchant || 'Ohne Bezeichnung'} · {formatDate(draft.date)}
+                                {draft.merchant || 'No description'} · {formatDate(draft.date)}
                             </span>
                             <span className="text-[13px] text-muted">{countText}</span>
                         </button>
@@ -293,7 +293,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                             className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-field bg-white px-3 text-left text-[13px] text-ink"
                         >
                             <span>
-                                Bezahlt von
+                                Paid by
                                 <br />
                                 <strong>{group.label(draft.paidBy)}</strong>
                             </span>
@@ -307,12 +307,12 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                 <>
                     {marked && (
                         <fieldset className="m-0 flex flex-col gap-2 rounded-lg border border-line bg-white p-2.5">
-                            <legend className="sr-only">Markierte Positionen zuordnen</legend>
+                            <legend className="sr-only">Assign marked items</legend>
                             <div className="flex items-center text-[13px]">
                                 <span className="flex-1 font-semibold">
                                     {markedItems.length === 0
-                                        ? 'Positionen antippen, um sie zu markieren'
-                                        : `${markedItems.length} markiert – zuordnen zu:`}
+                                        ? 'Tap items to mark them'
+                                        : `${markedItems.length} marked – assign to:`}
                                 </span>
                                 <Button
                                     variant="text"
@@ -326,8 +326,8 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                                     }
                                 >
                                     {markedItems.length === draft.items.length
-                                        ? 'Keine markieren'
-                                        : 'Alle markieren'}
+                                        ? 'Mark none'
+                                        : 'Mark all'}
                                 </Button>
                             </div>
                             <div className="flex flex-wrap items-center gap-1.5">
@@ -355,13 +355,13 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                                         )
                                     }
                                 >
-                                    alle
+                                    everyone
                                 </Button>
                             </div>
                         </fieldset>
                     )}
                     <div className="flex justify-between gap-3 text-[13px] text-muted">
-                        <span>Summe Positionen {formatEuro(status.itemsSumCents)}</span>
+                        <span>Items total {formatEuro(status.itemsSumCents)}</span>
                         {draft.detectedTotalCents !== null && (
                             <span
                                 className={
@@ -369,30 +369,30 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                                 }
                                 data-testid="total-check"
                             >
-                                Zettelsumme {formatEuro(draft.detectedTotalCents)} ·{' '}
+                                Receipt total {formatEuro(draft.detectedTotalCents)} ·{' '}
                                 {status.deviationCents === 0
-                                    ? 'stimmt'
-                                    : `weicht um ${formatEuro(Math.abs(status.deviationCents ?? 0))} ab`}
+                                    ? 'matches'
+                                    : `off by ${formatEuro(Math.abs(status.deviationCents ?? 0))}`}
                             </span>
                         )}
                     </div>
                     {status.unpriced > 0 && (
                         <div className="text-[13px] font-semibold text-warn">
                             {status.unpriced === 1
-                                ? '1 Position hat noch keinen Preis'
-                                : `${status.unpriced} Positionen haben noch keinen Preis`}
+                                ? '1 item has no price yet'
+                                : `${status.unpriced} items have no price yet`}
                         </div>
                     )}
                     {status.unassigned > 0 && (
                         <div className="text-[13px] font-semibold text-warn">
                             {status.unassigned === 1
-                                ? '1 Position ist noch niemandem zugeordnet'
-                                : `${status.unassigned} Positionen sind noch niemandem zugeordnet`}
+                                ? '1 item is not assigned to anyone yet'
+                                : `${status.unassigned} items are not assigned to anyone yet`}
                         </div>
                     )}
                     {draft.items.length === 0 && (
                         <div className="text-[13px] font-semibold text-warn">
-                            Der Beleg hat noch keine Positionen
+                            The receipt has no items yet
                         </div>
                     )}
                     <ErrorNote>{error}</ErrorNote>
@@ -403,7 +403,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                             status.unassigned > 0 ? setConfirmingOpen(true) : void save()
                         }
                     >
-                        Speichern
+                        Save
                     </Button>
                 </>
             }
@@ -426,7 +426,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                                             type="checkbox"
                                             checked={isMarked}
                                             onChange={() => toggleMarked(item.key)}
-                                            aria-label={`${item.label} markieren`}
+                                            aria-label={`Mark ${item.label}`}
                                             className="h-6 w-6 accent-accent"
                                         />
                                     </label>
@@ -434,15 +434,15 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                                 <div className="min-w-0 flex-1 font-medium">
                                     {item.label}{' '}
                                     {item.amountCents === 0 ? (
-                                        <Badge>Preis fehlt</Badge>
+                                        <Badge>no price</Badge>
                                     ) : item.needsReview ? (
-                                        <Badge>bitte prüfen</Badge>
+                                        <Badge>please check</Badge>
                                     ) : null}{' '}
-                                    {open && <Badge>noch offen</Badge>}
+                                    {open && <Badge>unassigned</Badge>}
                                 </div>
                                 <div className="font-semibold">{formatEuro(item.amountCents)}</div>
                                 <IconButton
-                                    label={`Position ${item.label} bearbeiten`}
+                                    label={`Edit item ${item.label}`}
                                     className="text-muted"
                                     onClick={() => setEditingItem(item)}
                                 >
@@ -450,7 +450,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                                 </IconButton>
                             </div>
                             <MemberChips
-                                label={`Wer teilt sich ${item.label}?`}
+                                label={`Who shares ${item.label}?`}
                                 members={members}
                                 selected={item.memberIds}
                                 onChange={(memberIds) => updateItem(item.key, { memberIds })}
@@ -465,7 +465,7 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                     className="w-full text-center text-sm"
                     onClick={() => setEditingItem('new')}
                 >
-                    + Position hinzufügen
+                    + Add item
                 </Button>
             </div>
 
@@ -528,11 +528,11 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
             )}
 
             {confirmingOpen && (
-                <Dialog title="Ohne Zuordnung speichern?" onClose={() => setConfirmingOpen(false)}>
+                <Dialog title="Save without assigning?" onClose={() => setConfirmingOpen(false)}>
                     <p className="m-0 text-sm text-muted">
                         {status.unassigned === 1
-                            ? `1 Position (${formatEuro(status.unassignedCents)}) ist niemandem zugeordnet. Sie wird nicht aufgeteilt und zählt nicht für die Salden.`
-                            : `${status.unassigned} Positionen (${formatEuro(status.unassignedCents)}) sind niemandem zugeordnet. Sie werden nicht aufgeteilt und zählen nicht für die Salden.`}
+                            ? `1 item (${formatEuro(status.unassignedCents)}) is not assigned to anyone. It is not split and does not count towards the balances.`
+                            : `${status.unassigned} items (${formatEuro(status.unassignedCents)}) are not assigned to anyone. They are not split and do not count towards the balances.`}
                     </p>
                     <Button
                         disabled={busy}
@@ -541,27 +541,27 @@ function Editor({ draft, setDraft, backPath, changed }: EditorProps) {
                             void save();
                         }}
                     >
-                        Trotzdem speichern
+                        Save anyway
                     </Button>
                     <Button variant="secondary" onClick={() => setConfirmingOpen(false)}>
-                        Weiter zuordnen
+                        Keep assigning
                     </Button>
                 </Dialog>
             )}
 
             {leaving && (
                 <Dialog
-                    title={editing ? 'Änderungen verwerfen?' : 'Beleg verwerfen?'}
+                    title={editing ? 'Discard changes?' : 'Discard receipt?'}
                     onClose={() => setLeaving(false)}
                 >
                     <p className="m-0 text-sm text-muted">
                         {editing
-                            ? 'Deine Änderungen an diesem Beleg gehen verloren.'
-                            : 'Der Beleg ist noch nicht gespeichert. Positionen und Zuordnungen gehen verloren.'}
+                            ? 'Your changes to this receipt will be lost.'
+                            : 'The receipt is not saved yet. Its items and assignments will be lost.'}
                     </p>
-                    <Button onClick={leave}>Verwerfen</Button>
+                    <Button onClick={leave}>Discard</Button>
                     <Button variant="secondary" onClick={() => setLeaving(false)}>
-                        Weiter bearbeiten
+                        Keep editing
                     </Button>
                 </Dialog>
             )}
@@ -598,18 +598,18 @@ function ItemDialog({
     const submit = () => {
         const amountCents = parseAmount(price);
         if (label.trim() === '') {
-            setError('Die Bezeichnung fehlt.');
+            setError('The description is missing.');
         } else if (amountCents === null) {
-            setError('Der Preis ist kein Betrag, zum Beispiel 2,49.');
+            setError('The price is not an amount, for example 2,49.');
         } else if (amountCents === 0) {
-            setError('Der Preis darf nicht 0,00 sein.');
+            setError('The price cannot be 0,00.');
         } else {
             onSave(label.trim(), amountCents);
         }
     };
 
     return (
-        <Dialog title={item ? 'Position bearbeiten' : 'Position hinzufügen'} onClose={onClose}>
+        <Dialog title={item ? 'Edit item' : 'Add item'} onClose={onClose}>
             <form
                 className="flex flex-col gap-4"
                 onSubmit={(event) => {
@@ -617,20 +617,20 @@ function ItemDialog({
                     submit();
                 }}
             >
-                <TextField label="Bezeichnung" value={label} onChange={setLabel} maxLength={80} />
+                <TextField label="Description" value={label} onChange={setLabel} maxLength={80} />
                 <TextField
-                    label="Preis in €"
+                    label="Price in €"
                     value={price}
                     onChange={setPrice}
                     inputMode="decimal"
                     autoComplete="off"
-                    hint="Mit Minus für Abzüge, zum Beispiel -0,25 für zurückgegebenes Pfand."
+                    hint="With a minus for deductions, for example -0,25 for a returned deposit."
                 />
                 <ErrorNote>{error}</ErrorNote>
-                <Button type="submit">Übernehmen</Button>
+                <Button type="submit">Apply</Button>
                 {item && (
                     <Button variant="secondary" onClick={onDelete}>
-                        Position löschen
+                        Delete item
                     </Button>
                 )}
             </form>
@@ -653,7 +653,7 @@ function HeadDialog({
     const [name, setName] = useState(merchant);
     const [day, setDay] = useState(date);
     return (
-        <Dialog title="Bezeichnung und Datum" onClose={onClose}>
+        <Dialog title="Description and date" onClose={onClose}>
             <form
                 className="flex flex-col gap-4"
                 onSubmit={(event) => {
@@ -662,14 +662,14 @@ function HeadDialog({
                 }}
             >
                 <TextField
-                    label="Laden oder Bezeichnung"
+                    label="Shop or description"
                     value={name}
                     onChange={setName}
                     maxLength={60}
                 />
-                <DateField label="Datum" value={day} onChange={setDay} />
+                <DateField label="Date" value={day} onChange={setDay} />
                 <Button type="submit" disabled={name.trim() === '' || day === ''}>
-                    Übernehmen
+                    Apply
                 </Button>
             </form>
         </Dialog>

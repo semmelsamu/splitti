@@ -15,14 +15,14 @@ declare const self: ServiceWorkerGlobalScope;
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 
-// Every app path is the same shell, also deep ones like /g/abc/scan and /unterwegs.
+// Every app path is the same shell, also deep ones like /g/abc/scan and /away.
 registerRoute(
     new NavigationRoute(createHandlerBoundToURL('/index.html'), {
         denylist: [/^\/api\//, /^\/up$/],
     }),
 );
 
-// A new version waits until the app asks for it ("Neue Version verfügbar").
+// A new version waits until the app asks for it ("New version available").
 self.addEventListener('message', (event) => {
     if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING') void self.skipWaiting();
 });

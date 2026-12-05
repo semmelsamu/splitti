@@ -11,9 +11,9 @@ function receipt(group: TestGroup, overrides: Record<string, unknown> = {}) {
         source: 'manual',
         detectedTotalCents: null,
         items: [
-            { label: 'Käse', amountCents: 249, kind: 'item', memberIds: [Samu, Karl] },
-            { label: 'Süßigkeiten', amountCents: 199, kind: 'item', memberIds: [Samu, Rosi] },
-            { label: 'Pfand', amountCents: 25, kind: 'deposit', memberIds: [Samu] },
+            { label: 'Cheese', amountCents: 249, kind: 'item', memberIds: [Samu, Karl] },
+            { label: 'Sweets', amountCents: 199, kind: 'item', memberIds: [Samu, Rosi] },
+            { label: 'Deposit', amountCents: 25, kind: 'deposit', memberIds: [Samu] },
         ],
         ...overrides,
     };
@@ -49,9 +49,9 @@ test.describe('receipts API', () => {
             deletedAt: null,
         });
         expect(detail.items.map((item: { label: string }) => item.label)).toEqual([
-            'Käse',
-            'Süßigkeiten',
-            'Pfand',
+            'Cheese',
+            'Sweets',
+            'Deposit',
         ]);
         // Samu: 124,5 + 99,5 + 25 = 249; Karl 124,5; Rosi 99,5 → one odd cent between Karl and Rosi.
         const shares = Object.fromEntries(
@@ -69,7 +69,7 @@ test.describe('receipts API', () => {
         expect(detail.history[0]).toMatchObject({
             memberId: group.memberId,
             action: 'created',
-            summary: 'hat den Beleg angelegt',
+            summary: 'added the receipt',
         });
     });
 
@@ -105,7 +105,7 @@ test.describe('receipts API', () => {
         const group = await createGroup(request);
         const { Samu, Karl, Rosi, Toni } = group.ids as Record<string, number>;
         const data = receipt(group);
-        // Süßigkeiten (1,99) stay with nobody.
+        // Sweets (1,99) stay with nobody.
         (data.items[1] as { memberIds: number[] }).memberIds = [];
         const id = await save(request, group, data);
 
@@ -114,8 +114,8 @@ test.describe('receipts API', () => {
         ).json();
         // The total is still what was paid.
         expect(detail.totalCents).toBe(473);
-        expect(detail.items[1]).toMatchObject({ label: 'Süßigkeiten', memberIds: [] });
-        // Käse 2,49 by Samu and Karl, Pfand 0,25 by Samu: 2,74 are shared, 1,99 are not.
+        expect(detail.items[1]).toMatchObject({ label: 'Sweets', memberIds: [] });
+        // Cheese 2,49 by Samu and Karl, Deposit 0,25 by Samu: 2,74 are shared, 1,99 are not.
         const shares = Object.fromEntries(
             detail.shares.map((share: { memberId: number; cents: number }) => [
                 share.memberId,
@@ -160,7 +160,7 @@ test.describe('receipts API', () => {
             await request.get(`/api/v1/groups/${group.token}/receipts/${id}`)
         ).json();
         const items = before.items.map((item: { label: string; memberIds: number[] }) =>
-            item.label === 'Pfand' ? { ...item, memberIds: [] } : item,
+            item.label === 'Deposit' ? { ...item, memberIds: [] } : item,
         );
         const response = await request.put(`/api/v1/groups/${group.token}/receipts/${id}`, {
             data: { ...receipt(group), items },
@@ -171,8 +171,8 @@ test.describe('receipts API', () => {
         const after = await (
             await request.get(`/api/v1/groups/${group.token}/receipts/${id}`)
         ).json();
-        expect(after.items[2]).toMatchObject({ label: 'Pfand', memberIds: [] });
-        expect(after.history.at(-1)).toMatchObject({ summary: 'hat „Pfand“ neu zugeordnet' });
+        expect(after.items[2]).toMatchObject({ label: 'Deposit', memberIds: [] });
+        expect(after.history.at(-1)).toMatchObject({ summary: 'reassigned “Deposit”' });
         // 4,48 are still shared: Samu 2,24, Karl and Rosi the rest.
         expect(
             after.shares.reduce((sum: number, share: { cents: number }) => sum + share.cents, 0),
@@ -185,7 +185,7 @@ test.describe('receipts API', () => {
         delete (data.items[2] as { memberIds?: number[] }).memberIds;
         const response = await request.post(`/api/v1/groups/${group.token}/receipts`, { data });
         expect(response.status()).toBe(400);
-        expect((await response.json()).message).toBe('Die Zuordnung einer Position fehlt.');
+        expect((await response.json()).message).toBe("An item's assignment is missing.");
     });
 
     test('rejects amounts that are not whole cents, and positions without a price', async ({
@@ -198,13 +198,13 @@ test.describe('receipts API', () => {
             data: fraction,
         });
         expect(first.status()).toBe(400);
-        expect((await first.json()).message).toContain('ganzer Cent-Betrag');
+        expect((await first.json()).message).toContain('whole number of cents');
 
         const zero = receipt(group);
         (zero.items[0] as { amountCents: number }).amountCents = 0;
         const second = await request.post(`/api/v1/groups/${group.token}/receipts`, { data: zero });
         expect(second.status()).toBe(400);
-        expect((await second.json()).message).toBe('Eine Position hat noch keinen Preis.');
+        expect((await second.json()).message).toBe('An item has no price yet.');
     });
 
     test('rejects a receipt without positions and an impossible date', async ({ request }) => {
@@ -217,7 +217,7 @@ test.describe('receipts API', () => {
             data: receipt(group, { date: '2026-02-30' }),
         });
         expect(badDate.status()).toBe(400);
-        expect((await badDate.json()).message).toBe('Das Datum ist ungültig.');
+        expect((await badDate.json()).message).toBe('The date is invalid.');
     });
 
     test('rejects members of another group as payer or in a share', async ({ request }) => {
@@ -228,13 +228,13 @@ test.describe('receipts API', () => {
             data: receipt(group, { paidBy: other.memberId }),
         });
         expect(payer.status()).toBe(400);
-        expect((await payer.json()).message).toBe('Wer bezahlt hat, gehört nicht zur Gruppe.');
+        expect((await payer.json()).message).toBe('Whoever paid is not in the group.');
 
         const data = receipt(group);
         (data.items[0] as { memberIds: number[] }).memberIds = [other.memberId];
         const share = await request.post(`/api/v1/groups/${group.token}/receipts`, { data });
         expect(share.status()).toBe(400);
-        expect((await share.json()).message).toContain('nicht zur Gruppe');
+        expect((await share.json()).message).toContain('not in the group');
     });
 
     test('changes a receipt and records what changed', async ({ request }) => {
@@ -245,10 +245,10 @@ test.describe('receipts API', () => {
         ).json();
 
         const items = before.items.map((item: Record<string, unknown>) => ({ ...item }));
-        items[0].memberIds = [group.ids.Rosi]; // reassign Käse
-        items[1].amountCents = 179; // reprice Süßigkeiten
+        items[0].memberIds = [group.ids.Rosi]; // reassign Cheese
+        items[1].amountCents = 179; // reprice Sweets
         items.pop(); // delete Pfand
-        items.push({ label: 'Brot', amountCents: 229, kind: 'item', memberIds: [group.ids.Karl] });
+        items.push({ label: 'Bread', amountCents: 229, kind: 'item', memberIds: [group.ids.Karl] });
 
         const response = await request.put(`/api/v1/groups/${group.token}/receipts/${id}`, {
             data: { ...receipt(group), paidBy: group.ids.Karl, items },
@@ -259,21 +259,21 @@ test.describe('receipts API', () => {
         expect(after.paidBy).toBe(group.ids.Karl);
         expect(after.totalCents).toBe(249 + 179 + 229);
         expect(after.items.map((item: { label: string }) => item.label)).toEqual([
-            'Käse',
-            'Süßigkeiten',
-            'Brot',
+            'Cheese',
+            'Sweets',
+            'Bread',
         ]);
         // Positions that stayed keep their id.
         expect(after.items[0].id).toBe(before.items[0].id);
 
         const summaries = after.history.map((change: { summary: string }) => change.summary);
         expect(summaries).toEqual([
-            'hat den Beleg angelegt',
-            'hat „Bezahlt von“ von Samu auf Karl geändert',
-            'hat den Preis von „Süßigkeiten“ von 1,99 € auf 1,79 € geändert',
-            'hat „Käse“ neu zugeordnet',
-            'hat „Brot“ hinzugefügt',
-            'hat „Pfand“ gelöscht',
+            'added the receipt',
+            'changed “Paid by” from Samu to Karl',
+            'changed the price of “Sweets” from 1,99 € to 1,79 €',
+            'reassigned “Cheese”',
+            'added “Bread”',
+            'deleted “Deposit”',
         ]);
         expect(after.history.at(-1).memberId).toBe(group.ids.Karl);
     });
@@ -331,9 +331,9 @@ test.describe('receipts API', () => {
             await request.get(`/api/v1/groups/${group.token}/receipts/${id}`)
         ).json();
         expect(detail.history.map((change: { summary: string }) => change.summary)).toEqual([
-            'hat den Beleg angelegt',
-            'hat den Beleg gelöscht',
-            'hat den Beleg wiederhergestellt',
+            'added the receipt',
+            'deleted the receipt',
+            'restored the receipt',
         ]);
     });
 
@@ -354,7 +354,7 @@ test.describe('receipts API', () => {
             data: {
                 paidBy: other.memberId,
                 date: '2026-11-10',
-                merchant: 'Gekapert',
+                merchant: 'Hijacked',
                 source: 'manual',
                 detectedTotalCents: null,
                 items: [{ label: 'x', amountCents: 1, kind: 'item', memberIds: [other.memberId] }],
@@ -383,7 +383,7 @@ test.describe('receipts API', () => {
             data: { ...receipt(group), items: [foreign.items[0]] },
         });
         expect(response.status()).toBe(400);
-        expect((await response.json()).message).toContain('gehört nicht zu diesem Beleg');
+        expect((await response.json()).message).toContain('does not belong to this receipt');
     });
 
     test('lists the change log of the group, newest first', async ({ request }) => {
@@ -396,9 +396,9 @@ test.describe('receipts API', () => {
             await request.get(`/api/v1/groups/${group.token}/changes`)
         ).json();
         expect(changes.map((change: { summary: string }) => change.summary)).toEqual([
-            'hat den Beleg gelöscht',
-            'hat den Beleg angelegt',
-            'hat die Gruppe erstellt',
+            'deleted the receipt',
+            'added the receipt',
+            'created the group',
         ]);
         expect(changes[0]).toMatchObject({
             entity: 'receipt',

@@ -1,6 +1,6 @@
 // What the device keeps for the time without the server (IndexedDB, database
 // `splitti`): the last state of each group, what was queued on the way, and
-// the drafts recognised from queued photos. Nothing else is kept: no receipts,
+// the drafts recognized from queued photos. Nothing else is kept: no receipts,
 // no history.
 
 import { useEffect, useState } from 'react';
@@ -15,7 +15,7 @@ export interface StoredState {
     data: GroupDto;
 }
 
-/** A queued photo the server has recognised; waits on the device until it is split and saved. */
+/** A queued photo the server has recognized; waits on the device until it is split and saved. */
 export interface StoredScan {
     /** The id of the queued photo it came from. */
     id: string;
@@ -25,7 +25,7 @@ export interface StoredScan {
     scan: ScanDto;
     /**
      * The photo itself. The server drops the picture of a draft after a day;
-     * with the photo the draft can be recognised again when it is split later.
+     * with the photo the draft can be recognized again when it is split later.
      */
     photo: Blob;
 }
@@ -109,7 +109,7 @@ function changed(): void {
     channel?.postMessage('away');
 }
 
-/** Calls the listener whenever a state, a queued item or a recognised photo changed. */
+/** Calls the listener whenever a state, a queued item or a recognized photo changed. */
 export function onAwayChange(listener: () => void): () => void {
     listeners.add(listener);
     return () => listeners.delete(listener);
@@ -183,20 +183,20 @@ export function useAwayData(): AwayData | null {
     const [data, setData] = useState<AwayData | null>(null);
     useEffect(() => {
         let latest = 0;
-        let cancelled = false;
+        let canceled = false;
         const load = () => {
             latest += 1;
             const mine = latest;
             loadAway()
                 .catch(() => NOTHING)
                 .then((loaded) => {
-                    if (!cancelled && mine === latest) setData(loaded);
+                    if (!canceled && mine === latest) setData(loaded);
                 });
         };
         load();
         const stop = onAwayChange(load);
         return () => {
-            cancelled = true;
+            canceled = true;
             stop();
         };
     }, []);
@@ -249,10 +249,10 @@ export async function removeQueued(id: string): Promise<void> {
     });
 }
 
-// --- recognised photos ------------------------------------------------------------
+// --- recognized photos ------------------------------------------------------------
 
 /**
- * A queued photo was recognised: its draft is kept and the photo leaves the
+ * A queued photo was recognized: its draft is kept and the photo leaves the
  * queue, in one step. Nothing happens if the photo was discarded meanwhile.
  */
 export function completeScan(id: string, scan: ScanDto): Promise<boolean> {
@@ -273,7 +273,7 @@ export function completeScan(id: string, scan: ScanDto): Promise<boolean> {
     });
 }
 
-/** Replaces the draft of a recognised photo, after it was recognised again. */
+/** Replaces the draft of a recognized photo, after it was recognized again. */
 export async function replaceScan(id: string, scan: ScanDto): Promise<void> {
     await change([SCANS], async (transaction) => {
         const store = transaction.objectStore(SCANS);

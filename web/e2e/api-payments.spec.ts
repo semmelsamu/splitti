@@ -85,7 +85,7 @@ test.describe('settlement and payments API', () => {
             entityId: id,
             action: 'created',
             memberId: group.memberId,
-            summary: 'hat eine Zahlung eingetragen: Samu an Karl, 10,00 €',
+            summary: 'recorded a payment: Samu to Karl, 10,00 €',
         });
         expect(history.payments).toEqual([
             expect.objectContaining({
@@ -125,9 +125,7 @@ test.describe('settlement and payments API', () => {
         });
 
         const history = await (await request.get(`/api/v1/groups/${group.token}/changes`)).json();
-        expect(history.changes[0].summary).toBe(
-            'hat die Zahlung von Samu an Karl über 10,00 € gelöscht',
-        );
+        expect(history.changes[0].summary).toBe('deleted the payment from Samu to Karl of 10,00 €');
         expect(history.payments[0].deletedAt).not.toBeNull();
         // Deleting twice is harmless.
         expect(
@@ -148,17 +146,15 @@ test.describe('settlement and payments API', () => {
 
         const self = await post({ ...base, to: group.ids.Samu });
         expect(self.status()).toBe(400);
-        expect((await self.json()).message).toBe('Eine Zahlung an sich selbst gibt es nicht.');
+        expect((await self.json()).message).toBe('You cannot pay yourself.');
 
         const zero = await post({ ...base, amountCents: 0 });
         expect(zero.status()).toBe(400);
-        expect((await zero.json()).message).toBe('Der Betrag muss größer als null sein.');
+        expect((await zero.json()).message).toBe('The amount must be greater than zero.');
 
         const fraction = await post({ ...base, amountCents: 12.5 });
         expect(fraction.status()).toBe(400);
-        expect((await fraction.json()).message).toBe(
-            'Der Betrag muss ein ganzer Cent-Betrag sein.',
-        );
+        expect((await fraction.json()).message).toBe('The amount must be a whole number of cents.');
 
         const date = await post({ ...base, date: '12.11.2026' });
         expect(date.status()).toBe(400);
@@ -175,7 +171,7 @@ test.describe('settlement and payments API', () => {
         });
         expect(foreign.status()).toBe(400);
         expect((await foreign.json()).message).toBe(
-            'Zahlende und Empfangende müssen zur Gruppe gehören.',
+            'Payer and recipient must belong to the group.',
         );
 
         const { id } = await (

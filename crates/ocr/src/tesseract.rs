@@ -61,7 +61,7 @@ pub enum TesseractError {
     Io(#[from] std::io::Error),
 }
 
-/// Recognises the words of several images in one Tesseract run. The images are
+/// Recognizes the words of several images in one Tesseract run. The images are
 /// files on disk (PNG, JPEG or PNM); the result has one list of words per image.
 /// `list_file` is written by this function: it tells Tesseract which images to read.
 pub fn recognize_images(

@@ -15,75 +15,75 @@ async function otherDevice(browser: Browser, baseURL: string | undefined): Promi
 }
 
 async function invitationLink(page: Page): Promise<string> {
-    await page.getByRole('button', { name: 'Gruppeneinstellungen' }).click();
+    await page.getByRole('button', { name: 'Group settings' }).click();
     const link = (await page.getByTestId('invitation-link').textContent()) ?? '';
     expect(link).toMatch(/\/g\/[A-Za-z0-9_-]{32}$/);
     return link;
 }
 
-test.describe('Gruppen', () => {
-    test('Gruppe anlegen, Link öffnen, Mitglied wählen', async ({ page, browser, baseURL }) => {
+test.describe('Groups', () => {
+    test('create a group, open the link, choose a member', async ({ page, browser, baseURL }) => {
         // --- Device 1: create the group ---------------------------------------
         await page.goto('/');
         await expect(page.getByRole('heading', { name: 'Splitti' })).toBeVisible();
-        await expect(page.getByText('Noch keine Gruppe auf diesem Gerät.')).toBeVisible();
-        await page.getByRole('button', { name: 'Gruppe erstellen' }).click();
+        await expect(page.getByText('No group on this device yet.')).toBeVisible();
+        await page.getByRole('button', { name: 'Create group' }).click();
 
-        await expect(page.getByRole('heading', { name: 'Gruppe erstellen' })).toBeVisible();
-        const create = page.getByRole('button', { name: 'Gruppe erstellen' });
+        await expect(page.getByRole('heading', { name: 'Create group' })).toBeVisible();
+        const create = page.getByRole('button', { name: 'Create group' });
         await expect(create).toBeDisabled();
-        await page.getByLabel('Name der Gruppe').fill('WG');
-        await page.getByLabel('Dein Name').fill('Samu');
-        await page.getByLabel('Name des neuen Mitglieds').fill('Karl');
-        await page.getByRole('button', { name: 'Hinzufügen' }).click();
-        await page.getByLabel('Name des neuen Mitglieds').fill('Rosi');
-        await page.getByRole('button', { name: 'Hinzufügen' }).click();
-        await page.getByLabel('Name des neuen Mitglieds').fill('Verschrieben');
-        await page.getByRole('button', { name: 'Hinzufügen' }).click();
-        await page.getByRole('button', { name: 'Verschrieben entfernen' }).click();
-        await expect(page.getByText('Verschrieben')).toHaveCount(0);
+        await page.getByLabel('Group name').fill('WG');
+        await page.getByLabel('Your name').fill('Samu');
+        await page.getByLabel('Name of the new member').fill('Karl');
+        await page.getByRole('button', { name: 'Add' }).click();
+        await page.getByLabel('Name of the new member').fill('Rosi');
+        await page.getByRole('button', { name: 'Add' }).click();
+        await page.getByLabel('Name of the new member').fill('Typo');
+        await page.getByRole('button', { name: 'Add' }).click();
+        await page.getByRole('button', { name: 'Remove Typo' }).click();
+        await expect(page.getByText('Typo')).toHaveCount(0);
         await create.click();
 
-        // The group opens; this device is the creator and sees itself as "Du".
+        // The group opens; this device is the creator and sees itself as "You".
         await expect(page.getByRole('heading', { name: 'WG' })).toBeVisible();
         await expect(page).toHaveURL(/\/g\/[A-Za-z0-9_-]{32}$/);
-        const balances = page.getByRole('region', { name: 'Salden' });
-        await expect(balances.getByText('Du', { exact: true })).toBeVisible();
+        const balances = page.getByRole('region', { name: 'Balances' });
+        await expect(balances.getByText('You', { exact: true })).toBeVisible();
         await expect(balances.getByText('Karl')).toBeVisible();
         await expect(balances.getByText('Rosi')).toBeVisible();
-        await expect(balances.getByText('ausgeglichen')).toHaveCount(3);
+        await expect(balances.getByText('settled')).toHaveCount(3);
 
         const link = await invitationLink(page);
 
         // --- Device 2: open the link and pick a member -------------------------
         const phone = await otherDevice(browser, baseURL);
         await phone.goto(link);
-        await expect(phone.getByRole('heading', { name: 'Wer bist du?' })).toBeVisible();
+        await expect(phone.getByRole('heading', { name: 'Who are you?' })).toBeVisible();
         await expect(phone.getByRole('button', { name: 'Samu' })).toBeVisible();
         await expect(phone.getByRole('button', { name: 'Rosi' })).toBeVisible();
         await phone.getByRole('button', { name: 'Karl' }).click();
 
         await expect(phone.getByRole('heading', { name: 'WG' })).toBeVisible();
-        const phoneBalances = phone.getByRole('region', { name: 'Salden' });
-        await expect(phoneBalances.getByText('Du', { exact: true })).toBeVisible();
+        const phoneBalances = phone.getByRole('region', { name: 'Balances' });
+        await expect(phoneBalances.getByText('You', { exact: true })).toBeVisible();
         await expect(phoneBalances.getByText('Samu')).toBeVisible();
         await expect(phoneBalances.getByText('Karl')).toHaveCount(0);
 
         // The device remembers the choice …
         await phone.reload();
         await expect(phone.getByRole('heading', { name: 'WG' })).toBeVisible();
-        await expect(phone.getByRole('heading', { name: 'Wer bist du?' })).toHaveCount(0);
+        await expect(phone.getByRole('heading', { name: 'Who are you?' })).toHaveCount(0);
 
         // … and lists the group on its start screen.
         await phone.goto('/');
         const entry = phone.getByRole('button', { name: /WG/ });
-        await expect(entry).toContainText('3 Mitglieder · ausgeglichen');
+        await expect(entry).toContainText('3 members · settled');
         await entry.click();
         await expect(phone.getByRole('heading', { name: 'WG' })).toBeVisible();
         await phone.context().close();
     });
 
-    test('wer neu ist, legt sich über den Link selbst an', async ({
+    test('a newcomer adds themselves through the link', async ({
         page,
         request,
         browser,
@@ -92,14 +92,14 @@ test.describe('Gruppen', () => {
         const { token } = await createGroup(request, 'WG', ['Samu', 'Karl']);
 
         await page.goto(`/g/${token}`);
-        await page.getByRole('button', { name: '+ Ich bin neu in der Gruppe' }).click();
-        const dialog = page.getByRole('dialog', { name: 'Ich bin neu in der Gruppe' });
-        await dialog.getByLabel('Dein Name').fill('Toni');
-        await dialog.getByRole('button', { name: 'Beitreten' }).click();
+        await page.getByRole('button', { name: "+ I'm new to the group" }).click();
+        const dialog = page.getByRole('dialog', { name: "I'm new to the group" });
+        await dialog.getByLabel('Your name').fill('Toni');
+        await dialog.getByRole('button', { name: 'Join' }).click();
 
         await expect(page.getByRole('heading', { name: 'WG' })).toBeVisible();
         await expect(
-            page.getByRole('region', { name: 'Salden' }).getByText('Du', { exact: true }),
+            page.getByRole('region', { name: 'Balances' }).getByText('You', { exact: true }),
         ).toBeVisible();
 
         // The others see the new member.
@@ -109,75 +109,68 @@ test.describe('Gruppen', () => {
         await other.context().close();
     });
 
-    test('ein Name, den es schon gibt, wird beim Beitreten abgelehnt', async ({
-        page,
-        request,
-    }) => {
+    test('joining with a name that already exists is refused', async ({ page, request }) => {
         const { token } = await createGroup(request, 'WG', ['Samu', 'Karl']);
         await page.goto(`/g/${token}`);
-        await page.getByRole('button', { name: '+ Ich bin neu in der Gruppe' }).click();
+        await page.getByRole('button', { name: "+ I'm new to the group" }).click();
         const dialog = page.getByRole('dialog');
-        await dialog.getByLabel('Dein Name').fill('Karl');
-        await dialog.getByRole('button', { name: 'Beitreten' }).click();
-        await expect(dialog.getByRole('alert')).toHaveText('„Karl“ gibt es in der Gruppe schon.');
+        await dialog.getByLabel('Your name').fill('Karl');
+        await dialog.getByRole('button', { name: 'Join' }).click();
+        await expect(dialog.getByRole('alert')).toHaveText('“Karl” is already in the group.');
     });
 
-    test('ein unbekannter Link führt zu einer Erklärung, nicht in eine Gruppe', async ({
-        page,
-    }) => {
+    test('an unknown link leads to an explanation, not into a group', async ({ page }) => {
         await page.goto('/g/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
-        await expect(page.getByRole('heading', { name: 'Gruppe nicht gefunden' })).toBeVisible();
-        await page.getByRole('button', { name: 'Zur Startseite' }).click();
-        await expect(page.getByText('Noch keine Gruppe auf diesem Gerät.')).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Group not found' })).toBeVisible();
+        await page.getByRole('button', { name: 'To the start page' }).click();
+        await expect(page.getByText('No group on this device yet.')).toBeVisible();
     });
 
-    test('ein eingefügter Einladungslink öffnet die Gruppe', async ({ page, request, baseURL }) => {
-        const { token } = await createGroup(request, 'Urlaub', ['Samu']);
+    test('a pasted invite link opens the group', async ({ page, request, baseURL }) => {
+        const { token } = await createGroup(request, 'Holiday', ['Samu']);
         await page.goto('/');
-        await page.getByRole('button', { name: 'Einladungslink einfügen' }).click();
-        const dialog = page.getByRole('dialog', { name: 'Einladungslink einfügen' });
-        await dialog.getByLabel('Einladungslink').fill('kein link');
-        await dialog.getByRole('button', { name: 'Gruppe öffnen' }).click();
-        await expect(dialog.getByRole('alert')).toHaveText(
-            'Das ist kein Einladungslink von Splitti.',
-        );
-        await dialog.getByLabel('Einladungslink').fill(`${baseURL}/g/${token}`);
-        await dialog.getByRole('button', { name: 'Gruppe öffnen' }).click();
-        await expect(page.getByRole('heading', { name: 'Wer bist du?' })).toBeVisible();
-        await expect(page.getByText('Urlaub')).toBeVisible();
+        await page.getByRole('button', { name: 'Paste invite link' }).click();
+        const dialog = page.getByRole('dialog', { name: 'Paste invite link' });
+        await dialog.getByLabel('Invite link').fill('not a link');
+        await dialog.getByRole('button', { name: 'Open group' }).click();
+        await expect(dialog.getByRole('alert')).toHaveText('That is not a Splitti invite link.');
+        await dialog.getByLabel('Invite link').fill(`${baseURL}/g/${token}`);
+        await dialog.getByRole('button', { name: 'Open group' }).click();
+        await expect(page.getByRole('heading', { name: 'Who are you?' })).toBeVisible();
+        await expect(page.getByText('Holiday')).toBeVisible();
     });
 });
 
-test.describe('Gruppeneinstellungen', () => {
+test.describe('Group settings', () => {
     let token: string;
 
     test.beforeEach(async ({ page, request }) => {
         ({ token } = await createGroup(request, 'WG', ['Samu', 'Karl', 'Rosi']));
         await page.goto(`/g/${token}`);
         await page.getByRole('button', { name: 'Samu' }).click();
-        await page.getByRole('button', { name: 'Gruppeneinstellungen' }).click();
-        await expect(page.getByRole('heading', { name: 'Gruppeneinstellungen' })).toBeVisible();
+        await page.getByRole('button', { name: 'Group settings' }).click();
+        await expect(page.getByRole('heading', { name: 'Group settings' })).toBeVisible();
     });
 
-    test('Gruppe umbenennen', async ({ page }) => {
-        await page.getByLabel('Name der Gruppe').fill('Villa Kunterbunt');
-        await page.getByRole('button', { name: 'Speichern' }).click();
-        await expect(page.getByRole('status')).toHaveText('Name gespeichert');
-        await page.getByRole('button', { name: 'Zurück' }).click();
+    test('rename the group', async ({ page }) => {
+        await page.getByLabel('Group name').fill('Villa Kunterbunt');
+        await page.getByRole('button', { name: 'Save' }).click();
+        await expect(page.getByRole('status')).toHaveText('Name saved');
+        await page.getByRole('button', { name: 'Back' }).click();
         await expect(page.getByRole('heading', { name: 'Villa Kunterbunt' })).toBeVisible();
     });
 
-    test('Gruppenbild wählen, ändern und entfernen', async ({ page }, testInfo) => {
-        const green = testInfo.outputPath('gruen.jpg');
-        const blue = testInfo.outputPath('blau.png');
+    test('choose, change and remove the group picture', async ({ page }, testInfo) => {
+        const green = testInfo.outputPath('green.jpg');
+        const blue = testInfo.outputPath('blue.png');
         await sharp({ create: { width: 800, height: 600, channels: 3, background: '#2e7d32' } })
             .jpeg()
             .toFile(green);
         await sharp({ create: { width: 300, height: 500, channels: 3, background: '#1565c0' } })
             .png()
             .toFile(blue);
-        const picture = page.getByRole('img', { name: 'Gruppenbild' });
-        const section = page.getByRole('region', { name: 'Gruppenbild' });
+        const picture = page.getByRole('img', { name: 'Group picture' });
+        const section = page.getByRole('region', { name: 'Group picture' });
 
         // Without a picture the first letter of the name stands in.
         await expect(picture).toHaveCount(0);
@@ -187,9 +180,9 @@ test.describe('Gruppeneinstellungen', () => {
             const chooser = page.waitForEvent('filechooser');
             await section.getByRole('button', { name: button }).click();
             await (await chooser).setFiles(file);
-            await expect(page.getByRole('status')).toHaveText('Gruppenbild gespeichert');
+            await expect(page.getByRole('status')).toHaveText('Group picture saved');
         };
-        await choose(green, 'Bild wählen');
+        await choose(green, 'Choose picture');
         await expect(picture).toBeVisible();
         // The server cut it to a square, and it really loaded.
         await expect
@@ -200,13 +193,13 @@ test.describe('Gruppeneinstellungen', () => {
         const first = await picture.getAttribute('src');
 
         // It shows in the title bar of the group and in the list of the start page.
-        await page.getByRole('button', { name: 'Zurück' }).click();
+        await page.getByRole('button', { name: 'Back' }).click();
         const heading = page.getByRole('heading', { name: 'WG' });
         await expect(heading.locator('img[data-group-avatar]')).toHaveAttribute(
             'src',
             first as string,
         );
-        await page.getByRole('button', { name: 'Zur Startseite' }).click();
+        await page.getByRole('button', { name: 'To the start page' }).click();
         const entry = page.getByRole('button', { name: /^WG/ });
         await expect(entry.locator('img[data-group-avatar]')).toHaveAttribute(
             'src',
@@ -215,122 +208,122 @@ test.describe('Gruppeneinstellungen', () => {
 
         // A new picture gets a new address, so no device keeps showing the old one.
         await entry.click();
-        await page.getByRole('button', { name: 'Gruppeneinstellungen' }).click();
-        await choose(blue, 'Bild ändern');
+        await page.getByRole('button', { name: 'Group settings' }).click();
+        await choose(blue, 'Change picture');
         await expect(picture).not.toHaveAttribute('src', first as string);
 
-        await section.getByRole('button', { name: 'Bild entfernen' }).click();
-        await expect(page.getByRole('status')).toHaveText('Gruppenbild entfernt');
+        await section.getByRole('button', { name: 'Remove picture' }).click();
+        await expect(page.getByRole('status')).toHaveText('Group picture removed');
         await expect(picture).toHaveCount(0);
-        await expect(section.getByRole('button', { name: 'Bild wählen' })).toBeVisible();
-        await page.getByRole('button', { name: 'Zurück' }).click();
+        await expect(section.getByRole('button', { name: 'Choose picture' })).toBeVisible();
+        await page.getByRole('button', { name: 'Back' }).click();
         await expect(heading.locator('[data-group-avatar]')).toHaveCount(0);
 
-        await page.getByRole('button', { name: 'Alle Belege und Änderungsverlauf' }).click();
-        const log = page.getByRole('region', { name: 'Änderungsverlauf' });
-        await expect(log).toContainText('Du hast das Gruppenbild entfernt');
-        await expect(log).toContainText('Du hast das Gruppenbild geändert');
+        await page.getByRole('button', { name: 'All receipts and change history' }).click();
+        const log = page.getByRole('region', { name: 'Change history' });
+        await expect(log).toContainText('You removed the group picture');
+        await expect(log).toContainText('You changed the group picture');
     });
 
-    test('eine Datei, die kein Bild ist, wird als Gruppenbild abgelehnt', async ({
+    test('a file that is not a picture is refused as the group picture', async ({
         page,
     }, testInfo) => {
-        const notAnImage = testInfo.outputPath('notiz.jpg');
-        (await import('node:fs')).writeFileSync(notAnImage, 'kein Bild');
+        const notAnImage = testInfo.outputPath('note.jpg');
+        (await import('node:fs')).writeFileSync(notAnImage, 'not a picture');
         const chooser = page.waitForEvent('filechooser');
-        await page.getByRole('button', { name: 'Bild wählen' }).click();
+        await page.getByRole('button', { name: 'Choose picture' }).click();
         await (await chooser).setFiles(notAnImage);
-        await expect(page.getByRole('alert')).toContainText('konnte nicht gelesen werden');
-        await expect(page.getByRole('img', { name: 'Gruppenbild' })).toHaveCount(0);
+        await expect(page.getByRole('alert')).toContainText('could not be read');
+        await expect(page.getByRole('img', { name: 'Group picture' })).toHaveCount(0);
     });
 
-    test('Mitglied hinzufügen, umbenennen und entfernen', async ({ page }) => {
-        await page.getByLabel('Name des neuen Mitglieds').fill('Toni');
-        await page.getByRole('button', { name: 'Hinzufügen' }).click();
-        await expect(page.getByRole('button', { name: 'Toni umbenennen' })).toBeVisible();
+    test('add, rename and remove a member', async ({ page }) => {
+        await page.getByLabel('Name of the new member').fill('Toni');
+        await page.getByRole('button', { name: 'Add' }).click();
+        await expect(page.getByRole('button', { name: 'Rename Toni' })).toBeVisible();
 
-        await page.getByRole('button', { name: 'Toni umbenennen' }).click();
-        const rename = page.getByRole('dialog', { name: 'Toni umbenennen' });
+        await page.getByRole('button', { name: 'Rename Toni' }).click();
+        const rename = page.getByRole('dialog', { name: 'Rename Toni' });
         await rename.getByLabel('Name').fill('Antonia');
-        await rename.getByRole('button', { name: 'Speichern' }).click();
-        await expect(page.getByRole('button', { name: 'Antonia umbenennen' })).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Toni umbenennen' })).toHaveCount(0);
+        await rename.getByRole('button', { name: 'Save' }).click();
+        await expect(page.getByRole('button', { name: 'Rename Antonia' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Rename Toni' })).toHaveCount(0);
 
-        await page.getByRole('button', { name: 'Antonia entfernen' }).click();
-        const confirm = page.getByRole('dialog', { name: 'Antonia entfernen?' });
-        await confirm.getByRole('button', { name: 'Entfernen' }).click();
-        await expect(page.getByRole('button', { name: 'Antonia umbenennen' })).toHaveCount(0);
+        await page.getByRole('button', { name: 'Remove Antonia' }).click();
+        const confirm = page.getByRole('dialog', { name: 'Remove Antonia?' });
+        await confirm.getByRole('button', { name: 'Remove' }).click();
+        await expect(page.getByRole('button', { name: 'Rename Antonia' })).toHaveCount(0);
         // Without any entries the member is gone for good, not just hidden.
-        await expect(page.getByText('Entfernte Mitglieder')).toHaveCount(0);
+        await expect(page.getByText('Removed members')).toHaveCount(0);
     });
 
-    test('Farbe eines Mitglieds aus der Palette wählen', async ({ page }) => {
+    test('choose a member color from the palette', async ({ page }) => {
         const dot = page
-            .getByRole('button', { name: 'Farbe von Karl wählen' })
+            .getByRole('button', { name: 'Choose color for Karl' })
             .locator('[data-member-dot]');
         await expect(dot).toHaveCSS('background-color', 'rgb(180, 83, 9)');
 
-        await page.getByRole('button', { name: 'Farbe von Karl wählen' }).click();
-        const palette = page.getByRole('dialog', { name: 'Farbe von Karl' });
-        // A fixed set of named colours, the current one marked.
-        await expect(palette.getByRole('button')).toHaveCount(13); // 12 colours and "Schließen"
+        await page.getByRole('button', { name: 'Choose color for Karl' }).click();
+        const palette = page.getByRole('dialog', { name: 'Color for Karl' });
+        // A fixed set of named colors, the current one marked.
+        await expect(palette.getByRole('button')).toHaveCount(13); // 12 colors and "Close"
         await expect(palette.getByRole('button', { name: 'Orange' })).toHaveAttribute(
             'aria-pressed',
             'true',
         );
-        await palette.getByRole('button', { name: 'Rot' }).click();
+        await palette.getByRole('button', { name: 'Red' }).click();
         await expect(palette).toHaveCount(0);
         await expect(dot).toHaveCSS('background-color', 'rgb(185, 28, 28)');
 
         // Saved on the server, not just on this screen.
         await page.reload();
         await expect(dot).toHaveCSS('background-color', 'rgb(185, 28, 28)');
-        await page.getByRole('button', { name: 'Farbe von Karl wählen' }).click();
+        await page.getByRole('button', { name: 'Choose color for Karl' }).click();
         await expect(
             page
-                .getByRole('dialog', { name: 'Farbe von Karl' })
-                .getByRole('button', { name: 'Rot' }),
+                .getByRole('dialog', { name: 'Color for Karl' })
+                .getByRole('button', { name: 'Red' }),
         ).toHaveAttribute('aria-pressed', 'true');
     });
 
-    test('sich selbst kann man nicht entfernen', async ({ page }) => {
-        await expect(page.getByText('Samu (du)')).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Samu entfernen' })).toHaveCount(0);
-        await expect(page.getByRole('button', { name: 'Karl entfernen' })).toBeVisible();
+    test('you cannot remove yourself', async ({ page }) => {
+        await expect(page.getByText('Samu (you)')).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Remove Samu' })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Remove Karl' })).toBeVisible();
     });
 
-    test('eigene Zuordnung ändern', async ({ page }) => {
-        await expect(page.getByText('Du bist Samu')).toBeVisible();
-        await page.getByRole('button', { name: 'Ändern' }).click();
-        await expect(page.getByRole('heading', { name: 'Wer bist du?' })).toBeVisible();
+    test('change who this device is', async ({ page }) => {
+        await expect(page.getByText('You are Samu')).toBeVisible();
+        await page.getByRole('button', { name: 'Change' }).click();
+        await expect(page.getByRole('heading', { name: 'Who are you?' })).toBeVisible();
         await page.getByRole('button', { name: 'Rosi' }).click();
-        await expect(page.getByText('Du bist Rosi')).toBeVisible();
+        await expect(page.getByText('You are Rosi')).toBeVisible();
         await page.reload();
-        await expect(page.getByText('Du bist Rosi')).toBeVisible();
+        await expect(page.getByText('You are Rosi')).toBeVisible();
     });
 
-    test('Gruppe von diesem Gerät entfernen', async ({ page }) => {
-        await page.getByRole('button', { name: 'Gruppe von diesem Gerät entfernen' }).click();
-        const confirm = page.getByRole('dialog', { name: 'Gruppe von diesem Gerät entfernen?' });
-        await confirm.getByRole('button', { name: 'Von diesem Gerät entfernen' }).click();
-        await expect(page.getByText('Noch keine Gruppe auf diesem Gerät.')).toBeVisible();
+    test('remove the group from this device', async ({ page }) => {
+        await page.getByRole('button', { name: 'Remove group from this device' }).click();
+        const confirm = page.getByRole('dialog', { name: 'Remove group from this device?' });
+        await confirm.getByRole('button', { name: 'Remove from this device' }).click();
+        await expect(page.getByText('No group on this device yet.')).toBeVisible();
         // The group itself still exists.
         await page.goto(`/g/${token}`);
-        await expect(page.getByRole('heading', { name: 'Wer bist du?' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Who are you?' })).toBeVisible();
     });
 
-    test('„Link teilen“ kopiert den Einladungslink, wo es kein Teilen-Menü gibt', async ({
+    test('“Share link” copies the invite link where there is no share sheet', async ({
         page,
         context,
     }) => {
         await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-        await page.getByRole('button', { name: 'Link teilen' }).click();
-        await expect(page.getByRole('status')).toHaveText('Link kopiert');
+        await page.getByRole('button', { name: 'Share link' }).click();
+        await expect(page.getByRole('status')).toHaveText('Link copied');
         const copied = await page.evaluate(() => navigator.clipboard.readText());
         expect(copied).toMatch(new RegExp(`/g/${token}$`));
     });
 
-    test('„Link teilen“ öffnet das Teilen-Menü des Geräts', async ({ page }) => {
+    test('“Share link” opens the share sheet of the device', async ({ page }) => {
         // Headless Chromium has no share sheet; stand in for it and record the call.
         await page.evaluate(() => {
             const w = window as unknown as { shared?: unknown };
@@ -338,7 +331,7 @@ test.describe('Gruppeneinstellungen', () => {
                 w.shared = data;
             };
         });
-        await page.getByRole('button', { name: 'Link teilen' }).click();
+        await page.getByRole('button', { name: 'Share link' }).click();
         const shared = await page.evaluate(
             () => (window as unknown as { shared?: ShareData }).shared,
         );
@@ -347,7 +340,7 @@ test.describe('Gruppeneinstellungen', () => {
     });
 });
 
-test.describe('Titelleiste der Gruppenübersicht', () => {
+test.describe('Title bar of the group overview', () => {
     let token: string;
 
     test.beforeEach(async ({ page, request }) => {
@@ -357,19 +350,21 @@ test.describe('Titelleiste der Gruppenübersicht', () => {
         await expect(page.getByRole('heading', { name: 'WG' })).toBeVisible();
     });
 
-    test('der Pfeil führt zurück zur Startseite mit den Gruppen des Geräts', async ({ page }) => {
-        await page.getByRole('button', { name: 'Zur Startseite' }).click();
+    test('the arrow leads back to the start page with the groups of the device', async ({
+        page,
+    }) => {
+        await page.getByRole('button', { name: 'To the start page' }).click();
         await expect(page).toHaveURL(/\/$/);
         await expect(page.getByRole('heading', { name: 'Splitti' })).toBeVisible();
         // The group is in the list and one tap away again.
         await page.getByRole('button', { name: /^WG/ }).click();
-        await expect(page.getByRole('region', { name: 'Salden' })).toBeVisible();
+        await expect(page.getByRole('region', { name: 'Balances' })).toBeVisible();
     });
 
-    test('ein Zahnrad führt zu den Gruppeneinstellungen', async ({ page }) => {
-        const settings = page.getByRole('button', { name: 'Gruppeneinstellungen' });
+    test('a cog leads to the group settings', async ({ page }) => {
+        const settings = page.getByRole('button', { name: 'Group settings' });
         await expect(settings.locator('svg.lucide-settings')).toBeVisible();
         await settings.click();
-        await expect(page.getByRole('heading', { name: 'Gruppeneinstellungen' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Group settings' })).toBeVisible();
     });
 });

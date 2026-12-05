@@ -31,6 +31,6 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 debug = false
 
-# The recognition works on pixels; unoptimised it takes three times as long in tests.
+# The recognition works on pixels; unoptimized it takes three times as long in tests.
 [profile.dev.package.splitti-ocr]
 opt-level = 2

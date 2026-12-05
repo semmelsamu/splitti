@@ -7,14 +7,14 @@ use crate::support::input::Fields;
 
 pub async fn store(Params(token): Params<String>, request: Request) -> laravel::Result<Response> {
     let context = GroupContext::load(&request, &token).await?;
-    let name = Fields::read(&request)?.name("name", "Der Name")?;
+    let name = Fields::read(&request)?.name("name", "The name")?;
 
     let member = members::add(&context.group, &name, context.actor).await?;
 
     Ok(created(json!({ "member": member })))
 }
 
-/// Renames a member, changes its colour, removes it or takes it back. Removing deletes a member
+/// Renames a member, changes its color, removes it or takes it back. Removing deletes a member
 /// without any entries and deactivates one with entries.
 pub async fn update(Params((token, id)): Params<(String, String)>, request: Request) -> laravel::Result<Response> {
     let context = GroupContext::load(&request, &token).await?;

@@ -29,7 +29,7 @@ const SMALL_WIDTH: u32 = 160;
 const DRAFT_LIFETIME: Duration = Duration::from_secs(24 * 60 * 60);
 
 pub fn unreadable_image() -> ApiError {
-    ApiError::invalid("Das Bild konnte nicht gelesen werden. Bitte ein JPEG- oder PNG-Foto wählen.")
+    ApiError::invalid("The picture could not be read. Please choose a JPEG or PNG photo.")
 }
 
 fn data_dir() -> PathBuf {
@@ -48,13 +48,13 @@ pub fn uploaded_image(request: &Request) -> ApiResult<Vec<u8>> {
         .map(|content| content.as_ref().to_vec())
         .unwrap_or_default();
     if image.is_empty() {
-        return Err(ApiError::invalid("Es wurde kein Bild hochgeladen."));
+        return Err(ApiError::invalid("No picture was uploaded."));
     }
     if image.len() > MAX_UPLOAD_BYTES {
         return Err(ApiError::new(
             413,
             "too_large",
-            "Das Bild ist zu groß (höchstens 20 MB).",
+            "The picture is too large (at most 20 MB).",
         ));
     }
     if image::guess_format(&image).is_err() {
@@ -150,7 +150,7 @@ fn resolve(relative: &str) -> ApiResult<PathBuf> {
             .components()
             .all(|part| matches!(part, std::path::Component::Normal(_)));
     if !safe {
-        return Err(ApiError::new(404, "not_found", "Dieses Bild gibt es nicht."));
+        return Err(ApiError::new(404, "not_found", "This picture does not exist."));
     }
 
     Ok(data_dir().join(relative))
@@ -170,7 +170,7 @@ pub fn write(relative: &str, bytes: &[u8]) -> laravel::Result<()> {
 /// A stored image: the photo of a receipt or the picture of a group. The path comes from the
 /// database, never from the request.
 pub fn read_stored(relative: &str) -> ApiResult<Vec<u8>> {
-    std::fs::read(resolve(relative)?).map_err(|_| ApiError::new(404, "not_found", "Dieses Bild gibt es nicht."))
+    std::fs::read(resolve(relative)?).map_err(|_| ApiError::new(404, "not_found", "This picture does not exist."))
 }
 
 /// Deletes a stored image that nothing refers to any more. A missing file is fine.
@@ -193,7 +193,7 @@ fn is_image_id(image_id: &str) -> bool {
 fn draft_path(group_id: i64, image_id: &str) -> ApiResult<String> {
     // The id is a UUID made here; anything else never touches the file system.
     if !is_image_id(image_id) {
-        return Err(ApiError::new(404, "not_found", "Dieses Zettelbild gibt es nicht."));
+        return Err(ApiError::new(404, "not_found", "This receipt photo does not exist."));
     }
 
     Ok(format!("drafts/{group_id}/{image_id}.jpg"))
@@ -210,7 +210,7 @@ pub fn save_draft(group_id: i64, jpeg: &[u8]) -> laravel::Result<String> {
 pub fn read_draft(group_id: i64, image_id: &str) -> ApiResult<Vec<u8>> {
     let file = resolve(&draft_path(group_id, image_id)?)?;
 
-    std::fs::read(file).map_err(|_| ApiError::new(404, "not_found", "Dieses Zettelbild gibt es nicht mehr."))
+    std::fs::read(file).map_err(|_| ApiError::new(404, "not_found", "This receipt photo no longer exists."))
 }
 
 /// Turns a draft image into the image of a saved receipt.
@@ -221,7 +221,7 @@ pub fn adopt_draft(group_id: i64, image_id: &str) -> laravel::Result<String> {
         return Err(ApiError::new(
             404,
             "not_found",
-            "Das Zettelbild ist nicht mehr da. Bitte scanne den Zettel noch einmal.",
+            "The receipt photo is gone. Please scan the receipt again.",
         )
         .into());
     }

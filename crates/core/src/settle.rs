@@ -48,7 +48,7 @@ pub fn settle(balances: &BTreeMap<MemberId, Cents>) -> Result<Vec<Transfer>, Err
     }
 
     let groups = if open.len() <= EXACT_LIMIT {
-        cancelling_groups(&open)
+        canceling_groups(&open)
     } else {
         vec![open]
     };
@@ -64,8 +64,8 @@ pub fn settle(balances: &BTreeMap<MemberId, Cents>) -> Result<Vec<Transfer>, Err
 
 /// Splits the people into the largest possible number of groups that each add
 /// up to zero. Dynamic programming over all subsets: `best[set]` is the largest
-/// number of cancelling groups that can be peeled off the set.
-fn cancelling_groups(open: &[Open]) -> Vec<Vec<Open>> {
+/// number of canceling groups that can be peeled off the set.
+fn canceling_groups(open: &[Open]) -> Vec<Vec<Open>> {
     let full: usize = (1 << open.len()) - 1;
     let mut sums = vec![0i128; full + 1];
     let mut best = vec![0u8; full + 1];

@@ -1,93 +1,98 @@
 # Splitti
 
-Selbst gehostete Kostenaufteilungs-App für WGs: Kassenzettel scannen, Positionen per Antippen auf Mitglieder verteilen, Salden ausgleichen. Läuft als ein Docker-Container im Heimnetz. Der Server ist von außen nicht erreichbar; unterwegs zeigt die App den letzten Stand der Salden und merkt Fotos und Einträge vor.
+Self-hosted cost-splitting app for shared flats: scan receipts, assign items to members with a tap, settle balances. Runs as one Docker container in the home network. The server is not reachable from outside; on the way the app shows the last known balances and queues photos and entries.
 
-Version 0.3 ist der Neuaufbau nach Issue #9: **Laravel Rust als reines JSON-API**, davor eine **React-App (Vite, React Router)**, die als PWA installierbar ist und ohne Server startet.
+Version 0.3 is the rebuild after Issue #9: **Laravel Rust as a pure JSON API**, in front of it a **React app (Vite, React Router)** that is installable as a PWA and starts without the server.
 
-## Maßgebliche Unterlagen
+## Language
 
-- **Issue #9** (`gh issue view 9`) ist die Vorgabe für Umfang, Architektur, API-Vertrag, Unterwegs-Modus und Meilensteine. Es ersetzt `docs/PLAN.md`, wo sich beide widersprechen.
-- `docs/PLAN.md` gilt weiter für die Aufteilungsregeln, „Gruppen und Zugriff“ und „Texterkennung im Detail“.
-- `docs/DECISIONS.md` hält fest, was die Vorgaben offen ließen. Der Abschnitt „Neuaufbau auf Laravel Rust“ gilt für diese Version; die älteren Abschnitte sind Nachschlagewerk für das Verhalten aus 0.2.
-- `docs/HANDOFF.md` beschreibt den Stand je Meilenstein für den nächsten Agenten. Nach jedem Meilenstein aktualisieren.
-- `docs/api/v1.yaml` ist der API-Vertrag (OpenAPI). Die TypeScript-Typen der App werden daraus erzeugt.
-- `docs/wireframes/*.html` legen Aufbau, Inhalte und deutsche Texte der Screens fest (Handy-Format 390 × 844).
-- `docs/compose.vorlage.yaml` zeigt den Platzhalter für das Proxy-Netzwerk, der in `compose.yaml` erhalten bleiben muss.
-- `tests/fixtures/receipts/` enthält drei Kaufland-Zettel als Foto, als abgetippte Textzeilen und als erwartetes Ergebnis. `docs/OCR-BERICHT.md` ist die Messlatte für die Erkennung.
-- Für Laravel Rust nichts raten: `AGENTS.md`, die Skills unter `.agents/skills/` und die Doku im Crate (`.agents/skills/writing-laravel-rust-apps/scripts/docs-path.sh`) benutzen.
+- Everything is in English with American spelling (color, behavior, canceled, recognize): interface texts, API error messages, docs, READMEs, comments, identifiers and commits.
+- Amounts and dates keep the German format in the interface: `12,34 €`, `05.12.2026`.
+- Exceptions that stay German: receipt content (the Kaufland receipts in `tests/fixtures/`, the keywords the Kaufland parser recognizes such as "Summe" or "Pfandartikel", receipt lines quoted in docs), the German Tesseract model, and Issue #9 on GitHub, which is written in German and is not edited.
 
-## Aufbau
+## Authoritative documents
 
-| Ort | Inhalt |
+- **Issue #9** (`gh issue view 9`, in German) is the specification for scope, architecture, API contract, away mode and milestones. It replaces `docs/PLAN.md` where the two contradict each other.
+- `docs/PLAN.md` still applies to the split rules, "Groups and access" and "Text recognition in detail".
+- `docs/DECISIONS.md` records what the specifications left open. The section "Rebuild on Laravel Rust" and the ones after it apply to this version; the older sections are reference for the behavior of 0.2.
+- `docs/HANDOFF.md` describes the state per milestone for the next agent. Update it after every milestone.
+- `docs/api/v1.yaml` is the API contract (OpenAPI). The app's TypeScript types are generated from it.
+- `docs/wireframes/*.html` define structure, content and English texts of the screens (phone format 390 × 844).
+- `docs/compose.template.yaml` shows the placeholder for the proxy network, which must be kept in `compose.yaml`.
+- `tests/fixtures/receipts/` contains three Kaufland receipts as photo, as typed text lines and as expected result. `docs/OCR-REPORT.md` is the benchmark for recognition.
+- For Laravel Rust, guess nothing: use `AGENTS.md`, the skills under `.agents/skills/` and the docs in the crate (`.agents/skills/writing-laravel-rust-apps/scripts/docs-path.sh`).
+
+## Structure
+
+| Location | Content |
 | --- | --- |
-| `src/` | Der Server nach Laravel-Konvention: `app.rs` (Routen, Middleware, Fehler), `routes/`, `http/handlers/`, `actions/`, `support/`, `config/`, `jobs/` |
-| `database/migrations/` | Migrationen als Rust-Dateien, ins Binary kompiliert, nur vorwärts |
-| `crates/core/` | Rechenkern (`splitti-core`): Aufteilung, Rundung, Salden, Begleichen, Geldbeträge. Reine Funktionen, keine Datenbank |
-| `crates/ocr/` | Texterkennung (`splitti-ocr`): Vorverarbeitung, Zerlegung, Tesseract-Aufruf, Zeilenbildung, Kaufland-Parser |
-| `tests/` | Feature-Tests des Servers (`#[laravel::test]`) und die Vorgaben unter `tests/fixtures/` |
-| `web/` | Die React-App mit eigener `package.json`; baut nach `public/` |
-| `web/src/components/` | Bausteine der Oberfläche, eine Datei pro Komponente |
-| `web/src/app/` | Screens, Router, API-Zugriff, Gerätespeicher (`device.ts`, `draft.ts`, `away-store.ts`), Upload der Vormerkungen (`away-sync.ts`) |
-| `web/e2e/` | Playwright-Tests für API und Oberfläche; sie sind die Abnahme |
-| `public/` | Die gebaute App (von Git ausgenommen); der Rust-Server liefert sie aus |
-| `tessdata/` | Deutsches Sprachmodell für Tesseract |
+| `src/` | The server by Laravel convention: `app.rs` (routes, middleware, errors), `routes/`, `http/handlers/`, `actions/`, `support/`, `config/`, `jobs/` |
+| `database/migrations/` | Migrations as Rust files, compiled into the binary, forward only |
+| `crates/core/` | Calculation core (`splitti-core`): split, rounding, balances, settle up, money amounts. Pure functions, no database |
+| `crates/ocr/` | Text recognition (`splitti-ocr`): preprocessing, segmentation, Tesseract call, line building, Kaufland parser |
+| `tests/` | The server's feature tests (`#[laravel::test]`) and the specifications under `tests/fixtures/` |
+| `web/` | The React app with its own `package.json`; builds to `public/` |
+| `web/src/components/` | Interface components, one file per component |
+| `web/src/app/` | Screens, router, API access, device storage (`device.ts`, `draft.ts`, `away-store.ts`), upload of queued entries (`away-sync.ts`) |
+| `web/e2e/` | Playwright tests for API and interface; they are the acceptance |
+| `public/` | The built app (excluded from Git); the Rust server delivers it |
+| `tessdata/` | German language model for Tesseract |
 
-## Arbeitsweise
+## Way of working
 
-- Die Meilensteine aus Issue #9 der Reihe nach durcharbeiten, ohne Rückfrage, bis die App fertig ist.
-- Wird eine Abnahme nicht grün: andere Lösungswege probieren. Erst anhalten, wenn wirklich kein Weg mehr bleibt, und dann genau beschreiben, woran es hängt.
-- Vor jedem Commit: alle Tests grün. Ein Push auf `main` baut das Image `latest` neu, das der Home-Server holt; gepusht wird deshalb nur auf Anweisung des Besitzers.
-- Lücken selbst entscheiden und mit Begründung in `docs/DECISIONS.md` festhalten.
-- Tests nie abschwächen oder überspringen, um grün zu werden. `tests/fixtures/` und `docs/wireframes/` bleiben unverändert.
-- Nichts außerhalb der Vorgabe bauen: keine Konten, kein Zugriff von außen, keine Cloud-Dienste, keine Telemetrie.
+- Work through the milestones from Issue #9 in order, without asking back, until the app is done.
+- If an acceptance check does not turn green: try other approaches. Only stop when there really is no way left, and then describe exactly where it is stuck.
+- Before every commit: all tests green. A push to `main` rebuilds the image `latest`, which the home server pulls; therefore push only on the owner's instruction.
+- Decide gaps yourself and record them with reasons in `docs/DECISIONS.md`.
+- Never weaken or skip tests to turn green. `tests/fixtures/` and `docs/wireframes/` stay unchanged.
+- Build nothing outside the specification: no accounts, no access from outside, no cloud services, no telemetry.
 
-## Feste Regeln im Code
+## Fixed rules in the code
 
-- Geldbeträge sind ganze Cent (Integer), nie Kommazahlen. Zeitpunkte sind ISO-8601 in UTC, Kalenderdaten `JJJJ-MM-TT`.
-- Gerechnet wird nur auf dem Server, in `crates/core`: reine Funktionen ohne Datenbankzugriff, vollständig mit Rust-Tests belegt. Kein WASM, keine zweite Implementierung in der App.
-- Der Kaufland-Parser arbeitet auf Textzeilen und ist von Tesseract getrennt testbar.
-- Der Link-Code im Pfad ist die einzige Berechtigung; jeder Endpunkt prüft, dass angefragte Objekte zur Gruppe gehören.
-- Fehler der API haben immer die Form `{ "error": "<code>", "message": "<deutscher Satz>" }` (`src/support/api_error.rs`). Unbekannte Pfade unter `/api/` antworten mit 404 als JSON.
-- Der Vertrag `docs/api/v1.yaml` ändert sich innerhalb von v1 nur durch Hinzufügen. Die Typen in `web/src/api/v1.d.ts` werden erzeugt (`npm run api:types`), nie von Hand geschrieben.
-- `POST …/receipts`, `POST …/payments` und `POST …/scan` nehmen `Idempotency-Key` an: derselbe Schlüssel in derselben Gruppe liefert die ursprüngliche Antwort und legt nichts neu an.
-- Oberfläche und Meldungen sind auf Deutsch; Code, Bezeichner und Commits auf Englisch.
-- Daten liegen ausschließlich unter `/data` im Container (`./data` auf dem Host, von Git ausgenommen): Datenbank und Zettelbilder.
-- Zur Laufzeit läuft kein Node. Der Rust-Server liefert die gebaute App aus und für jeden App-Pfad die `index.html`.
-- Icons kommen aus `lucide-react`, nicht als eigene SVG-Pfade.
-- Mit Verbindung kommt jede Antwort frisch vom Server. Ohne Server gibt es nur den Unterwegs-Modus: letzter Stand der Salden, Foto vormerken, Eintrag vormerken. Alles andere braucht den Server.
-- Was das Gerät beim Vormerken vergibt (der Schlüssel), macht wiederholtes Senden folgenlos. Das Gerät merkt sich nur drei Dinge in IndexedDB: den letzten Stand je Gruppe, die Vormerkungen und erkannte, noch nicht gespeicherte Zettel. Belege, Verlauf und Bilder werden nicht zwischengespeichert.
-- Der Service Worker beantwortet nur Navigationen und die vorab gespeicherte App, nie `/api/` oder `/up`. Eine neue Version übernimmt erst nach „Aktualisieren“.
-- Einrückung: 4 Leerzeichen (Biome, rustfmt); YAML-Dateien und das Dockerfile bleiben bei 2.
+- Money amounts are whole cents (integers), never decimals. Timestamps are ISO-8601 in UTC, calendar dates `YYYY-MM-DD`.
+- Calculation happens only on the server, in `crates/core`: pure functions without database access, fully covered by Rust tests. No WASM, no second implementation in the app.
+- The Kaufland parser works on text lines and is testable separately from Tesseract.
+- The link code in the path is the only authorization; every endpoint checks that requested objects belong to the group.
+- API errors always have the form `{ "error": "<code>", "message": "<English sentence>" }` (`src/support/api_error.rs`). Unknown paths under `/api/` answer with 404 as JSON.
+- Within v1 the contract `docs/api/v1.yaml` changes only by adding. The types in `web/src/api/v1.d.ts` are generated (`npm run api:types`), never written by hand.
+- `POST …/receipts`, `POST …/payments` and `POST …/scan` accept `Idempotency-Key`: the same key in the same group returns the original answer and creates nothing new.
+- Data lives exclusively under `/data` in the container (`./data` on the host, excluded from Git): database and receipt images.
+- No Node runs at runtime. The Rust server delivers the built app and the `index.html` for every app path.
+- Icons come from `lucide-react`, not as custom SVG paths.
+- With a connection every answer comes fresh from the server. Without the server there is only away mode: last state of the balances, queue a photo, queue an entry. Everything else needs the server.
+- What the device assigns when queuing (the key) makes repeated sending harmless. The device remembers only three things in IndexedDB: the last state per group, the queued entries and recognized receipts not yet saved. Receipts, history and images are not cached.
+- The service worker only answers navigations and the precached app, never `/api/` or `/up`. A new version only takes over after "Update".
+- Indentation: 4 spaces (Biome, rustfmt); YAML files and the Dockerfile stay at 2.
 
-## Betrieb (Zielbild)
+## Operation (target picture)
 
-- GitHub Actions (`.github/workflows/release.yml`) baut bei jedem Push auf `main` das Image und legt es als `latest` unter `ghcr.io/semmelsamu/splitti` ab. Ein Tag `vX.Y.Z` auf `main` legt es zusätzlich als `X.Y.Z` ab und erstellt ein GitHub-Release; die Version in `Cargo.toml` muss zum Tag passen. Auf dem Server wird nicht kompiliert.
-- Installation: Repo klonen, `docker compose up -d`. Update: `docker compose pull && docker compose up -d`.
-- Daten bleiben bei Updates und nach `docker compose down` erhalten. Migrationen laufen beim Start; schlägt eine fehl, startet der Container nicht.
-- Der Container läuft unter dem Besitzer von `./data`, nicht als root.
+- GitHub Actions (`.github/workflows/release.yml`) builds the image on every push to `main` and stores it as `latest` under `ghcr.io/semmelsamu/splitti`. A tag `vX.Y.Z` on `main` additionally stores it as `X.Y.Z` and creates a GitHub release; the version in `Cargo.toml` must match the tag. Nothing is compiled on the server.
+- Installation: clone the repo, `docker compose up -d`. Update: `docker compose pull && docker compose up -d`.
+- Data is kept across updates and after `docker compose down`. Migrations run on start; if one fails, the container does not start.
+- The container runs as the owner of `./data`, not as root.
 
-## Befehle
+## Commands
 
-Voraussetzungen: Rust laut `rust-toolchain.toml`, Node.js ab 22.23 und das Programm `tesseract` (Paket `tesseract-ocr` bzw. `tesseract`). Einmalig: `cp .env.example .env`, `cargo run -- key:generate`, in `web/`: `npm install` und `npx playwright install chromium`.
+Requirements: Rust per `rust-toolchain.toml`, Node.js 22.23 or later and the program `tesseract` (package `tesseract-ocr` or `tesseract`). Once: `cp .env.example .env`, `cargo run -- key:generate`, in `web/`: `npm install` and `npx playwright install chromium`.
 
-Die Laravel-CLI liegt unter `~/.laravel/bin/laravel`; `laravel` ohne Pfad kann der alte Composer-Installer sein. `cargo run -- <befehl>` geht immer.
+The Laravel CLI lives at `~/.laravel/bin/laravel`; `laravel` without a path may be the old Composer installer. `cargo run -- <command>` always works.
 
-| Zweck | Befehl |
+| Purpose | Command |
 | --- | --- |
-| Server für die Entwicklung (Port 8000, Daten in `./data`) | `cargo run -- migrate && cargo run` |
-| App für die Entwicklung (Port 3000, reicht `/api` an Port 8000 weiter) | `npm run dev` in `web/` |
-| Rust formatieren | `cargo fmt --all` |
-| Rust-Lint | `cargo clippy --workspace --all-targets -- -D warnings` |
-| Rust-Tests (Rechenkern, Erkennung, Server) | `cargo test --workspace` |
-| Einzelner Rust-Test | `cargo test -p splitti-core <name>` bzw. `cargo test --test <datei> <name>` |
-| Neue Migration | `cargo run -- make:migration <name>` |
-| Lint und Format der App prüfen / anwenden (Biome) | `npm run lint` / `npm run format` in `web/` |
-| Typprüfung der App | `npm run check` in `web/` |
-| Unit-Tests der App (Vitest) | `npm test` in `web/` |
-| Typen aus dem Vertrag erzeugen / prüfen | `npm run api:types` / `npm run api:check` in `web/` |
-| App bauen (nach `public/`) | `npm run build` in `web/` |
-| Browser-Tests (brauchen `cargo build --release` und die gebaute App; Port 4317, Daten in `web/.tmp/`) | `npm run test:e2e` in `web/` |
-| Einzelner Browser-Test | `npx playwright test e2e/<datei>.spec.ts` in `web/` |
-| Container bauen und starten | `docker compose up -d --build` |
+| Server for development (port 8000, data in `./data`) | `cargo run -- migrate && cargo run` |
+| App for development (port 3000, forwards `/api` to port 8000) | `npm run dev` in `web/` |
+| Format Rust | `cargo fmt --all` |
+| Rust lint | `cargo clippy --workspace --all-targets -- -D warnings` |
+| Rust tests (calculation core, recognition, server) | `cargo test --workspace` |
+| Single Rust test | `cargo test -p splitti-core <name>` or `cargo test --test <file> <name>` |
+| New migration | `cargo run -- make:migration <name>` |
+| Check / apply lint and format of the app (Biome) | `npm run lint` / `npm run format` in `web/` |
+| Type check of the app | `npm run check` in `web/` |
+| Unit tests of the app (Vitest) | `npm test` in `web/` |
+| Generate / check types from the contract | `npm run api:types` / `npm run api:check` in `web/` |
+| Build the app (to `public/`) | `npm run build` in `web/` |
+| Browser tests (need `cargo build --release` and the built app; port 4317, data in `web/.tmp/`) | `npm run test:e2e` in `web/` |
+| Single browser test | `npx playwright test e2e/<file>.spec.ts` in `web/` |
+| Build and start the container | `docker compose up -d --build` |
 
-Alles vor einem Commit: `cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && cargo build --release && (cd web && npm run lint && npm run check && npm run api:check && npm test && npm run build && npm run test:e2e)`.
+Everything before a commit: `cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && cargo build --release && (cd web && npm run lint && npm run check && npm run api:check && npm test && npm run build && npm run test:e2e)`.

@@ -1,7 +1,7 @@
 // Screen 5: capture a receipt (wireframe scan.html). Live camera picture with
 // a frame, or a photo from the gallery; then the upload and the recognition
-// on the server, with progress. Without the server the screen leads to "Foto
-// vormerken" and takes the photo along.
+// on the server, with progress. Without the server the screen leads to "Queue photo"
+// and takes the photo along.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -22,11 +22,11 @@ import { handOverPhoto } from '../handover';
 type Camera = 'starting' | 'on' | 'insecure' | 'denied' | 'missing';
 
 const NO_PICTURE: Record<Exclude<Camera, 'starting' | 'on'>, string> = {
-    insecure: 'Ohne HTTPS zeigt der Browser das Kamerabild nicht in der Seite.',
-    denied: 'Die Kamera ist für diese Seite nicht erlaubt.',
-    missing: 'Der Browser findet keine Kamera.',
+    insecure: 'Without HTTPS the browser does not show the camera picture in the page.',
+    denied: 'The camera is not allowed for this page.',
+    missing: 'The browser cannot find a camera.',
 };
-type Phase = { step: 'idle' } | { step: 'uploading'; share: number } | { step: 'recognising' };
+type Phase = { step: 'idle' } | { step: 'uploading'; share: number } | { step: 'recognizing' };
 
 export function Scan() {
     const navigate = useNavigate();
@@ -39,12 +39,12 @@ export function Scan() {
     const [phase, setPhase] = useState<Phase>({ step: 'idle' });
     const [error, setError] = useState('');
     const offline = useReachability() === 'offline';
-    const queuePath = `/unterwegs/foto?g=${encodeURIComponent(group.token)}`;
+    const queuePath = `/away/photo?g=${encodeURIComponent(group.token)}`;
 
     // The live picture needs HTTPS and the user's permission. Without either the
     // shutter opens the camera app of the phone instead.
     useEffect(() => {
-        let cancelled = false;
+        let canceled = false;
         const start = async () => {
             if (!navigator.mediaDevices?.getUserMedia) {
                 // Browsers hide the camera interface from pages without HTTPS.
@@ -60,7 +60,7 @@ export function Scan() {
                         height: { ideal: 1440 },
                     },
                 });
-                if (cancelled) {
+                if (canceled) {
                     for (const track of media.getTracks()) track.stop();
                     return;
                 }
@@ -71,7 +71,7 @@ export function Scan() {
                 }
                 setCamera('on');
             } catch (failure) {
-                if (cancelled) return;
+                if (canceled) return;
                 const refused =
                     failure instanceof DOMException &&
                     (failure.name === 'NotAllowedError' || failure.name === 'SecurityError');
@@ -80,7 +80,7 @@ export function Scan() {
         };
         void start();
         return () => {
-            cancelled = true;
+            canceled = true;
             for (const track of stream.current?.getTracks() ?? []) track.stop();
             stream.current = null;
         };
@@ -100,10 +100,10 @@ export function Scan() {
             }
             try {
                 const scan = await uploadScan(group.token, photo, (share) => {
-                    setPhase(share >= 1 ? { step: 'recognising' } : { step: 'uploading', share });
+                    setPhase(share >= 1 ? { step: 'recognizing' } : { step: 'uploading', share });
                 });
                 storeDraft(group.token, draftFromScan(scan, group.me.id));
-                navigate(`/g/${group.token}/beleg/neu`, { replace: true });
+                navigate(`/g/${group.token}/receipt/new`, { replace: true });
             } catch (failure) {
                 if (isUnreachable(failure)) {
                     // The server went away during the upload: same way out.
@@ -146,7 +146,7 @@ export function Scan() {
         canvas.toBlob(
             (blob) => {
                 if (blob) void send(blob);
-                else setError('Das Foto konnte nicht aufgenommen werden.');
+                else setError('The photo could not be taken.');
             },
             'image/jpeg',
             0.92,
@@ -165,7 +165,7 @@ export function Scan() {
 
     return (
         <Screen
-            title="Zettel scannen"
+            title="Scan receipt"
             back={`/g/${group.token}`}
             footer={
                 <div className="flex items-center gap-3">
@@ -176,11 +176,11 @@ export function Scan() {
                         disabled={busy}
                         onClick={() => galleryInput.current?.click()}
                     >
-                        Aus Galerie
+                        From gallery
                     </Button>
                     <button
                         type="button"
-                        aria-label="Foto aufnehmen"
+                        aria-label="Take photo"
                         disabled={busy}
                         onClick={() => void takePhoto()}
                         className="flex h-[68px] w-[68px] shrink-0 cursor-pointer items-center justify-center rounded-full border-4 border-accent bg-white p-0 disabled:opacity-50"
@@ -188,7 +188,7 @@ export function Scan() {
                         <span className="h-12 w-12 rounded-full bg-accent" />
                     </button>
                     <div className="flex-1 text-xs text-muted">
-                        Danach läuft die Erkennung einige Sekunden auf dem Server.
+                        Recognition then takes a few seconds on the server.
                     </div>
                 </div>
             }
@@ -209,19 +209,19 @@ export function Scan() {
                                 : 'border-[#3d3d3d] text-[#3d3d3d]'
                         }`}
                     >
-                        <span className="font-semibold">oben</span>
+                        <span className="font-semibold">top</span>
                         <span>
-                            {camera === 'on' && 'Zettel in den Rahmen'}
-                            {camera === 'starting' && 'Kamera startet …'}
+                            {camera === 'on' && 'Fit the receipt in the frame'}
+                            {camera === 'starting' && 'Starting camera …'}
                             {off && (
                                 <>
-                                    Kein Kamerabild.
+                                    No camera picture.
                                     <br />
-                                    Der Auslöser öffnet die Kamera des Handys.
+                                    The shutter opens the camera of your phone.
                                 </>
                             )}
                         </span>
-                        <span className="font-semibold">unten</span>
+                        <span className="font-semibold">bottom</span>
                     </div>
 
                     {busy && (
@@ -232,8 +232,8 @@ export function Scan() {
                         >
                             <div className="font-semibold">
                                 {phase.step === 'uploading'
-                                    ? 'Foto wird hochgeladen …'
-                                    : 'Positionen werden erkannt …'}
+                                    ? 'Uploading photo …'
+                                    : 'Recognizing items …'}
                             </div>
                             <div className="h-2 w-full max-w-[220px] overflow-hidden rounded-full bg-line">
                                 {phase.step === 'uploading' ? (
@@ -247,8 +247,8 @@ export function Scan() {
                             </div>
                             <div className="text-[13px] text-muted">
                                 {phase.step === 'uploading'
-                                    ? 'Schritt 1 von 2'
-                                    : 'Schritt 2 von 2 · das dauert einige Sekunden'}
+                                    ? 'Step 1 of 2'
+                                    : 'Step 2 of 2 · this takes a few seconds'}
                             </div>
                         </div>
                     )}
@@ -257,26 +257,25 @@ export function Scan() {
                 {offline && !busy && (
                     <div className="flex flex-col gap-2 rounded-lg border border-line bg-panel p-3">
                         <p className="m-0 text-sm">
-                            Ohne Verbindung wird nichts erkannt. Du kannst das Foto vormerken; im
-                            Heimnetz wird es dann erkannt.
+                            Nothing is recognized without a connection. You can queue the photo; it
+                            is recognized once you are on your home network.
                         </p>
                         <Button variant="secondary" onClick={() => navigate(queuePath)}>
-                            Foto vormerken
+                            Queue photo
                         </Button>
                     </div>
                 )}
                 <p className="m-0 text-center text-sm text-ink">
-                    Zettel aufrecht und vollständig fotografieren, von der ersten Position bis zur
-                    Summe.
+                    Photograph the receipt upright and in full, from the first item to the total.
                 </p>
                 {off && (
                     // A page cannot make the browser open the camera app; it can only ask
                     // for it. Browsers without the camera permission of the phone open
                     // their photo picker instead, without saying why.
                     <Hint>
-                        {NO_PICTURE[camera]} Öffnet der Auslöser die Galerie statt der Kamera, fehlt
-                        dem Browser die Kamera-Berechtigung: in den Einstellungen des Handys unter
-                        Apps beim Browser die Kamera erlauben.
+                        {NO_PICTURE[camera]} If the shutter opens the gallery instead of the camera,
+                        the browser lacks the camera permission: allow the camera for the browser
+                        under Apps in the settings of your phone.
                     </Hint>
                 )}
             </div>
@@ -285,7 +284,7 @@ export function Scan() {
                 type="file"
                 accept="image/jpeg,image/png,image/*"
                 className="hidden"
-                aria-label="Foto aus der Galerie"
+                aria-label="Photo from the gallery"
                 onChange={(event) => onFile(event.currentTarget)}
             />
             <input
@@ -294,7 +293,7 @@ export function Scan() {
                 accept="image/*"
                 capture="environment"
                 className="hidden"
-                aria-label="Foto mit der Kamera aufnehmen"
+                aria-label="Take a photo with the camera"
                 onChange={(event) => onFile(event.currentTarget)}
             />
         </Screen>

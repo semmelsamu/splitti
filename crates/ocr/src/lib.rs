@@ -36,7 +36,7 @@ pub use segment::{Component, Fragment, Segmentation, find_components, group_frag
 pub use tesseract::{OcrConfig, TesseractError, parse_tsv, recognize_images};
 pub use types::{ItemKind, OcrLine, OcrWord, ParsedItem, ParsedReceipt, ReceiptChecks, TextFragment};
 
-/// Why a photo could not be recognised.
+/// Why a photo could not be recognized.
 #[derive(Debug, thiserror::Error)]
 pub enum OcrError {
     /// The bytes are not an image this crate can decode (JPEG, PNG, WebP), or the image is damaged.

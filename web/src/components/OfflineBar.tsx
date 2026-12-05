@@ -25,10 +25,10 @@ export function OfflineBar() {
             </div>
             <div className="flex justify-end gap-2">
                 <button type="button" onClick={() => void probeServer()} className={ACTION}>
-                    Erneut versuchen
+                    Try again
                 </button>
-                <Link to="/unterwegs" className={ACTION}>
-                    Unterwegs-Modus
+                <Link to="/away" className={ACTION}>
+                    Away mode
                 </Link>
             </div>
         </div>

@@ -1,11 +1,11 @@
-// "Link teilen": the invitation link of a group through the share sheet of the device.
+// "Share link": the invitation link of a group through the share sheet of the device.
 
 /** The link that opens the group; whoever has it may do everything in the group. */
 export function invitationLink(token: string): string {
     return `${window.location.origin}/g/${encodeURIComponent(token)}`;
 }
 
-export type ShareResult = 'shared' | 'copied' | 'cancelled' | 'unavailable';
+export type ShareResult = 'shared' | 'copied' | 'canceled' | 'unavailable';
 
 /**
  * Opens the share sheet. Where the browser has none (desktop), the link is
@@ -18,12 +18,12 @@ export async function shareInvitation(token: string, groupName: string): Promise
         try {
             await navigator.share({
                 title: `Splitti – ${groupName}`,
-                text: `Tritt der Gruppe „${groupName}“ bei:`,
+                text: `Join the group “${groupName}”:`,
                 url,
             });
             return 'shared';
         } catch (error) {
-            if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled';
+            if (error instanceof DOMException && error.name === 'AbortError') return 'canceled';
             // Anything else: fall through to the clipboard.
         }
     }

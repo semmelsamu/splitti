@@ -7,7 +7,7 @@ use crate::http::handlers::{
 };
 use crate::support::ApiError;
 
-/// An image is the request body itself; the handler checks the 20 MB the app allows and says so in German.
+/// An image is the request body itself; the handler checks the 20 MB the app allows and says so in English.
 fn image_upload() -> LimitBody {
     LimitBody::megabytes(64)
 }

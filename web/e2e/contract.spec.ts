@@ -19,7 +19,7 @@ test('the answers of the server fit the contract', async ({ request }) => {
     const created = (await expectContract(
         'POST /groups',
         await request.post(`${api}/groups`, {
-            data: { name: 'WG', ownName: 'Samu', members: ['Karl', 'Rosi'] },
+            data: { name: 'Flat', ownName: 'Samu', members: ['Karl', 'Rosi'] },
         }),
         201,
     )) as { token: string; memberId: number };
@@ -31,7 +31,7 @@ test('the answers of the server fit the contract', async ({ request }) => {
     };
     await expectContract(
         'GET /groups/{token}',
-        await request.get(`${api}/groups/gibt-es-nicht`),
+        await request.get(`${api}/groups/does-not-exist`),
         404,
     );
     const [samu, karl, rosi] = state.members.map((member) => member.id) as [number, number, number];
@@ -61,7 +61,7 @@ test('the answers of the server fit the contract', async ({ request }) => {
     await expectContract(
         'PUT /groups/{token}/image',
         await request.put(`${group}/image`, {
-            data: Buffer.from('kein Bild'),
+            data: Buffer.from('not a picture'),
             headers: { 'Content-Type': 'image/jpeg' },
         }),
         400,
@@ -120,8 +120,8 @@ test('the answers of the server fit the contract', async ({ request }) => {
         source: 'manual',
         detectedTotalCents: null,
         items: [
-            { label: 'Brot', amountCents: 199, kind: 'item', memberIds: [samu, karl, rosi] },
-            { label: 'Pfand', amountCents: 25, kind: 'deposit', memberIds: [] },
+            { label: 'Bread', amountCents: 199, kind: 'item', memberIds: [samu, karl, rosi] },
+            { label: 'Deposit', amountCents: 25, kind: 'deposit', memberIds: [] },
         ],
     };
     const saved = (await expectContract(
@@ -136,7 +136,7 @@ test('the answers of the server fit the contract', async ({ request }) => {
     );
     await expectContract(
         'POST /groups/{token}/receipts',
-        await request.post(`${api}/groups/gibt-es-nicht/receipts`, { data: receipt }),
+        await request.post(`${api}/groups/does-not-exist/receipts`, { data: receipt }),
         404,
     );
     await expectContract(
@@ -207,14 +207,14 @@ test('the answers of the server fit the contract', async ({ request }) => {
     await expectContract(
         'POST /groups/{token}/scan',
         await request.post(`${group}/scan`, {
-            data: Buffer.from('kein Bild'),
+            data: Buffer.from('not a picture'),
             headers: { 'Content-Type': 'image/jpeg' },
         }),
         400,
     );
     await expectContract(
         'POST /groups/{token}/scan',
-        await request.post(`${api}/groups/gibt-es-nicht/scan`, {
+        await request.post(`${api}/groups/does-not-exist/scan`, {
             data: photoA,
             headers: { 'Content-Type': 'image/png' },
         }),
@@ -225,7 +225,7 @@ test('the answers of the server fit the contract', async ({ request }) => {
     expect(draftImage.headers()['content-type']).toBe('image/jpeg');
     await expectContract(
         'GET /groups/{token}/scan/{imageId}',
-        await request.get(`${group}/scan/kein-bild`),
+        await request.get(`${group}/scan/no-picture`),
         404,
     );
 
@@ -266,7 +266,7 @@ test('the answers of the server fit the contract', async ({ request }) => {
 });
 
 test('errors outside the contract keep its shape', async ({ request }) => {
-    const unknown = await request.get('/api/v1/gibt-es-nicht');
+    const unknown = await request.get('/api/v1/does-not-exist');
     expect(unknown.status()).toBe(404);
     expect(Object.keys(await unknown.json()).sort()).toEqual(['error', 'message']);
 
@@ -281,6 +281,6 @@ test('errors outside the contract keep its shape', async ({ request }) => {
     expect(noJson.status()).toBe(400);
     expect(await noJson.json()).toEqual({
         error: 'invalid',
-        message: 'Die Anfrage enthält kein gültiges JSON.',
+        message: 'The request does not contain valid JSON.',
     });
 });

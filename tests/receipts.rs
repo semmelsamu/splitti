@@ -8,7 +8,7 @@ struct Group {
 async fn group(app: &Application, names: &[&str]) -> Group {
     let created = app
         .post("/api/v1/groups")
-        .json(json!({ "name": "WG", "ownName": names[0], "members": names[1..] }))
+        .json(json!({ "name": "Flat", "ownName": names[0], "members": names[1..] }))
         .await;
     created.assert_created();
     let token = created.json()["token"].as_str().unwrap().to_owned();
@@ -95,14 +95,14 @@ async fn receipts_of_another_group_do_not_exist(app: Application) {
         .json(receipt(other.members[0], &other.members, 1))
         .await
         .assert_not_found()
-        .assert_json(json!({ "error": "not_found", "message": "Diesen Beleg gibt es in der Gruppe nicht." }));
+        .assert_json(json!({ "error": "not_found", "message": "This receipt does not exist in the group." }));
 
     // Members of another group are no members here, neither as payer nor in a share.
     app.post(format!("/api/v1/groups/{}/receipts", other.token))
         .json(receipt(mine.members[0], &other.members, 500))
         .await
         .assert_status(400)
-        .assert_json(json!({ "error": "invalid", "message": "Wer bezahlt hat, gehört nicht zur Gruppe." }));
+        .assert_json(json!({ "error": "invalid", "message": "Whoever paid is not in the group." }));
 }
 
 #[laravel::test]
@@ -121,9 +121,9 @@ async fn the_list_counts_positions_and_what_is_still_to_be_split(app: Applicatio
             "source": "manual",
             "detectedTotalCents": null,
             "items": [
-                { "label": "Käse", "amountCents": 249, "kind": "item", "memberIds": [samu, karl] },
-                { "label": "Süßes", "amountCents": 199, "kind": "item", "memberIds": [] },
-                { "label": "Pfand", "amountCents": 25, "kind": "deposit", "memberIds": [] },
+                { "label": "Cheese", "amountCents": 249, "kind": "item", "memberIds": [samu, karl] },
+                { "label": "Sweets", "amountCents": 199, "kind": "item", "memberIds": [] },
+                { "label": "Deposit", "amountCents": 25, "kind": "deposit", "memberIds": [] },
             ],
         }))
         .await;

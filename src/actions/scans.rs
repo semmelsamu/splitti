@@ -23,7 +23,7 @@ static ONE_AT_A_TIME: Semaphore = Semaphore::const_new(1);
 pub struct Scan {
     /// Handle of the uploaded image; passed on when the receipt is saved.
     pub image_id: String,
-    /// False if nothing usable was recognised: the receipt starts empty, with the image.
+    /// False if nothing usable was recognized: the receipt starts empty, with the image.
     pub usable: bool,
     pub merchant: String,
     pub date: Option<String>,
@@ -41,7 +41,7 @@ pub struct ScanItem {
     pub needs_review: bool,
 }
 
-/// Recognises the photo and keeps its upright JPEG as a draft image of the group.
+/// Recognizes the photo and keeps its upright JPEG as a draft image of the group.
 pub async fn scan(group_id: i64, image: Vec<u8>) -> laravel::Result<Scan> {
     let recognition = recognize_in_turn(image).await?;
 

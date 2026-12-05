@@ -333,7 +333,7 @@ mod discounts_invented_templates {
     }
 
     #[test]
-    fn recognises_a_whole_purchase_discount_by_its_wording_without_a_subtotal_line() {
+    fn recognizes_a_whole_purchase_discount_by_its_wording_without_a_subtotal_line() {
         let ParsedReceipt { items, .. } = parse_block(&["Wein 6,00 A", "Brot 4,00 B", "Rabatt auf Einkauf -2,00"], &[]);
         assert_eq!(amounts(&items), [480, 320]);
     }
@@ -556,7 +556,7 @@ mod tolerance_for_ocr_slips {
     }
 
     #[test]
-    fn recognises_the_total_line_when_ocr_garbles_the_word_summe() {
+    fn recognizes_the_total_line_when_ocr_garbles_the_word_summe() {
         for word in ["Sunne", "Sume", "SUME", "Sullme", "Sumne"] {
             let total_line = format!("{word} 1,00");
             let receipt = parse_block(&["Salami vegan 1,00 B"], &[&total_line, "Kartenzahlung 1,00"]);

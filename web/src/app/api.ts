@@ -63,11 +63,11 @@ export interface SentAs {
 /** In the home network the server answers in milliseconds; this is for networks that swallow requests. */
 const READ_TIMEOUT_MS = 8000;
 const WRITE_TIMEOUT_MS = 30_000;
-/** The server recognises one receipt at a time and gives a scan up to three minutes. */
+/** The server recognizes one receipt at a time and gives a scan up to three minutes. */
 const SCAN_TIMEOUT_MS = 180_000;
 
 /** What every screen says when the server does not answer. */
-export const UNREACHABLE_MESSAGE = 'Keine Verbindung zum Server. Bist du im Heimnetz?';
+export const UNREACHABLE_MESSAGE = 'No connection to the server. Are you on your home network?';
 
 /** Status 0: the server did not answer at all. */
 function unreachable(): ApiRequestError {
@@ -128,7 +128,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
         throw new ApiRequestError(
             response.status,
             error?.error ?? 'error',
-            error?.message ?? 'Das hat nicht geklappt. Versuch es noch einmal.',
+            error?.message ?? "That didn't work. Please try again.",
         );
     }
     return data as T;
@@ -205,7 +205,7 @@ export const api = {
             idempotencyKey: sent.key,
         }),
 
-    /** Sends a photo that was queued on the way; the answer is the recognised draft. */
+    /** Sends a photo that was queued on the way; the answer is the recognized draft. */
     scanQueued: (token: string, photo: Blob, sent: SentAs) =>
         request<Answer<'scanReceipt'>>(paths.scan(token), {
             method: 'POST',
@@ -309,8 +309,7 @@ export function uploadScan(
                     new ApiRequestError(
                         xhr.status,
                         data?.error ?? 'error',
-                        data?.message ??
-                            'Die Erkennung hat nicht geklappt. Versuch es noch einmal.',
+                        data?.message ?? "Recognition didn't work. Please try again.",
                     ),
                 );
             }
@@ -321,7 +320,5 @@ export function uploadScan(
 
 /** Message for the user from whatever was thrown. */
 export function errorMessage(error: unknown): string {
-    return error instanceof ApiRequestError
-        ? error.message
-        : 'Das hat nicht geklappt. Versuch es noch einmal.';
+    return error instanceof ApiRequestError ? error.message : "That didn't work. Please try again.";
 }

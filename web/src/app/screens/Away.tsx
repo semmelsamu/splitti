@@ -44,7 +44,7 @@ export function Away() {
 
     return (
         // The screen itself says that the server is out of reach.
-        <Screen title="Unterwegs" offlineBar={false}>
+        <Screen title="Away" offlineBar={false}>
             <div className="flex flex-col gap-6 p-4">
                 {reach === 'online' ? (
                     <div
@@ -52,9 +52,9 @@ export function Away() {
                         className="flex items-center gap-2 rounded-lg border border-line bg-panel py-1 pr-2 pl-3 text-sm"
                     >
                         <WifiIcon size={16} className="shrink-0" aria-hidden="true" />
-                        <span className="min-w-0 flex-1">Der Server ist erreichbar.</span>
+                        <span className="min-w-0 flex-1">The server is in reach.</span>
                         <Button variant="text" className="px-2" onClick={() => navigate('/')}>
-                            Zur App
+                            Open the app
                         </Button>
                     </div>
                 ) : (
@@ -65,8 +65,8 @@ export function Away() {
                         >
                             <WifiOffIcon size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                             <span>
-                                Keine Verbindung zum Server. Unterwegs siehst du den letzten Stand
-                                und kannst Fotos und Einträge vormerken.
+                                No connection to the server. While away you see the last state and
+                                can queue photos and entries.
                             </span>
                         </div>
                     )
@@ -74,8 +74,8 @@ export function Away() {
 
                 {groups.length === 0 && (
                     <p className="m-0 rounded-lg border border-line px-3.5 py-4 text-sm text-muted">
-                        Noch keine Gruppe auf diesem Gerät. Öffne Splitti im Heimnetz, um eine
-                        Gruppe zu erstellen oder ihr beizutreten.
+                        No group on this device yet. Open Splitti on your home network to create or
+                        join a group.
                     </p>
                 )}
                 {groups.length > 0 && !away && <Loading />}
@@ -136,9 +136,9 @@ function GroupSection({
                                     <span
                                         className={`min-w-0 flex-1 truncate ${isMe ? 'font-semibold' : ''}`}
                                     >
-                                        {isMe ? 'Du' : member.name}
+                                        {isMe ? 'You' : member.name}
                                         {!member.active && (
-                                            <span className="text-muted"> (entfernt)</span>
+                                            <span className="text-muted"> (removed)</span>
                                         )}
                                     </span>
                                     <span className={cents > 0 ? 'font-semibold' : 'text-muted'}>
@@ -149,18 +149,18 @@ function GroupSection({
                         })}
                     </Card>
                     <p className="m-0 text-[13px] text-muted" data-testid="away-stored-at">
-                        Stand von {formatDateTime(state.storedAt)}
+                        As of {formatDateTime(state.storedAt)}
                     </p>
                 </>
             ) : (
                 <p className="m-0 rounded-lg border border-line px-3.5 py-4 text-sm text-muted">
-                    Noch kein Stand auf diesem Gerät.
+                    No saved state on this device yet.
                 </p>
             )}
 
             {queue.length > 0 && (
                 <div className="mt-2 flex flex-col gap-2">
-                    <SectionTitle>Vorgemerkt</SectionTitle>
+                    <SectionTitle>Queued</SectionTitle>
                     <Card>
                         {queue.map((item) => (
                             <QueuedRow key={item.id} item={item} sending={item.id === sendingId} />
@@ -170,23 +170,22 @@ function GroupSection({
             )}
 
             <div className="mt-2 flex gap-2.5">
-                <Button className="flex-1" onClick={() => navigate(`/unterwegs/foto${target}`)}>
-                    Foto vormerken
+                <Button className="flex-1" onClick={() => navigate(`/away/photo${target}`)}>
+                    Queue photo
                 </Button>
                 <Button
                     variant="secondary"
                     className="flex-1"
                     // The members of an entry come from the last state.
                     disabled={!me}
-                    onClick={() => navigate(`/unterwegs/eintrag${target}`)}
+                    onClick={() => navigate(`/away/entry${target}`)}
                 >
-                    Eintrag vormerken
+                    Queue entry
                 </Button>
             </div>
             {!me && (
                 <p className="m-0 text-[13px] text-muted">
-                    Einträge kannst du vormerken, sobald du die Gruppe einmal im Heimnetz geöffnet
-                    hast.
+                    You can queue entries once you have opened the group on your home network.
                 </p>
             )}
         </section>

@@ -24,8 +24,8 @@ async function cachedPaths(page: Page): Promise<string[]> {
     });
 }
 
-test.describe('Installierbarkeit', () => {
-    test('das Manifest beschreibt eine installierbare App, die Icons sind erreichbar', async ({
+test.describe('installability', () => {
+    test('the manifest describes an installable app, the icons are reachable', async ({
         page,
         request,
     }) => {
@@ -39,7 +39,7 @@ test.describe('Installierbarkeit', () => {
         expect(manifest).toMatchObject({
             name: 'Splitti',
             short_name: 'Splitti',
-            lang: 'de',
+            lang: 'en',
             id: '/',
             start_url: '/',
             scope: '/',
@@ -64,10 +64,7 @@ test.describe('Installierbarkeit', () => {
         }
     });
 
-    test('die Hülle bringt mit, was iOS und der Browser-Tab brauchen', async ({
-        page,
-        request,
-    }) => {
+    test('the shell brings what iOS and the browser tab need', async ({ page, request }) => {
         await page.goto('/');
         await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
             'content',
@@ -90,7 +87,7 @@ test.describe('Installierbarkeit', () => {
         expect((await request.get('/favicon.svg')).status()).toBe(200);
     });
 
-    test('der Service Worker übernimmt die Seite beim ersten Besuch, ohne Hinweis', async ({
+    test('the service worker takes over the page on the first visit, without a notice', async ({
         page,
     }) => {
         await page.goto('/');
@@ -111,9 +108,9 @@ test.describe('Installierbarkeit', () => {
         await expect(page.getByTestId('update-notice')).toHaveCount(0);
     });
 
-    test('Chromium meldet keine Hindernisse für die Installation', async ({ page }) => {
+    test('Chromium reports no obstacles to installation', async ({ page }) => {
         await page.goto('/');
-        await expect(page.getByText('Deine Gruppen auf diesem Gerät')).toBeVisible();
+        await expect(page.getByText('Your groups on this device')).toBeVisible();
         await serviceWorkerInCharge(page);
         await page.reload();
         await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
@@ -127,8 +124,8 @@ test.describe('Installierbarkeit', () => {
     });
 });
 
-test.describe('ohne Netz', () => {
-    test('die App öffnet auf jedem Pfad, auch auf tiefen', async ({ page, context }) => {
+test.describe('without network', () => {
+    test('the app opens on every path, also deep ones', async ({ page, context }) => {
         await page.goto('/');
         await serviceWorkerInCharge(page);
 
@@ -136,27 +133,25 @@ test.describe('ohne Netz', () => {
         // A group screen: the shell is there and says that the server is out of reach.
         await page.goto('/g/abc/scan');
         await expect(page.getByRole('alert')).toHaveText(
-            'Keine Verbindung zum Server. Bist du im Heimnetz?',
+            'No connection to the server. Are you on your home network?',
         );
         await expect(page).toHaveTitle('Splitti');
-        await page.goto('/g/abc/beleg/12/bearbeiten');
-        await expect(page.getByRole('button', { name: 'Unterwegs-Modus' })).toBeVisible();
-        await page.goto('/unterwegs');
-        await expect(page.getByRole('heading', { name: 'Unterwegs', level: 1 })).toBeVisible();
-        await page.goto('/unterwegs/foto?g=abc');
-        await expect(page.getByRole('heading', { name: 'Unterwegs', level: 1 })).toBeVisible();
-        await page.goto('/neu');
-        await expect(
-            page.getByRole('heading', { name: 'Gruppe erstellen', level: 1 }),
-        ).toBeVisible();
-        await page.goto('/gibt/es/nicht');
-        await expect(page.getByRole('heading', { name: 'Seite nicht gefunden' })).toBeVisible();
+        await page.goto('/g/abc/receipt/12/edit');
+        await expect(page.getByRole('button', { name: 'Away mode' })).toBeVisible();
+        await page.goto('/away');
+        await expect(page.getByRole('heading', { name: 'Away', level: 1 })).toBeVisible();
+        await page.goto('/away/photo?g=abc');
+        await expect(page.getByRole('heading', { name: 'Away', level: 1 })).toBeVisible();
+        await page.goto('/new');
+        await expect(page.getByRole('heading', { name: 'Create group', level: 1 })).toBeVisible();
+        await page.goto('/does/not/exist');
+        await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
         // The start page leads into the away mode.
         await page.goto('/');
-        await expect(page).toHaveURL(/\/unterwegs$/);
+        await expect(page).toHaveURL(/\/away$/);
     });
 
-    test('der Service Worker beantwortet weder die API noch /up und speichert keine Bilder', async ({
+    test('the service worker answers neither the API nor /up and keeps no pictures', async ({
         page,
         context,
         request,
@@ -208,13 +203,13 @@ test.describe('ohne Netz', () => {
     });
 });
 
-test.describe('neue Version', () => {
-    test('wartet ein neuer Service Worker, zeigt jeder Screen den Hinweis; „Aktualisieren“ lädt mit ihm neu', async ({
+test.describe('new version', () => {
+    test('when a new service worker waits, every screen shows the notice; “Update” reloads with it', async ({
         page,
     }) => {
         await page.goto('/');
         await serviceWorkerInCharge(page);
-        await expect(page.getByText('Deine Gruppen auf diesem Gerät')).toBeVisible();
+        await expect(page.getByText('Your groups on this device')).toBeVisible();
         const notice = page.getByTestId('update-notice');
         await expect(notice).toHaveCount(0);
 
@@ -223,7 +218,7 @@ test.describe('neue Version', () => {
         // worker for the same scope, which installs next to the running one and waits.
         await page.evaluate(() => navigator.serviceWorker.register('/sw.js?v=2'));
         await expect(notice).toBeVisible();
-        await expect(notice).toContainText('Neue Version verfügbar');
+        await expect(notice).toContainText('New version available');
         // It waits: the page is still run by the old worker.
         const before = await page.evaluate(async () => {
             const registration = await navigator.serviceWorker.ready;
@@ -236,16 +231,14 @@ test.describe('neue Version', () => {
         expect(before.waiting).toMatch(/\/sw\.js\?v=2$/);
 
         // The hint is on every screen, also after moving on within the app.
-        await page.getByRole('button', { name: 'Gruppe erstellen' }).click();
-        await expect(
-            page.getByRole('heading', { name: 'Gruppe erstellen', level: 1 }),
-        ).toBeVisible();
+        await page.getByRole('button', { name: 'Create group' }).click();
+        await expect(page.getByRole('heading', { name: 'Create group', level: 1 })).toBeVisible();
         await expect(notice).toBeVisible();
-        await page.getByRole('button', { name: 'Zurück' }).click();
-        await expect(page.getByText('Deine Gruppen auf diesem Gerät')).toBeVisible();
+        await page.getByRole('button', { name: 'Back' }).click();
+        await expect(page.getByText('Your groups on this device')).toBeVisible();
         await expect(notice).toBeVisible();
 
-        // "Aktualisieren" lets the new worker take over and loads the app again, once.
+        // "Update" lets the new worker take over and loads the app again, once.
         await page.evaluate(() => {
             (window as unknown as { beforeUpdate: boolean }).beforeUpdate = true;
         });
@@ -253,13 +246,13 @@ test.describe('neue Version', () => {
         page.on('load', () => {
             loads += 1;
         });
-        await notice.getByRole('button', { name: 'Aktualisieren' }).click();
+        await notice.getByRole('button', { name: 'Update' }).click();
         await page.waitForFunction(
             () =>
                 (window as unknown as { beforeUpdate?: boolean }).beforeUpdate === undefined &&
                 navigator.serviceWorker.controller !== null,
         );
-        await expect(page.getByText('Deine Gruppen auf diesem Gerät')).toBeVisible();
+        await expect(page.getByText('Your groups on this device')).toBeVisible();
         expect(await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toMatch(
             /\/sw\.js\?v=2$/,
         );

@@ -1,4 +1,4 @@
-// "Alle Belege und Änderungsverlauf": every receipt of the group including the
+// "All receipts and change history": every receipt of the group including the
 // deleted ones (which can be restored here), and the log of who changed what.
 
 import { useCallback, useEffect, useState } from 'react';
@@ -76,19 +76,19 @@ export function History() {
 
     const merchantOf = new Map(receipts?.map((receipt) => [receipt.id, receipt.merchant]));
     const paymentText = (payment: PaymentDto) =>
-        `${group.label(payment.from)} an ${group.label(payment.to, 'accusative')}`;
+        `${group.label(payment.from)} to ${group.label(payment.to, 'accusative')}`;
 
     return (
-        <Screen title="Belege und Verlauf" back={`/g/${group.token}`}>
+        <Screen title="Receipts and history" back={`/g/${group.token}`}>
             <div className="flex flex-col gap-5 p-4">
                 <ErrorNote>{error}</ErrorNote>
                 {!receipts && !error && <Loading />}
 
                 {receipts && (
-                    <section className="flex flex-col gap-2" aria-label="Alle Belege">
-                        <SectionTitle>Alle Belege</SectionTitle>
+                    <section className="flex flex-col gap-2" aria-label="All receipts">
+                        <SectionTitle>All receipts</SectionTitle>
                         {receipts.length === 0 ? (
-                            <p className="m-0 text-sm text-muted">Noch keine Belege.</p>
+                            <p className="m-0 text-sm text-muted">No receipts yet.</p>
                         ) : (
                             <Card>
                                 {receipts.map((receipt) => (
@@ -97,7 +97,7 @@ export function History() {
                                         className="flex items-center gap-2 px-3.5 py-2"
                                     >
                                         <Link
-                                            to={`/g/${group.token}/beleg/${receipt.id}`}
+                                            to={`/g/${group.token}/receipt/${receipt.id}`}
                                             className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-ink no-underline"
                                         >
                                             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -107,7 +107,7 @@ export function History() {
                                                     {receipt.merchant}
                                                 </span>
                                                 <span className="text-[13px] text-muted">
-                                                    {receipt.deletedAt ? 'gelöscht · ' : ''}
+                                                    {receipt.deletedAt ? 'deleted · ' : ''}
                                                     {receiptMeta(group, receipt)}
                                                 </span>
                                             </span>
@@ -127,10 +127,10 @@ export function History() {
                                             <Button
                                                 variant="text"
                                                 disabled={busy}
-                                                aria-label={`${receipt.merchant} wiederherstellen`}
+                                                aria-label={`Restore ${receipt.merchant}`}
                                                 onClick={() => void restore(receipt.id)}
                                             >
-                                                Wiederherstellen
+                                                Restore
                                             </Button>
                                         )}
                                     </div>
@@ -141,8 +141,8 @@ export function History() {
                 )}
 
                 {receipts && payments.length > 0 && (
-                    <section className="flex flex-col gap-2" aria-label="Zahlungen">
-                        <SectionTitle>Zahlungen</SectionTitle>
+                    <section className="flex flex-col gap-2" aria-label="Payments">
+                        <SectionTitle>Payments</SectionTitle>
                         <Card>
                             {payments.map((payment) => (
                                 <div
@@ -156,7 +156,7 @@ export function History() {
                                             {paymentText(payment)}
                                         </span>
                                         <span className="text-[13px] text-muted">
-                                            {payment.deletedAt ? 'gelöscht · ' : ''}
+                                            {payment.deletedAt ? 'deleted · ' : ''}
                                             {formatDate(payment.date)}
                                         </span>
                                     </span>
@@ -169,10 +169,10 @@ export function History() {
                                         <Button
                                             variant="text"
                                             disabled={busy}
-                                            aria-label={`Zahlung ${paymentText(payment)} löschen`}
+                                            aria-label={`Delete payment ${paymentText(payment)}`}
                                             onClick={() => setDeleting(payment)}
                                         >
-                                            Löschen
+                                            Delete
                                         </Button>
                                     )}
                                 </div>
@@ -182,8 +182,8 @@ export function History() {
                 )}
 
                 {receipts && (
-                    <section className="flex flex-col gap-2" aria-label="Änderungsverlauf">
-                        <SectionTitle>Änderungsverlauf</SectionTitle>
+                    <section className="flex flex-col gap-2" aria-label="Change history">
+                        <SectionTitle>Change history</SectionTitle>
                         <ol className="m-0 flex list-none flex-col gap-2 p-0">
                             {changes.map((change) => {
                                 const merchant =
@@ -197,7 +197,7 @@ export function History() {
                                             <>
                                                 {' ('}
                                                 <Link
-                                                    to={`/g/${group.token}/beleg/${change.entityId}`}
+                                                    to={`/g/${group.token}/receipt/${change.entityId}`}
                                                     className="font-semibold text-accent"
                                                 >
                                                     {merchant}
@@ -214,17 +214,17 @@ export function History() {
             </div>
 
             {deleting && (
-                <Dialog title="Zahlung löschen?" onClose={() => setDeleting(null)}>
+                <Dialog title="Delete payment?" onClose={() => setDeleting(null)}>
                     <p className="m-0 text-sm text-muted">
-                        {paymentText(deleting)}, {formatEuro(deleting.amountCents)} vom{' '}
-                        {formatDate(deleting.date)}. Die Salden rechnen danach wieder ohne diese
-                        Zahlung.
+                        {paymentText(deleting)}, {formatEuro(deleting.amountCents)} on{' '}
+                        {formatDate(deleting.date)}. The balances are then calculated without this
+                        payment again.
                     </p>
                     <Button disabled={busy} onClick={() => void deletePayment(deleting)}>
-                        Löschen
+                        Delete
                     </Button>
                     <Button variant="secondary" onClick={() => setDeleting(null)}>
-                        Abbrechen
+                        Cancel
                     </Button>
                 </Dialog>
             )}

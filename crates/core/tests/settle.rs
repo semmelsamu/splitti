@@ -137,7 +137,7 @@ fn brings_everyone_to_zero_with_the_fewest_possible_transfers_random_groups() {
         let size = random.int(2, 7);
         let mut values: Vec<i64> = (0..size - 1)
             .map(|_| {
-                // Small amounts, so that subsets cancelling out are common.
+                // Small amounts, so that subsets canceling out are common.
                 if random.next() < 0.2 {
                     0
                 } else {

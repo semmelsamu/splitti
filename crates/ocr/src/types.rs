@@ -85,7 +85,7 @@ pub struct ReceiptChecks {
     pub tax_table_matches: Option<bool>,
 }
 
-/// A word as delivered by Tesseract, in pixels of the image that was recognised.
+/// A word as delivered by Tesseract, in pixels of the image that was recognized.
 #[derive(Debug, Clone, PartialEq)]
 pub struct OcrWord {
     pub text: String,
@@ -97,7 +97,7 @@ pub struct OcrWord {
     pub confidence: f64,
 }
 
-/// A piece of recognised text with its place on the receipt (pixels of the working image).
+/// A piece of recognized text with its place on the receipt (pixels of the working image).
 #[derive(Debug, Clone, PartialEq)]
 pub struct TextFragment {
     pub text: String,
@@ -105,7 +105,7 @@ pub struct TextFragment {
     pub confidence: f64,
     pub left: f64,
     pub right: f64,
-    /// Centre of the band of letters.
+    /// Center of the band of letters.
     pub cx: f64,
     pub cy: f64,
 }

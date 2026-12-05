@@ -22,7 +22,7 @@ pub async fn show(Params(token): Params<String>, request: Request) -> laravel::R
 /// Renames the group.
 pub async fn update(Params(token): Params<String>, request: Request) -> laravel::Result<Response> {
     let mut context = GroupContext::load(&request, &token).await?;
-    let name = Fields::read(&request)?.name("name", "Der Name der Gruppe")?;
+    let name = Fields::read(&request)?.name("name", "The group name")?;
 
     groups::rename(&context.group, &name, context.actor).await?;
     context.group.name = name;

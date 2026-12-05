@@ -3,7 +3,7 @@
 //!   1. Apply the camera rotation stored in the image data.
 //!   2. Bring the long side to about 2000 pixels.
 //!   3. Find the paper and cut away table and background.
-//!   4. Convert to greyscale and even out shadows and creases.
+//!   4. Convert to grayscale and even out shadows and creases.
 //!   5. Mark where there is print (the "ink mask" used to find the text lines).
 //!
 //! Steps 3 to 5 go beyond the minimum in the plan; they are what makes crumpled
@@ -36,12 +36,12 @@ const DISPLAY_QUALITY: u8 = 82;
 /// A photo, made ready for the recognition.
 #[derive(Debug, Clone)]
 pub struct PreparedImage {
-    /// Colour JPEG for storage and display: upright, long side at most 2000 px.
+    /// Color JPEG for storage and display: upright, long side at most 2000 px.
     pub display: Vec<u8>,
     /// Working image, cut to the paper: brightness relative to the paper around
     /// each pixel, 255 = paper, 0 = black. Shadows and creases are evened out.
-    pub grey: Vec<u8>,
-    /// 1 where there is print, 0 elsewhere. Same size as `grey`.
+    pub gray: Vec<u8>,
+    /// 1 where there is print, 0 elsewhere. Same size as `gray`.
     pub ink: Vec<u8>,
     pub width: usize,
     pub height: usize,
@@ -159,7 +159,7 @@ pub fn prepare_image(input: &[u8]) -> Result<PreparedImage, OcrError> {
         |paper| paper.area,
     );
 
-    // Greyscale cut-out; everything outside the paper becomes white.
+    // Grayscale cut-out; everything outside the paper becomes white.
     let mut cut = vec![0_u8; area.width * area.height];
     for y in 0..area.height {
         let source_y = area.top + y;
@@ -174,10 +174,10 @@ pub fn prepare_image(input: &[u8]) -> Result<PreparedImage, OcrError> {
         }
     }
 
-    let (grey, ink) = even_out_shading(&cut, area.width, area.height);
+    let (gray, ink) = even_out_shading(&cut, area.width, area.height);
     Ok(PreparedImage {
         display,
-        grey,
+        gray,
         ink,
         width: area.width,
         height: area.height,
@@ -221,8 +221,8 @@ impl Paper {
     }
 }
 
-/// Finds the receipt: the largest bright, colourless area of the photo.
-/// White paper is bright in all three colour channels and they are close together;
+/// Finds the receipt: the largest bright, colorless area of the photo.
+/// White paper is bright in all three color channels and they are close together;
 /// a wooden table is strong in red and weak in blue, a dark cloth is weak in all.
 /// "Whiteness" is therefore the smallest channel minus the spread of the channels.
 /// Returns `None` if no plausible paper is found; then the whole image is used.
@@ -320,7 +320,7 @@ fn find_paper(rgb: &[u8], width: usize, height: usize) -> Option<Paper> {
     Some(Paper { area, rows })
 }
 
-/// A cell stays set only if all eight neighbours are set too.
+/// A cell stays set only if all eight neighbors are set too.
 fn erode(mask: &[bool], w: usize, h: usize) -> Vec<bool> {
     let mut result = vec![false; w * h];
     for y in 1..h - 1 {
@@ -331,7 +331,7 @@ fn erode(mask: &[bool], w: usize, h: usize) -> Vec<bool> {
     result
 }
 
-/// A cell becomes set if it or one of its eight neighbours is set.
+/// A cell becomes set if it or one of its eight neighbors is set.
 fn dilate(mask: &[bool], w: usize, h: usize) -> Vec<bool> {
     let mut result = vec![false; w * h];
     for y in 0..h {
@@ -408,13 +408,13 @@ fn largest_component(mask: &[bool], w: usize, h: usize) -> Option<Vec<bool>> {
             size += 1;
             let x = cell % w;
             let y = cell / w;
-            let neighbours = [
+            let neighbors = [
                 (x > 0).then(|| cell - 1),
                 (x < w - 1).then(|| cell + 1),
                 (y > 0).then(|| cell - w),
                 (y < h - 1).then(|| cell + w),
             ];
-            for next in neighbours.into_iter().flatten() {
+            for next in neighbors.into_iter().flatten() {
                 if mask[next] && labels[next] == 0 {
                     labels[next] = next_label;
                     stack.push(next);
@@ -436,7 +436,7 @@ fn largest_component(mask: &[bool], w: usize, h: usize) -> Option<Vec<bool>> {
 /// value per cell (text is darker than paper), widened and blurred. In the result
 /// 255 is paper; creases stay close to it, print is much darker. How dark the
 /// print is varies (shadow, glare, fading), so the threshold for "this is print"
-/// follows the darkest value in the neighbourhood.
+/// follows the darkest value in the neighborhood.
 fn even_out_shading(cut: &[u8], width: usize, height: usize) -> (Vec<u8>, Vec<u8>) {
     let w = width.div_ceil(SHADE_CELL);
     let h = height.div_ceil(SHADE_CELL);
@@ -451,17 +451,17 @@ fn even_out_shading(cut: &[u8], width: usize, height: usize) -> (Vec<u8>, Vec<u8
     }
 
     // A cell that lies entirely inside a fat letter has no paper in it; take the
-    // brightest of the neighbouring cells as well.
+    // brightest of the neighboring cells as well.
     let paper = upscale(&windowed(&cell_max, w, h, 1, u8::max), w, h, width, height);
 
-    let mut grey = vec![0_u8; width * height];
+    let mut gray = vec![0_u8; width * height];
     let mut cell_min = vec![255_u8; w * h];
     for y in 0..height {
         let cells = &mut cell_min[(y / SHADE_CELL) * w..][..w];
         for x in 0..width {
             let i = y * width + x;
             let value = round(f64::from(cut[i]) * 255.0 / f64::from(paper[i].max(1)));
-            grey[i] = value;
+            gray[i] = value;
             let cell = &mut cells[x / SHADE_CELL];
             *cell = (*cell).min(value);
         }
@@ -471,7 +471,7 @@ fn even_out_shading(cut: &[u8], width: usize, height: usize) -> (Vec<u8>, Vec<u8
     // Print: clearly darker than the paper and close to the darkest value around.
     // The bounds keep plain creases (lighter than 65 % of the paper) out, and
     // keep faint print (up to 45 %) in even next to very black print.
-    let ink = grey
+    let ink = gray
         .iter()
         .zip(&darkest)
         .map(|(&value, &dark)| {
@@ -479,7 +479,7 @@ fn even_out_shading(cut: &[u8], width: usize, height: usize) -> (Vec<u8>, Vec<u8
             u8::from(f64::from(value) < limit * 255.0)
         })
         .collect();
-    (grey, ink)
+    (gray, ink)
 }
 
 /// Replaces every cell by the max or min of the cells within `radius` around it.

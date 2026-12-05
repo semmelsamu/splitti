@@ -1,7 +1,7 @@
-# Splitti auf dem Home-Server. Das Image baut GitHub Actions; hier wird nur geladen.
-#   Installation:  docker compose up -d
-#   Update:        docker compose pull && docker compose up -d
-# Wer das Image selbst bauen will: docker compose up -d --build
+# Splitti on the home server. GitHub Actions builds the image; here it is only pulled.
+#   Install:  docker compose up -d
+#   Update:   docker compose pull && docker compose up -d
+# To build the image yourself: docker compose up -d --build
 
 services:
   splitti:
@@ -13,13 +13,13 @@ services:
     volumes:
       - ./data:/data
 
-    # --- Proxy-Netzwerk (Nginx Proxy Manager) -------------------------
-    # Zum Anbinden die zwei folgenden Zeilen einkommentieren
-    # und ganz unten den Namen des Proxy-Netzwerks eintragen.
+    # --- Proxy network (Nginx Proxy Manager) --------------------------
+    # To connect, uncomment the next two lines
+    # and enter the name of the proxy network at the very bottom.
     # networks:
     #   - proxy
 
 # networks:
 #   proxy:
 #     external: true
-#     name: HIER_NAME_DES_PROXY_NETZWERKS
+#     name: YOUR_PROXY_NETWORK_NAME

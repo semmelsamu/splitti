@@ -1,4 +1,4 @@
-// Screen 2: create a group (wireframe gruppe-erstellen.html).
+// Screen 2: create a group (wireframe create-group.html).
 
 import { XIcon } from 'lucide-react';
 import { useState } from 'react';
@@ -30,7 +30,7 @@ export function CreateGroup() {
                 existing.trim().toLocaleLowerCase('de') === candidate.toLocaleLowerCase('de'),
         );
         if (taken) {
-            setError(`„${candidate}“ steht schon auf der Liste.`);
+            setError(`“${candidate}” is already on the list.`);
             return;
         }
         setMembers([...members, candidate]);
@@ -57,20 +57,19 @@ export function CreateGroup() {
 
     return (
         <Screen
-            title="Gruppe erstellen"
+            title="Create group"
             back="/"
             footer={
                 <>
                     <Hint>
-                        Danach öffnet sich die Gruppe; den Einladungslink teilst du dort über „Link
-                        teilen“.
+                        The group opens next; share the invite link there with “Share link”.
                     </Hint>
                     <Button
                         type="submit"
                         form="create-group"
                         disabled={busy || name.trim() === '' || ownName.trim() === ''}
                     >
-                        Gruppe erstellen
+                        Create group
                     </Button>
                 </>
             }
@@ -83,24 +82,24 @@ export function CreateGroup() {
                     void submit();
                 }}
             >
-                <TextField label="Name der Gruppe" value={name} onChange={setName} maxLength={40} />
+                <TextField label="Group name" value={name} onChange={setName} maxLength={40} />
                 <TextField
-                    label="Dein Name"
+                    label="Your name"
                     value={ownName}
                     onChange={setOwnName}
                     maxLength={40}
                     autoComplete="given-name"
-                    hint="Dieses Gerät wird dir zugeordnet."
+                    hint="This device will be assigned to you."
                 />
                 <div className="flex flex-col gap-1.5">
-                    <div className="text-[13px] font-semibold text-muted">Weitere Mitglieder</div>
+                    <div className="text-[13px] font-semibold text-muted">Other members</div>
                     {members.length > 0 && (
                         <Card>
                             {members.map((member) => (
                                 <div key={member} className="flex items-center pr-1 pl-3.5">
                                     <span className="min-w-0 flex-1 truncate">{member}</span>
                                     <IconButton
-                                        label={`${member} entfernen`}
+                                        label={`Remove ${member}`}
                                         className="text-muted"
                                         onClick={() =>
                                             setMembers(members.filter((other) => other !== member))
@@ -114,7 +113,7 @@ export function CreateGroup() {
                     )}
                     <div className="flex gap-2">
                         <TextField
-                            label="Name des neuen Mitglieds"
+                            label="Name of the new member"
                             hideLabel
                             placeholder="Name"
                             value={newMember}
@@ -129,12 +128,12 @@ export function CreateGroup() {
                             }}
                         />
                         <Button variant="secondary" onClick={addMember}>
-                            Hinzufügen
+                            Add
                         </Button>
                     </div>
                     <Hint>
-                        Mitglieder kannst du auch später ergänzen. Wer den Link öffnet, wählt seinen
-                        Namen aus dieser Liste.
+                        You can also add members later. Whoever opens the link picks their name from
+                        this list.
                     </Hint>
                 </div>
                 <ErrorNote>{error}</ErrorNote>

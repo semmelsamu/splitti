@@ -19,7 +19,7 @@ pub async fn show(
 ) -> laravel::Result<Response> {
     let context = GroupContext::load(&request, &token).await?;
     let Some(path) = context.group.image_path.as_deref() else {
-        return Err(ApiError::new(404, "not_found", "Diese Gruppe hat kein Bild.").into());
+        return Err(ApiError::new(404, "not_found", "This group has no picture.").into());
     };
 
     let body = images::read_stored(path)?;

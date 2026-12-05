@@ -1,17 +1,17 @@
 # Splitti
 
-Selbst gehostete Kostenaufteilungs-App für WGs: Kassenzettel scannen, Positionen per Antippen auf Mitglieder verteilen, Salden ausgleichen.
+Self-hosted cost-splitting app for shared flats: scan receipts, assign items to members with a tap, settle balances.
 
-- Läuft als ein Docker-Container auf dem Home-Server, nur im Heimnetz.
-- Keine Konten: Wer den Einladungslink einer Gruppe hat, gehört dazu.
-- Die Texterkennung läuft auf dem Server (Tesseract), nichts verlässt das Heimnetz.
-- Am Handy als App installierbar. Unterwegs zeigt sie den letzten Stand der Salden und merkt Fotos und Einträge vor; zurück im Heimnetz werden sie hochgeladen.
+- Runs as one Docker container on the home server, only in the home network.
+- No accounts: whoever has a group's invite link belongs to it.
+- Text recognition runs on the server (Tesseract); nothing leaves the home network.
+- Installable as an app on the phone. On the way it shows the last known balances and queues photos and entries; back in the home network they are uploaded.
 
-Version 0.3 besteht aus einem Server in Rust (Laravel Rust, JSON-API unter `/api/v1`) und einer React-App, die der Server mit ausliefert. Zur Laufzeit läuft kein Node.
+Version 0.3 consists of a server in Rust (Laravel Rust, JSON API under `/api/v1`) and a React app that the server delivers as well. No Node runs at runtime.
 
 ## Installation
 
-Voraussetzung: Docker mit Compose auf dem Home-Server (x86-64). Das Image baut GitHub Actions und legt es unter `ghcr.io/semmelsamu/splitti` ab; auf dem Server wird nichts kompiliert.
+Requirement: Docker with Compose on the home server (x86-64). GitHub Actions builds the image and stores it under `ghcr.io/semmelsamu/splitti`; nothing is compiled on the server.
 
 ```sh
 git clone https://github.com/semmelsamu/splitti.git
@@ -19,56 +19,56 @@ cd splitti
 docker compose up -d
 ```
 
-Danach ist Splitti unter `http://<adresse-des-servers>:3000` erreichbar. Beim ersten Start legt der Container die Datenbank an; Migrationen laufen bei jedem Start automatisch, und schlägt eine fehl, startet der Container nicht.
+Splitti is then reachable at `http://<server-address>:3000`. On first start the container creates the database; migrations run automatically on every start, and if one fails, the container does not start.
 
-Ist das Paket in der Registry nicht öffentlich, braucht der Server einmalig eine Anmeldung: `docker login ghcr.io` mit einem GitHub-Token, das Pakete lesen darf (`read:packages`).
+If the package in the registry is not public, the server needs a one-time login: `docker login ghcr.io` with a GitHub token that may read packages (`read:packages`).
 
-Wer das Image lieber selbst baut (dauert einige Minuten und braucht Platz): `docker compose up -d --build`.
+If you prefer to build the image yourself (takes a few minutes and needs space): `docker compose up -d --build`.
 
-### Port und Version ändern
+### Change port and version
 
-Eine Datei `.env` neben der `compose.yaml` anlegen (sie gehört nicht zu Git):
+Create a file `.env` next to `compose.yaml` (it is not part of Git):
 
 ```ini
-# Port auf dem Home-Server, unter dem Splitti erreichbar ist
+# Port on the home server under which Splitti is reachable
 SPLITTI_PORT=3000
-# Welches Image: latest (Standard, Stand von main), eine Version wie 0.3.0 oder eine Commit-Kennung
+# Which image: latest (default, state of main), a version like 0.3.0 or a commit ID
 SPLITTI_TAG=latest
 ```
 
-Dann `docker compose up -d`.
+Then `docker compose up -d`.
 
-## HTTPS und eigene Adresse
+## HTTPS and your own address
 
-Kamera, Teilen-Menü, die Installation als App und der Start ohne Verbindung funktionieren im Browser nur über HTTPS. Splitti selbst spricht nur HTTP; das Zertifikat stellt der vorhandene Nginx Proxy Manager, den Namen löst der DNS im Heimnetz auf (zum Beispiel Pi-hole). Ohne HTTPS lässt sich Splitti im Browser benutzen, Fotos kommen dann über „Aus Galerie“ oder die Kamera-App des Handys.
+Camera, share menu, installing as an app and starting without a connection only work in the browser over HTTPS. Splitti itself only speaks HTTP; the existing Nginx Proxy Manager provides the certificate, and the DNS in the home network resolves the name (for example Pi-hole). Without HTTPS Splitti can still be used in the browser; photos then come via "From gallery" or the phone's camera app.
 
-1. **DNS im Heimnetz:** einen Namen auf die Adresse des Servers zeigen lassen, zum Beispiel `splitti.<deine-domain>`.
-2. **Nginx Proxy Manager:** einen „Proxy Host“ anlegen
-   - Domain Names: der Name aus Schritt 1
+1. **DNS in the home network:** point a name at the server's address, for example `splitti.<your-domain>`.
+2. **Nginx Proxy Manager:** create a "Proxy Host"
+   - Domain Names: the name from step 1
    - Scheme: `http`
-   - Forward Hostname / IP und Forward Port: siehe unten, je nach Anbindung
-   - SSL: ein Zertifikat für den Namen wählen und „Force SSL“ einschalten
-   - Unter „Advanced“ `client_max_body_size 25m;` eintragen, damit Handyfotos durchkommen
-3. Es gibt keine Portfreigabe nach außen und es wird keine gebraucht.
+   - Forward Hostname / IP and Forward Port: see below, depending on the connection
+   - SSL: choose a certificate for the name and turn on "Force SSL"
+   - Under "Advanced" enter `client_max_body_size 25m;` so that phone photos get through
+3. There is no port forwarding to the outside and none is needed.
 
-| Anbindung | Forward Hostname / IP | Forward Port |
+| Connection | Forward Hostname / IP | Forward Port |
 | --- | --- | --- |
-| über den Port am Server (ohne weitere Einrichtung) | Adresse des Servers | Wert von `SPLITTI_PORT` (Standard 3000) |
-| über das Docker-Netzwerk des Proxys (nächster Abschnitt) | `splitti` | `3000` |
+| via the port on the server (no further setup) | server address | value of `SPLITTI_PORT` (default 3000) |
+| via the proxy's Docker network (next section) | `splitti` | `3000` |
 
-### Proxy-Netzwerk eintragen
+### Join the proxy network
 
-Läuft der Nginx Proxy Manager auf demselben Server in Docker, kann Splitti direkt in dessen Netzwerk hängen. Die Stelle dafür ist in `compose.yaml` vorbereitet.
+If the Nginx Proxy Manager runs in Docker on the same server, Splitti can join its network directly. The spot for this is prepared in `compose.yaml`.
 
-1. Den Namen des Proxy-Netzwerks herausfinden:
+1. Find out the name of the proxy network:
 
    ```sh
    docker network ls
-   # oder gezielt, mit dem Namen des Proxy-Containers:
+   # or specifically, with the name of the proxy container:
    docker inspect <proxy-container> --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{"\n"}}{{end}}'
    ```
 
-2. In `compose.yaml` die zwei Zeilen unter „Proxy-Netzwerk“ und den Block ganz unten einkommentieren und den Netzwerknamen eintragen:
+2. In `compose.yaml`, uncomment the two lines under "Proxy network" and the block at the very bottom, and enter the network name:
 
    ```yaml
        networks:
@@ -77,15 +77,15 @@ Läuft der Nginx Proxy Manager auf demselben Server in Docker, kann Splitti dire
    networks:
      proxy:
        external: true
-       name: <name-des-proxy-netzwerks>
+       name: <proxy-network-name>
    ```
 
 3. `docker compose up -d`
-4. Im Nginx Proxy Manager als Ziel `splitti` und Port `3000` eintragen.
+4. In Nginx Proxy Manager, enter `splitti` and port `3000` as the target.
 
-Der Port am Server bleibt daneben erreichbar. Wer Splitti nur noch über den Proxy erreichen will, entfernt in `compose.yaml` den Block `ports`.
+The port on the server stays reachable alongside. If you want Splitti reachable only through the proxy, remove the `ports` block in `compose.yaml`.
 
-Die Änderung an `compose.yaml` ist eine lokale Änderung im Repo. `git pull` behält sie, solange sich die Datei im Repo nicht an derselben Stelle ändert; sonst meldet Git den Konflikt, und die Zeilen werden noch einmal einkommentiert.
+The change to `compose.yaml` is a local change in the repo. `git pull` keeps it as long as the file in the repo does not change at the same spot; otherwise Git reports the conflict and the lines are uncommented once more.
 
 ## Update
 
@@ -95,95 +95,95 @@ docker compose pull
 docker compose up -d
 ```
 
-`git pull` holt eine geänderte `compose.yaml`, `docker compose pull` das neue Image. Die Daten bleiben erhalten, auch nach `docker compose down`. Nach einem Update zeigt die App auf den Handys beim nächsten Öffnen den Hinweis „Neue Version verfügbar“.
+`git pull` fetches a changed `compose.yaml`, `docker compose pull` the new image. The data is kept, also after `docker compose down`. After an update the app on the phones shows the notice "New version available" the next time it is opened.
 
-## Sicherung
+## Backup
 
-Alle Daten liegen im Ordner `data/` neben der `compose.yaml`; er gehört nicht zu Git und übersteht Updates und `docker compose down`.
+All data lives in the folder `data/` next to `compose.yaml`; it is not part of Git and survives updates and `docker compose down`.
 
-| Inhalt | Bedeutung |
+| Content | Meaning |
 | --- | --- |
-| `data/splitti.sqlite` | Datenbank (SQLite): Gruppen, Mitglieder, Belege, Zahlungen, Verlauf |
-| `data/splitti.sqlite-wal`, `-shm` | Gehören zur Datenbank, solange der Container läuft |
-| `data/images/` | Zettelbilder der gespeicherten Belege und Gruppenbilder, ein Ordner pro Gruppe |
-| `data/drafts/` | Bilder von Scans, die noch nicht gespeichert sind; werden nach einem Tag gelöscht |
-| `data/app.key` | Schlüssel des Servers, beim ersten Start erzeugt |
+| `data/splitti.sqlite` | Database (SQLite): groups, members, receipts, payments, history |
+| `data/splitti.sqlite-wal`, `-shm` | Belong to the database while the container runs |
+| `data/images/` | Receipt images of saved receipts and group images, one folder per group |
+| `data/drafts/` | Images of scans that are not saved yet; deleted after one day |
+| `data/app.key` | The server's key, created on first start |
 
-Nicht in `data/` liegt, was ein Handy unterwegs vorgemerkt und noch nicht hochgeladen hat: Diese Fotos und Einträge gibt es bis zum Upload nur auf dem Handy.
+Not in `data/` is what a phone has queued on the way and not uploaded yet: until the upload, these photos and entries exist only on the phone.
 
-Eine Sicherung ist eine Kopie dieses Ordners, am sichersten bei kurz angehaltenem Container:
+A backup is a copy of this folder, safest with the container briefly stopped:
 
 ```sh
 docker compose stop
-cp -a data ../splitti-sicherung-$(date +%F)
+cp -a data ../splitti-backup-$(date +%F)
 docker compose start
 ```
 
-Wiederherstellen: Container anhalten, den Ordner `data/` durch die Kopie ersetzen, Container starten.
+Restore: stop the container, replace the folder `data/` with the copy, start the container.
 
 ```sh
 docker compose stop
-mv data data.alt && cp -a ../splitti-sicherung-2026-12-04 data
+mv data data.old && cp -a ../splitti-backup-2026-12-04 data
 docker compose start
 ```
 
-Die Dateien gehören dem Benutzer, dem auch der Ordner `data/` gehört; `sudo` ist dafür nicht nötig.
+The files belong to the user who also owns the folder `data/`; `sudo` is not needed.
 
-Wichtig: Der Einladungslink einer Gruppe ist ihr einziger Schlüssel und steht nur auf den Geräten der Mitglieder (und in der Datenbank). Heb ihn auf.
+Important: a group's invite link is its only key and exists only on the members' devices (and in the database). Keep it.
 
-## Benutzung in Kürze
+## Usage in brief
 
-1. **Gruppe erstellen:** Name der Gruppe, eigener Name, weitere Mitglieder. Den Einladungslink teilen; wer ihn öffnet, wählt, wer er ist.
-2. **Zettel scannen:** Foto aufnehmen oder aus der Galerie wählen. Die Erkennung dauert einige Sekunden. Danach jede Position antippen und den Personen zuordnen; Positionen dürfen offen bleiben und zählen dann für niemanden.
-3. **Manueller Eintrag:** ein Betrag für mehrere Personen, oder ein Beleg mit eigenen Positionen.
-4. **Begleichen:** Splitti schlägt die wenigsten Überweisungen vor; eine eingetragene Zahlung gleicht die Salden aus.
-5. **Verlauf:** Jede Änderung steht mit Name und Zeit im Verlauf. Gelöschte Belege lassen sich wiederherstellen.
+1. **Create a group:** name of the group, your own name, further members. Share the invite link; whoever opens it chooses who they are.
+2. **Scan a receipt:** take a photo or choose one from the gallery. Recognition takes a few seconds. Then tap each item and assign it to people; items may stay open and then count for nobody.
+3. **Manual entry:** one amount for several people, or a receipt with its own items.
+4. **Settle up:** Splitti suggests the fewest transfers; a recorded payment evens out the balances.
+5. **History:** every change appears in the history with name and time. Deleted receipts can be restored.
 
-Gerechnet wird in ganzen Cent und zu gleichen Teilen. Geht ein Betrag nicht auf, weicht pro Beleg niemand um mehr als einen Cent ab, und der Restcent wandert von Beleg zu Beleg.
+Calculation is in whole cents and in equal shares. If an amount does not divide evenly, nobody deviates by more than one cent per receipt, and the leftover cent moves from receipt to receipt.
 
-### Unterwegs
+### Away mode
 
-Der Server ist nur im Heimnetz erreichbar. Außerhalb startet die installierte App trotzdem und zeigt den Unterwegs-Modus:
+The server is only reachable in the home network. Outside it, the installed app still starts and shows away mode:
 
-- je bekannter Gruppe die Salden vom letzten Besuch im Heimnetz, mit „Stand von …“
-- **Foto vormerken:** Der Zettel wird auf dem Handy abgelegt, erkannt wird er erst im Heimnetz.
-- **Eintrag vormerken:** Bezeichnung, Betrag, Datum, wer bezahlt hat und wer sich den Betrag teilt.
+- for each known group, the balances from the last visit in the home network, with "As of …"
+- **Queue a photo:** the receipt is stored on the phone; it is recognized only in the home network.
+- **Queue an entry:** description, amount, date, who paid and who shares the amount.
 
-Zurück im Heimnetz, sobald die App geöffnet ist: Vorgemerkte Einträge werden zu Belegen. Vorgemerkte Fotos werden erkannt und stehen in der Gruppenübersicht unter „Vorgemerkte Zettel“, bis sie aufgeteilt und gespeichert sind. Wird ein Upload unterbrochen, wiederholt ihn die App; doppelt entsteht dabei nichts. Lehnt der Server etwas ab (zum Beispiel, weil ein Mitglied inzwischen entfernt wurde), bleibt die Vormerkung mit der Begründung stehen und lässt sich bearbeiten oder verwerfen.
+Back in the home network, as soon as the app is open: queued entries become receipts. Queued photos are recognized and appear in the group overview under "Queued receipts" until they are split and saved. If an upload is interrupted, the app repeats it; nothing is created twice. If the server rejects something (for example because a member was removed in the meantime), the queued entry stays with the reason and can be edited or discarded.
 
-Alles andere (Belege ansehen, ändern, begleichen, Einstellungen) geht nur im Heimnetz. Bei geschlossener App wird nichts abgeglichen.
+Everything else (viewing receipts, changing them, settling up, settings) works only in the home network. Nothing is synchronized while the app is closed.
 
-### Als App installieren
+### Install as an app
 
-Über HTTPS (siehe oben) bietet der Browser die Installation an: in Chrome auf Android über „App installieren“ im Menü, in Safari auf dem iPhone über „Teilen → Zum Home-Bildschirm“.
+Over HTTPS (see above) the browser offers installation: in Chrome on Android via "Install app" in the menu, in Safari on the iPhone via "Share → Add to Home Screen".
 
-## Fehlersuche
+## Troubleshooting
 
-| Beobachtung | Was hilft |
+| Observation | What helps |
 | --- | --- |
-| Der Container startet nicht | `docker compose logs splitti`: Eine fehlgeschlagene Migration steht dort mit ihrem Namen. Die Daten bleiben unverändert. |
-| `docker compose pull` meldet „denied“ | Das Paket ist nicht öffentlich: `docker login ghcr.io` (siehe Installation). |
-| „Keine Verbindung zum Server. Bist du im Heimnetz?“ | Das Handy erreicht den Server nicht: WLAN prüfen, `docker compose ps` zeigt, ob der Container läuft und „healthy“ ist. |
-| Fotos werden über den Proxy abgelehnt (413) | `client_max_body_size 25m;` im Proxy Host eintragen (siehe oben). |
-| Die Kamera öffnet sich nicht in der App | Ohne HTTPS gibt der Browser die Kamera nicht frei; „Aus Galerie“ geht immer. |
-| Die Dateien in `data/` gehören root | Der Ordner `data/` gehörte beim ersten Start root. `sudo chown -R $USER: data`, dann `docker compose up -d`. |
+| The container does not start | `docker compose logs splitti`: a failed migration is listed there by name. The data stays unchanged. |
+| `docker compose pull` reports "denied" | The package is not public: `docker login ghcr.io` (see Installation). |
+| "No connection to the server. Are you on your home network?" | The phone does not reach the server: check the Wi-Fi; `docker compose ps` shows whether the container runs and is "healthy". |
+| Photos are rejected via the proxy (413) | Enter `client_max_body_size 25m;` in the proxy host (see above). |
+| The camera does not open in the app | Without HTTPS the browser does not grant the camera; "From gallery" always works. |
+| The files in `data/` belong to root | The folder `data/` belonged to root on first start. `sudo chown -R $USER: data`, then `docker compose up -d`. |
 
-## Entwicklung
+## Development
 
-Aufbau, Regeln und alle Befehle stehen in `CLAUDE.md`. Kurz:
+Structure, rules and all commands are in `CLAUDE.md`. In short:
 
 ```sh
-cp .env.example .env && cargo run -- key:generate   # einmalig
-cargo run -- migrate && cargo run                    # Server auf Port 8000
-cd web && npm install && npm run dev                 # App auf Port 3000, reicht /api weiter
+cp .env.example .env && cargo run -- key:generate   # once
+cargo run -- migrate && cargo run                    # server on port 8000
+cd web && npm install && npm run dev                 # app on port 3000, forwards /api
 ```
 
-Tests: `cargo test --workspace` (Rechenkern, Erkennung, Server) und in `web/` `npm run test:e2e` (Browser- und API-Tests gegen das gebaute Binary, vorher `cargo build --release` und `npm run build`).
+Tests: `cargo test --workspace` (calculation core, recognition, server) and in `web/` `npm run test:e2e` (browser and API tests against the built binary; run `cargo build --release` and `npm run build` first).
 
-Unterlagen: Issue #9 ist die Vorgabe, `docs/api/v1.yaml` der API-Vertrag, `docs/DECISIONS.md` hält Entscheidungen fest, `docs/ABSCHLUSS.md` ist der Abschlussbericht, `docs/OCR-BERICHT-0.3.md` das Ergebnis der Texterkennung an den drei Testzetteln.
+Documents: Issue #9 is the specification (written in German), `docs/api/v1.yaml` the API contract, `docs/DECISIONS.md` records decisions, `docs/FINAL-REPORT.md` is the final report, `docs/OCR-REPORT-0.3.md` the text recognition result on the three test receipts.
 
-## Lizenzen von Dritten
+## Third-party licenses
 
-- Das deutsche Sprachmodell unter `tessdata/` stammt aus dem Projekt Tesseract (Apache-Lizenz 2.0, siehe `tessdata/LICENSE`).
-- Tesseract selbst wird im Image aus den Paketen von Debian installiert (Apache-Lizenz 2.0).
-- Die Abhängigkeiten des Servers stehen in `Cargo.lock`, die der App in `web/package-lock.json`.
+- The German language model under `tessdata/` comes from the Tesseract project (Apache License 2.0, see `tessdata/LICENSE`).
+- Tesseract itself is installed in the image from Debian's packages (Apache License 2.0).
+- The server's dependencies are listed in `Cargo.lock`, the app's in `web/package-lock.json`.

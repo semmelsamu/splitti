@@ -20,7 +20,7 @@ env:
 
 jobs:
   test:
-    name: Tests, Lint und Typprüfung
+    name: Tests, lint and type check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

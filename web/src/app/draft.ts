@@ -70,7 +70,7 @@ export function draftFromScan(scan: ScanDto, paidBy: number): ReceiptDraft {
 }
 
 /** Name of a receipt typed in by hand until it gets one. */
-export const DEFAULT_MERCHANT = 'Beleg';
+export const DEFAULT_MERCHANT = 'Receipt';
 
 /** A new receipt typed in by hand, as opposed to a scan or a saved receipt being changed. */
 export function isNewManualDraft(draft: ReceiptDraft): boolean {

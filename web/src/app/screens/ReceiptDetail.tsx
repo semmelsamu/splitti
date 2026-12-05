@@ -1,4 +1,4 @@
-// Screen 8: look at a receipt (wireframe beleg-detail.html): the photo, the
+// Screen 8: look at a receipt (wireframe receipt-detail.html): the photo, the
 // positions with who shares them, what each person bears, and who changed what.
 
 import { useCallback, useEffect, useState } from 'react';
@@ -44,7 +44,7 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
 
     if (!receipt) {
         return (
-            <Screen title="Beleg" back={overview}>
+            <Screen title="Receipt" back={overview}>
                 {error ? (
                     <div className="p-4">
                         <ErrorNote>{error}</ErrorNote>
@@ -106,9 +106,9 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
                     <Button
                         variant="text"
                         className="px-3"
-                        onClick={() => navigate(`/g/${group.token}/beleg/${receipt.id}/bearbeiten`)}
+                        onClick={() => navigate(`/g/${group.token}/receipt/${receipt.id}/edit`)}
                     >
-                        Bearbeiten
+                        Edit
                     </Button>
                 )
             }
@@ -122,9 +122,9 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
                             {formatEuro(receipt.totalCents)}
                         </div>
                         <div className="text-[13px] text-muted">
-                            {formatDate(receipt.date)} · bezahlt von{' '}
+                            {formatDate(receipt.date)} · paid by{' '}
                             {group.label(receipt.paidBy, 'dative')} ·{' '}
-                            {receipt.source === 'scan' ? 'Scan' : 'manuell'}
+                            {receipt.source === 'scan' ? 'scan' : 'manual'}
                         </div>
                     </div>
                 </div>
@@ -132,11 +132,11 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
             footer={
                 deleted ? (
                     <Button disabled={busy} onClick={() => void restore()}>
-                        Beleg wiederherstellen
+                        Restore receipt
                     </Button>
                 ) : (
                     <Button variant="secondary" disabled={busy} onClick={() => setConfirming(true)}>
-                        Beleg löschen
+                        Delete receipt
                     </Button>
                 )
             }
@@ -147,21 +147,19 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
                         className="m-0 rounded-lg bg-warn-bg px-3 py-2 text-sm font-semibold text-warn"
                         role="status"
                     >
-                        Dieser Beleg ist gelöscht und zählt nicht mehr. Du kannst ihn
-                        wiederherstellen.
+                        This receipt is deleted and no longer counts. You can restore it.
                     </p>
                 )}
                 <ErrorNote>{error}</ErrorNote>
                 {receipt.items.length === 0 && (
                     <p className="m-0 text-sm text-muted">
-                        Auf dem Foto wurde nichts erkannt. Über „Bearbeiten“ trägst du die
-                        Positionen von Hand ein.
+                        Nothing was recognized on the photo. Use "Edit" to enter the items by hand.
                     </p>
                 )}
 
                 <ul
                     className="m-0 flex list-none flex-col divide-y divide-line-soft p-0"
-                    aria-label="Positionen"
+                    aria-label="Items"
                 >
                     {receipt.items.map((item) => (
                         <li key={item.id} className="flex gap-2 py-[7px]">
@@ -182,8 +180,8 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
                     ))}
                 </ul>
 
-                <section className="flex flex-col gap-1.5" aria-label="Anteile">
-                    <SectionTitle>Anteile</SectionTitle>
+                <section className="flex flex-col gap-1.5" aria-label="Shares">
+                    <SectionTitle>Shares</SectionTitle>
                     {shareOrder.length > 0 && (
                         <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-lg border border-line px-3.5 py-2.5 text-sm">
                             {shareOrder.map((member) => {
@@ -206,14 +204,14 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
                     )}
                     {hasUnassigned && (
                         <p className="m-0 text-[13px] text-muted" data-testid="unassigned">
-                            Niemandem zugeordnet: {formatEuro(unassignedCents)}. Dieser Teil zählt
-                            nicht für die Salden.
+                            Not assigned to anyone: {formatEuro(unassignedCents)}. This part does
+                            not count towards the balances.
                         </p>
                     )}
                 </section>
 
-                <section className="flex flex-col gap-1.5" aria-label="Verlauf">
-                    <SectionTitle>Verlauf</SectionTitle>
+                <section className="flex flex-col gap-1.5" aria-label="History">
+                    <SectionTitle>History</SectionTitle>
                     <ol className="m-0 flex list-none flex-col gap-1.5 p-0">
                         {receipt.history.map((change) => (
                             <li key={change.id} className="text-[13px] text-ink">
@@ -225,16 +223,16 @@ export function ReceiptDetail({ receiptId }: { receiptId: number }) {
             </div>
 
             {confirming && (
-                <Dialog title="Beleg löschen?" onClose={() => setConfirming(false)}>
+                <Dialog title="Delete receipt?" onClose={() => setConfirming(false)}>
                     <p className="m-0 text-sm text-muted">
-                        Der Beleg zählt dann nicht mehr für die Salden. Unter „Alle Belege und
-                        Änderungsverlauf“ lässt er sich wiederherstellen.
+                        The receipt then no longer counts towards the balances. You can restore it
+                        under "All receipts and change history".
                     </p>
                     <Button disabled={busy} onClick={() => void remove()}>
-                        Löschen
+                        Delete
                     </Button>
                     <Button variant="secondary" onClick={() => setConfirming(false)}>
-                        Abbrechen
+                        Cancel
                     </Button>
                 </Dialog>
             )}

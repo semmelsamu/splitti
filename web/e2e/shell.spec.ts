@@ -6,12 +6,12 @@ test('the server answers the liveness probe', async ({ request }) => {
 });
 
 test('unknown API paths answer with JSON, not with the app', async ({ request }) => {
-    for (const path of ['/api/v1/gibt-es-nicht', '/api/gibt-es-nicht']) {
+    for (const path of ['/api/v1/does-not-exist', '/api/does-not-exist']) {
         const response = await request.get(path);
         expect(response.status()).toBe(404);
         expect(await response.json()).toEqual({
             error: 'not_found',
-            message: 'Diesen Endpunkt gibt es nicht.',
+            message: 'This endpoint does not exist.',
         });
     }
 });

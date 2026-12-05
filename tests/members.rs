@@ -4,7 +4,7 @@ use laravel::testing::prelude::*;
 async fn removing_a_member_without_entries_deletes_it(app: Application) {
     let group = app
         .post("/api/v1/groups")
-        .json(json!({ "name": "WG", "ownName": "Samu", "members": ["Karl"] }))
+        .json(json!({ "name": "Flat", "ownName": "Samu", "members": ["Karl"] }))
         .await;
     group.assert_created();
     let token = group.json()["token"].as_str().unwrap().to_owned();

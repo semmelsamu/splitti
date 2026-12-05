@@ -1,11 +1,11 @@
-//! Reading the JSON a request carries: every problem is one German sentence for the interface.
+//! Reading the JSON a request carries: every problem is one English sentence for the interface.
 
 use laravel::prelude::*;
 use serde_json::{Map, Value};
 
 use super::{ApiError, ApiResult};
 
-const GENERIC: &str = "Die Eingabe ist ungültig.";
+const GENERIC: &str = "The input is invalid.";
 
 /// The fields of a JSON object sent as the request body.
 pub struct Fields(Map<String, Value>);
@@ -14,7 +14,7 @@ impl Fields {
     pub fn read(request: &Request) -> ApiResult<Self> {
         let content = request.content().map(|content| content.as_ref()).unwrap_or_default();
         let value: Value = serde_json::from_slice(content)
-            .map_err(|_| ApiError::invalid("Die Anfrage enthält kein gültiges JSON."))?;
+            .map_err(|_| ApiError::invalid("The request does not contain valid JSON."))?;
 
         Self::from_value(&value)
     }
@@ -34,7 +34,7 @@ impl Fields {
         self.0.contains_key(key)
     }
 
-    /// A name: trimmed, not empty, at most 40 characters. `what` starts the sentence ("Der Name").
+    /// A name: trimmed, not empty, at most 40 characters. `what` starts the sentence ("The name").
     pub fn name(&self, key: &str, what: &str) -> ApiResult<String> {
         name(self.get(key), what)
     }
@@ -47,9 +47,9 @@ impl Fields {
 pub fn name(value: Option<&Value>, what: &str) -> ApiResult<String> {
     text(
         value,
-        &format!("{what} fehlt."),
+        &format!("{what} is missing."),
         40,
-        &format!("{what} ist zu lang (höchstens 40 Zeichen)."),
+        &format!("{what} is too long (at most 40 characters)."),
     )
 }
 
@@ -94,13 +94,13 @@ pub fn id(value: Option<&Value>, missing: &str) -> ApiResult<i64> {
 /// An amount in whole cents between minus and plus 100,000 euros. `what` starts the sentence.
 pub fn cents(value: Option<&Value>, what: &str) -> ApiResult<i64> {
     let Some(Value::Number(_)) = value else {
-        return Err(ApiError::invalid(format!("{what} fehlt.")));
+        return Err(ApiError::invalid(format!("{what} is missing.")));
     };
     let Some(cents) = integer(value.unwrap_or(&Value::Null)) else {
-        return Err(ApiError::invalid(format!("{what} muss ein ganzer Cent-Betrag sein.")));
+        return Err(ApiError::invalid(format!("{what} must be a whole number of cents.")));
     };
     if !(-10_000_000..=10_000_000).contains(&cents) {
-        return Err(ApiError::invalid(format!("{what} ist zu groß.")));
+        return Err(ApiError::invalid(format!("{what} is too large.")));
     }
 
     Ok(cents)
@@ -109,10 +109,10 @@ pub fn cents(value: Option<&Value>, what: &str) -> ApiResult<i64> {
 /// A calendar date `YYYY-MM-DD` that exists.
 pub fn date(value: Option<&Value>) -> ApiResult<String> {
     let Some(Value::String(date)) = value else {
-        return Err(ApiError::invalid("Das Datum fehlt."));
+        return Err(ApiError::invalid("The date is missing."));
     };
     if !super::time::is_calendar_date(date) {
-        return Err(ApiError::invalid("Das Datum ist ungültig."));
+        return Err(ApiError::invalid("The date is invalid."));
     }
 
     Ok(date.clone())

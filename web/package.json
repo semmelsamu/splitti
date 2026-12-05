@@ -3,7 +3,7 @@
     "private": true,
     "version": "0.3.0",
     "type": "module",
-    "description": "Die React-App von Splitti; baut nach ../public, wo der Rust-Server sie ausliefert",
+    "description": "The React app of Splitti; builds into ../public, where the Rust server serves it",
     "engines": {
         "node": ">=22.23.4"
     },

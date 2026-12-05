@@ -20,13 +20,13 @@ pub struct NewPayment {
 
 impl NewPayment {
     pub fn parse(fields: &Fields) -> ApiResult<Self> {
-        let from = input::id(fields.get("from"), "Es fehlt, wer gezahlt hat.")?;
-        let to = input::id(fields.get("to"), "Es fehlt, an wen gezahlt wurde.")?;
+        let from = input::id(fields.get("from"), "Who paid is missing.")?;
+        let to = input::id(fields.get("to"), "Who was paid is missing.")?;
         let amount_cents = amount(fields)?;
         let date = input::date(fields.get("date"))?;
 
         if from == to {
-            return Err(ApiError::invalid("Eine Zahlung an sich selbst gibt es nicht."));
+            return Err(ApiError::invalid("You cannot pay yourself."));
         }
 
         Ok(Self {
@@ -40,16 +40,16 @@ impl NewPayment {
 
 fn amount(fields: &Fields) -> ApiResult<i64> {
     let Some(value @ serde_json::Value::Number(_)) = fields.get("amountCents") else {
-        return Err(ApiError::invalid("Der Betrag fehlt."));
+        return Err(ApiError::invalid("The amount is missing."));
     };
     let Some(cents) = input::integer(value) else {
-        return Err(ApiError::invalid("Der Betrag muss ein ganzer Cent-Betrag sein."));
+        return Err(ApiError::invalid("The amount must be a whole number of cents."));
     };
     if cents <= 0 {
-        return Err(ApiError::invalid("Der Betrag muss größer als null sein."));
+        return Err(ApiError::invalid("The amount must be greater than zero."));
     }
     if cents > 10_000_000 {
-        return Err(ApiError::invalid("Der Betrag ist zu groß."));
+        return Err(ApiError::invalid("The amount is too large."));
     }
 
     Ok(cents)
@@ -95,7 +95,7 @@ pub async fn propose_settlement(group: &Group) -> laravel::Result<Vec<Transfer>>
 
 pub async fn create(group: &Group, input: &NewPayment, actor: Option<i64>) -> laravel::Result<i64> {
     // Both must be members of this group; ids from elsewhere do not exist here.
-    let outsiders = || ApiError::invalid("Zahlende und Empfangende müssen zur Gruppe gehören.");
+    let outsiders = || ApiError::invalid("Payer and recipient must belong to the group.");
     let from = members::get(group.id, input.from).await.map_err(|_| outsiders())?;
     let to = members::get(group.id, input.to).await.map_err(|_| outsiders())?;
 
@@ -111,7 +111,7 @@ pub async fn create(group: &Group, input: &NewPayment, actor: Option<i64>) -> la
         .expect("inserted payment id");
 
         let summary = format!(
-            "hat eine Zahlung eingetragen: {} an {}, {}",
+            "recorded a payment: {} to {}, {}",
             from.name,
             to.name,
             format_euro(amount_cents)
@@ -131,7 +131,7 @@ pub async fn delete(group: &Group, payment_id: i64, actor: Option<i64>) -> larav
     )
     .select_one_as::<Payment>()
     .await?
-    .ok_or_else(|| ApiError::new(404, "not_found", "Diese Zahlung gibt es in der Gruppe nicht."))?;
+    .ok_or_else(|| ApiError::new(404, "not_found", "This payment does not exist in the group."))?;
     if payment.deleted_at.is_some() {
         return Ok(());
     }
@@ -144,7 +144,7 @@ pub async fn delete(group: &Group, payment_id: i64, actor: Option<i64>) -> larav
             .update()
             .await?;
         let summary = format!(
-            "hat die Zahlung von {} an {} über {} gelöscht",
+            "deleted the payment from {} to {} of {}",
             from.name,
             to.name,
             format_euro(payment.amount_cents)

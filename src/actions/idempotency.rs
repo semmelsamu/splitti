@@ -33,7 +33,7 @@ pub fn key(request: &Request) -> ApiResult<Option<String>> {
     let key = key.trim();
     let plain = key.bytes().all(|byte| byte.is_ascii_graphic());
     if key.is_empty() || key.len() > 200 || !plain {
-        return Err(ApiError::invalid("Der Schlüssel der Anfrage ist ungültig."));
+        return Err(ApiError::invalid("The request key is invalid."));
     }
 
     Ok(Some(key.to_owned()))

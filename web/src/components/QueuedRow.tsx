@@ -34,7 +34,7 @@ export function QueuedRow({ item, sending }: { item: Queued; sending: boolean })
     const photoUrl = usePhotoUrl(item.kind === 'photo' ? item.photo : null);
     const failed = item.status === 'failed';
     const when = formatShortDateTime(item.createdAt);
-    const name = item.kind === 'photo' ? `Foto vom ${when}` : item.entry.label;
+    const name = item.kind === 'photo' ? `Photo from ${when}` : item.entry.label;
 
     return (
         <div className="flex flex-col px-3.5 py-2" data-testid="queued" data-kind={item.kind}>
@@ -55,7 +55,7 @@ export function QueuedRow({ item, sending }: { item: Queued; sending: boolean })
                         className={`text-[13px] ${failed ? 'font-semibold text-warn' : 'text-muted'}`}
                         data-testid="queued-status"
                     >
-                        {item.kind === 'entry' && !failed && `Eintrag vom ${when} · `}
+                        {item.kind === 'entry' && !failed && `Entry from ${when} · `}
                         {queuedStatusText(item, sending)}
                     </span>
                 </span>
@@ -67,32 +67,29 @@ export function QueuedRow({ item, sending }: { item: Queued; sending: boolean })
                 <div className="flex flex-wrap justify-end gap-x-3">
                     {failed && (
                         <Button variant="text" onClick={() => void retryQueued(item.id)}>
-                            Erneut senden
+                            Send again
                         </Button>
                     )}
                     {item.kind === 'entry' && (
-                        <Button
-                            variant="text"
-                            onClick={() => navigate(`/unterwegs/eintrag/${item.id}`)}
-                        >
-                            Bearbeiten
+                        <Button variant="text" onClick={() => navigate(`/away/entry/${item.id}`)}>
+                            Edit
                         </Button>
                     )}
                     <Button variant="text" onClick={() => setDiscarding(true)}>
-                        Verwerfen
+                        Discard
                     </Button>
                 </div>
             )}
             {discarding && (
-                <Dialog title="Vormerkung verwerfen?" onClose={() => setDiscarding(false)}>
+                <Dialog title="Discard queued entry?" onClose={() => setDiscarding(false)}>
                     <p className="m-0 text-sm text-muted">
                         {item.kind === 'photo'
-                            ? 'Das Foto wird von diesem Gerät gelöscht und nicht gesendet.'
-                            : `Der Eintrag „${item.entry.label}“ wird von diesem Gerät gelöscht und nicht gesendet.`}
+                            ? 'The photo will be deleted from this device and not sent.'
+                            : `The entry “${item.entry.label}” will be deleted from this device and not sent.`}
                     </p>
-                    <Button onClick={() => void removeQueued(item.id)}>Verwerfen</Button>
+                    <Button onClick={() => void removeQueued(item.id)}>Discard</Button>
                     <Button variant="secondary" onClick={() => setDiscarding(false)}>
-                        Abbrechen
+                        Cancel
                     </Button>
                 </Dialog>
             )}

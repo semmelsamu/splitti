@@ -1,5 +1,5 @@
-// "Foto vormerken": a photo of a receipt from the camera or the gallery is kept
-// on the device. Nothing is recognised on the way; the server does that when
+// "Queue photo": a photo of a receipt from the camera or the gallery is kept
+// on the device. Nothing is recognized on the way; the server does that when
 // the app is open in the home network again.
 
 import { CameraIcon, ImageIcon } from 'lucide-react';
@@ -20,9 +20,9 @@ export function AwayPhoto() {
     const [params] = useSearchParams();
     const token = params.get('g') ?? '';
     const group = knownGroup(token);
-    // "Zettel scannen" hands over the photo it had when it found the server out of reach.
+    // "Scan receipt" hands over the photo it had when it found the server out of reach.
     const [photo, setPhoto] = useState<Blob | null>(() => handedOverPhoto(token));
-    /** The photo came from "Zettel scannen", which could not reach the server. */
+    /** The photo came from "Scan receipt", which could not reach the server. */
     const [fromScan] = useState(() => handedOverPhoto(token) !== null);
     const [preview, setPreview] = useState<string | null>(null);
     const [error, setError] = useState('');
@@ -43,7 +43,7 @@ export function AwayPhoto() {
         };
     }, [photo]);
 
-    if (!group) return <Navigate to="/unterwegs" replace />;
+    if (!group) return <Navigate to="/away" replace />;
 
     const onFile = (input: HTMLInputElement) => {
         const file = input.files?.[0];
@@ -69,23 +69,23 @@ export function AwayPhoto() {
                 // The server reads the kind of picture from the upload.
                 photo: photo.type ? photo : new Blob([photo], { type: 'image/jpeg' }),
             });
-            showNotice('Foto vorgemerkt');
+            showNotice('Photo queued');
             requestSync();
-            navigate('/unterwegs', { replace: true });
+            navigate('/away', { replace: true });
         } catch {
-            setError('Das Gerät konnte das Foto nicht speichern. Ist der Speicher voll?');
+            setError('The device could not save the photo. Is the storage full?');
             setBusy(false);
         }
     };
 
     return (
         <Screen
-            title="Foto vormerken"
-            back="/unterwegs"
+            title="Queue photo"
+            back="/away"
             offlineBar={false}
             footer={
                 <Button tall disabled={!photo || busy} onClick={() => void queue()}>
-                    Vormerken
+                    Queue
                 </Button>
             }
         >
@@ -95,23 +95,23 @@ export function AwayPhoto() {
                         role="status"
                         className="m-0 rounded-lg bg-warn-bg px-3 py-2 text-sm font-semibold text-warn"
                     >
-                        Keine Verbindung zum Server. Dein Foto ist hier; merk es vor, dann wird es
-                        im Heimnetz erkannt.
+                        No connection to the server. Your photo is here; queue it and it will be
+                        recognized on your home network.
                     </p>
                 )}
                 <p className="m-0 text-sm text-muted">
-                    Für die Gruppe <span className="font-semibold text-ink">{group.name}</span>
+                    For the group <span className="font-semibold text-ink">{group.name}</span>
                 </p>
                 <div className="flex min-h-[280px] items-center justify-center overflow-hidden rounded-lg bg-[#e5e5e5]">
                     {preview ? (
                         <img
                             src={preview}
-                            alt="Das gewählte Foto"
+                            alt="The chosen receipt"
                             className="max-h-[420px] w-full object-contain"
                         />
                     ) : (
                         <span className="px-8 text-center text-[13px] text-[#3d3d3d]">
-                            Noch kein Foto gewählt.
+                            No photo chosen yet.
                         </span>
                     )}
                 </div>
@@ -123,7 +123,7 @@ export function AwayPhoto() {
                         onClick={() => cameraInput.current?.click()}
                     >
                         <CameraIcon size={18} aria-hidden="true" />
-                        Kamera
+                        Camera
                     </Button>
                     <Button
                         variant="secondary"
@@ -132,18 +132,17 @@ export function AwayPhoto() {
                         onClick={() => galleryInput.current?.click()}
                     >
                         <ImageIcon size={18} aria-hidden="true" />
-                        Aus Galerie
+                        From gallery
                     </Button>
                 </div>
                 <ErrorNote>{error}</ErrorNote>
                 <p className="m-0 text-center text-sm text-ink">
-                    Zettel aufrecht und vollständig fotografieren, von der ersten Position bis zur
-                    Summe.
+                    Photograph the receipt upright and in full, from the first item to the total.
                 </p>
                 <Hint>
-                    Das Foto bleibt auf diesem Gerät. Erkannt wird der Zettel erst, wenn du Splitti
-                    im Heimnetz wieder öffnest; dann steht er in der Gruppe unter „Vorgemerkte
-                    Zettel“.
+                    The photo stays on this device. The receipt is only recognized once you open
+                    Splitti on your home network again; then it shows up in the group under “Queued
+                    receipts”.
                 </Hint>
             </div>
             <input
@@ -152,7 +151,7 @@ export function AwayPhoto() {
                 accept="image/*"
                 capture="environment"
                 className="hidden"
-                aria-label="Foto mit der Kamera aufnehmen"
+                aria-label="Take a photo with the camera"
                 onChange={(event) => onFile(event.currentTarget)}
             />
             <input
@@ -160,7 +159,7 @@ export function AwayPhoto() {
                 type="file"
                 accept="image/jpeg,image/png,image/*"
                 className="hidden"
-                aria-label="Foto aus der Galerie"
+                aria-label="Photo from the gallery"
                 onChange={(event) => onFile(event.currentTarget)}
             />
         </Screen>

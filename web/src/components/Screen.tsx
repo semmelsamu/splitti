@@ -1,5 +1,5 @@
 // The frame of every screen, after the wireframes in docs/wireframes: one
-// column in phone format, title bar on top, the main action in a grey bar at
+// column in phone format, title bar on top, the main action in a gray bar at
 // the bottom.
 
 import { ChevronLeftIcon } from 'lucide-react';
@@ -19,9 +19,9 @@ interface ScreenProps {
     backLabel?: string;
     /** Buttons at the right end of the title bar. */
     actions?: ReactNode;
-    /** Grey bar below the title, e.g. the receipt summary. */
+    /** Gray bar below the title, e.g. the receipt summary. */
     banner?: ReactNode;
-    /** Grey bar at the bottom with the main action. */
+    /** Gray bar at the bottom with the main action. */
     footer?: ReactNode;
     /** The title is the page heading (h1) unless the body brings its own. */
     titleAs?: 'h1' | 'div';
@@ -34,7 +34,7 @@ export function Screen({
     title,
     back,
     onBack,
-    backLabel = 'Zurück',
+    backLabel = 'Back',
     actions,
     banner,
     footer,

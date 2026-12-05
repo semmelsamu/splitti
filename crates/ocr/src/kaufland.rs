@@ -73,7 +73,7 @@ pattern!(
 );
 pattern!(ENDS_WITH_AMOUNT, format!(r"(?<![0-9,.])({AMOUNT})$"));
 pattern!(ANY_AMOUNT, format!(r"(?<![0-9,.]){AMOUNT}(?![0-9,.])"));
-// "179 B": a price whose comma was lost, recognisable by the tax code behind it.
+// "179 B": a price whose comma was lost, recognizable by the tax code behind it.
 pattern!(PRICE_WITHOUT_COMMA, r"(?<=\s)([0-9]{1,2})([0-9]{2})\s?([AB])$");
 // "A 19,00% 0,95 0,80 0,15"; the rate may come out as "19,C0%" or "7,00C%".
 pattern!(

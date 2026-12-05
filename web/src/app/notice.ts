@@ -1,5 +1,5 @@
-// Short confirmations that outlive a change of screen ("Foto vorgemerkt",
-// "Eintrag „Bäcker“ gespeichert"). The app shows them in one place
+// Short confirmations that outlive a change of screen ("Photo queued",
+// "Entry “Bakery” saved"). The app shows them in one place
 // (components/NoticeToast.tsx).
 
 const listeners = new Set<(message: string) => void>();

@@ -27,7 +27,7 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-/* The bar that runs back and forth while the server recognises a receipt. */
+/* The bar that runs back and forth while the server recognizes a receipt. */
 @keyframes splitti-progress {
     0% {
         transform: translateX(-100%);

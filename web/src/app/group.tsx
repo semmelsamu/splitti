@@ -25,10 +25,11 @@ import { onServerReturned } from './connection';
 import { forgetGroup, rememberGroup, useKnownGroups } from './device';
 import { WhoAreYou } from './screens/WhoAreYou';
 
-/** How a name stands in a sentence. Only the device's own member changes with it. */
+/** How a name stands in a sentence. Only the device's own member changes with it
+ * ("You" at the start, "you" inside a sentence). */
 export type NameForm = 'nominative' | 'dative' | 'accusative';
 
-const OWN_NAME: Record<NameForm, string> = { nominative: 'Du', dative: 'dir', accusative: 'dich' };
+const OWN_NAME: Record<NameForm, string> = { nominative: 'You', dative: 'you', accusative: 'you' };
 
 export interface GroupState {
     token: string;
@@ -45,8 +46,8 @@ export interface GroupState {
     balances: Map<number, number>;
     member: (id: number) => MemberDto | undefined;
     /**
-     * Name for display. The device's own member is "Du", or "dir" and "dich"
-     * where the sentence asks for it ("bezahlt von dir", "Karl zahlt an dich").
+     * Name for display. The device's own member is "You", or "you" inside a
+     * sentence ("paid by you", "Karl pays you").
      */
     label: (id: number, form?: NameForm) => string;
     /** Fetches the group again after a change. */
@@ -84,7 +85,7 @@ function groupState(
         balances: new Map(data.balances.map((balance) => [balance.memberId, balance.cents])),
         member: (id) => byId.get(id),
         label: (id, form = 'nominative') =>
-            id === me.id ? OWN_NAME[form] : (byId.get(id)?.name ?? 'Unbekannt'),
+            id === me.id ? OWN_NAME[form] : (byId.get(id)?.name ?? 'Unknown'),
         reload,
         revision,
     };
@@ -94,7 +95,7 @@ const nothingToReload = async () => undefined;
 
 /**
  * The group as the device saw it last, for the screens that work without the
- * server ("Eintrag vormerken"): the same building blocks, fed from the last state.
+ * server ("Queue entry"): the same building blocks, fed from the last state.
  */
 export function StoredGroup({
     token,
@@ -193,9 +194,9 @@ export function GroupRoot({ token, children }: { token: string; children: ReactN
         return (
             <Screen title="Splitti" titleAs="div">
                 <div className="flex flex-col gap-4 p-4">
-                    <h1 className="m-0 text-2xl font-semibold">Gruppe nicht gefunden</h1>
+                    <h1 className="m-0 text-2xl font-semibold">Group not found</h1>
                     <p className="m-0 text-sm text-muted">
-                        Zu diesem Link gibt es keine Gruppe. Prüfe, ob der Link vollständig ist.
+                        There is no group for this link. Check that the link is complete.
                     </p>
                     <Button
                         variant="secondary"
@@ -204,7 +205,7 @@ export function GroupRoot({ token, children }: { token: string; children: ReactN
                             navigate('/', { replace: true });
                         }}
                     >
-                        Zur Startseite
+                        To the start page
                     </Button>
                 </div>
             </Screen>
@@ -218,15 +219,15 @@ export function GroupRoot({ token, children }: { token: string; children: ReactN
             <Screen title={known?.name ?? 'Splitti'} titleAs="div" offlineBar={!load.offline}>
                 <div className="flex flex-col gap-4 p-4">
                     <ErrorNote>{load.message}</ErrorNote>
-                    <Button onClick={() => void reload()}>Erneut versuchen</Button>
+                    <Button onClick={() => void reload()}>Try again</Button>
                     {load.offline ? (
                         // Without the server the start page would only lead back here.
-                        <Button variant="secondary" onClick={() => navigate('/unterwegs')}>
-                            Unterwegs-Modus
+                        <Button variant="secondary" onClick={() => navigate('/away')}>
+                            Away mode
                         </Button>
                     ) : (
                         <Button variant="secondary" onClick={() => navigate('/')}>
-                            Zur Startseite
+                            To the start page
                         </Button>
                     )}
                 </div>

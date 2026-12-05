@@ -23,7 +23,7 @@ const BAND_HEIGHT: f64 = 40.0;
 const BORDER: usize = 12;
 /// Every fragment is read several times with a different white point: the share
 /// of the way from print to paper at which a pixel counts as paper. A low value
-/// erases the grey of creases, a high value keeps faint print. Which one reads
+/// erases the gray of creases, a high value keeps faint print. Which one reads
 /// best differs from strip to strip, so the readings vote.
 const WHITE_POINTS: [f64; 3] = [0.5, 0.65, 0.85];
 
@@ -192,7 +192,7 @@ pub fn pick_reading(readings: &[Reading]) -> Option<Reading> {
     })
 }
 
-/// Binary PGM: the simplest greyscale file format, read by Tesseract directly.
+/// Binary PGM: the simplest grayscale file format, read by Tesseract directly.
 fn to_pgm(strip: &Strip) -> Vec<u8> {
     let width = strip.width + 2 * BORDER;
     let height = strip.height + 2 * BORDER;
@@ -276,12 +276,12 @@ fn render_strips(image: &PreparedImage, index: usize, all: &[Fragment]) -> Vec<S
             continue;
         }
         for part in &other.letters {
-            // Only ordinary letters whose centre lies outside this fragment's band are
-            // neighbours. Anything centred inside the band may be a piece of this
+            // Only ordinary letters whose center lies outside this fragment's band are
+            // neighbors. Anything centerd inside the band may be a piece of this
             // fragment's own print that the grouping put elsewhere.
-            let centre =
+            let center =
                 f64::from(part.top + part.bottom) / 2.0 - slope * (f64::from(part.left + part.right) / 2.0 - cx);
-            if centre > band_top && centre < band_bottom {
+            if center > band_top && center < band_bottom {
                 continue;
             }
             if f64::from(part.bottom - part.top) > 1.4 * other.letter_height {
@@ -356,7 +356,7 @@ fn sample(image: &PreparedImage, x: f64, y: f64) -> u8 {
         if px < 0.0 || py < 0.0 || px >= image.width as f64 || py >= image.height as f64 {
             255.0
         } else {
-            f64::from(image.grey[py as usize * image.width + px as usize])
+            f64::from(image.gray[py as usize * image.width + px as usize])
         }
     };
     let top = at(x0, y0) * (1.0 - fx) + at(x0 + 1.0, y0) * fx;

@@ -1,8 +1,8 @@
 {
     "name": "Splitti",
     "short_name": "Splitti",
-    "description": "Kassenzettel scannen, Positionen auf Mitglieder verteilen, Salden ausgleichen.",
-    "lang": "de",
+    "description": "Scan receipts, split items among members, settle balances.",
+    "lang": "en",
     "dir": "ltr",
     "id": "/",
     "start_url": "/",

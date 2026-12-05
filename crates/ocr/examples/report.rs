@@ -1,4 +1,4 @@
-//! Runs the text recognition on the three test photos and writes docs/OCR-BERICHT-0.3.md.
+//! Runs the text recognition on the three test photos and writes docs/OCR-REPORT-0.3.md.
 //!
 //! ```sh
 //! cargo run --release -p splitti-ocr --example report
@@ -25,20 +25,20 @@ struct Fixture {
     notes: &'static [(&'static str, &'static str)],
 }
 
-const MARKER: &str = "Preis auf dem Foto mit Textmarker übermalt";
-const BOXED: &str = "Preis auf dem Foto von Hand eingerahmt";
+const MARKER: &str = "Price covered with highlighter on the photo";
+const BOXED: &str = "Price circled by hand on the photo";
 
 const FIXTURES: [Fixture; 3] = [
     Fixture {
         name: "a",
-        title: "Zettel A",
-        condition: "unmarkiert, stark zerknittert, Schlagschatten an den Falten",
+        title: "Receipt A",
+        condition: "unmarked, badly crumpled, hard shadows along the folds",
         notes: &[],
     },
     Fixture {
         name: "b",
-        title: "Zettel B",
-        condition: "sieben Preise mit orangem Textmarker übermalt, zerknittert, leicht schräg",
+        title: "Receipt B",
+        condition: "seven prices covered with orange highlighter, crumpled, slightly tilted",
         notes: &[
             ("Paul. Spezi Zero", MARKER),
             ("Pfandartikel|25", MARKER),
@@ -47,26 +47,29 @@ const FIXTURES: [Fixture; 3] = [
             ("Maultaschen vegan", MARKER),
             (
                 "Kartoffeln 2,5kg",
-                "Preis auf dem Foto mit Textmarker übermalt. Vorlage weicht vom Foto ab: Das Foto zeigt „2,5Kg“",
+                "Price covered with highlighter on the photo. Template differs from the photo: the photo shows “2,5Kg”",
             ),
             ("Kveg. Tofu Natur", MARKER),
             (
                 "Gelbstecker 10 st.",
-                "Vorlage weicht vom Foto ab: Das Foto zeigt „10 St.“",
+                "Template differs from the photo: the photo shows “10 St.”",
             ),
         ],
     },
     Fixture {
         name: "c",
-        title: "Zettel C",
-        condition: "fünf Preise mit grünem Stift eingerahmt, Handschrift am Kopf, zerknittert",
+        title: "Receipt C",
+        condition: "five prices circled with a green pen, handwriting at the top, crumpled",
         notes: &[
             (
                 "Teek.Türk.Apfel",
-                "Vorlage weicht vom Foto ab: Das Foto zeigt 2,49. Preis auf dem Foto von Hand eingerahmt",
+                "Template differs from the photo: the photo shows 2,49. Price circled by hand on the photo",
             ),
             ("Teek.Strawb.Chees.", BOXED),
-            ("K.Sandwichtoast VK", "Vorlage weicht vom Foto ab: Das Foto zeigt 1,19"),
+            (
+                "K.Sandwichtoast VK",
+                "Template differs from the photo: the photo shows 1,19",
+            ),
             ("Barilla Pesto Ros.", BOXED),
             ("Ba.Pesto getr.Tom.", BOXED),
             ("Äpfel Pink Lady kg", BOXED),
@@ -86,11 +89,11 @@ fn tesseract_version(program: &Path) -> String {
             String::from_utf8_lossy(&text)
                 .lines()
                 .next()
-                .unwrap_or("unbekannt")
+                .unwrap_or("unknown")
                 .trim()
                 .to_owned()
         }
-        Err(_) => "nicht gefunden".to_owned(),
+        Err(_) => "not found".to_owned(),
     }
 }
 
@@ -124,8 +127,8 @@ struct Row<'a> {
     note: &'static str,
 }
 
-/// Pairs every expected position with the recognised position whose name is
-/// most similar; each recognised position is used once. Independent of order,
+/// Pairs every expected position with the recognized position whose name is
+/// most similar; each recognized position is used once. Independent of order,
 /// because one template lists three lines in a different order than the photo.
 fn align<'a>(expected: &'a [ParsedItem], got: &'a [ParsedItem], notes: &[(&str, &'static str)]) -> Vec<Row<'a>> {
     // (expected, got, cost)
@@ -180,11 +183,11 @@ fn align<'a>(expected: &'a [ParsedItem], got: &'a [ParsedItem], notes: &[(&str, 
 
 fn verdict(row: &Row) -> &'static str {
     match (row.got.is_some(), row.label_ok, row.amount_ok) {
-        (false, _, _) => "nicht erkannt",
-        (true, true, true) => "stimmt",
-        (true, false, true) => "Betrag stimmt, Bezeichnung weicht ab",
-        (true, true, false) => "Betrag weicht ab",
-        (true, false, false) => "Betrag und Bezeichnung weichen ab",
+        (false, _, _) => "not recognized",
+        (true, true, true) => "correct",
+        (true, false, true) => "amount correct, name differs",
+        (true, true, false) => "amount differs",
+        (true, false, false) => "amount and name differ",
     }
 }
 
@@ -194,20 +197,20 @@ fn cell(text: &str) -> String {
 
 fn yes_no(value: Option<bool>) -> &'static str {
     match value {
-        None => "nicht prüfbar",
-        Some(true) => "ja",
-        Some(false) => "nein",
+        None => "not checkable",
+        Some(true) => "yes",
+        Some(false) => "no",
     }
 }
 
 fn total_text(total: Option<i64>) -> String {
-    total.map_or_else(|| "nicht erkannt".to_owned(), format_cents)
+    total.map_or_else(|| "not recognized".to_owned(), format_cents)
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let fixtures = repo.join("tests/fixtures/receipts");
-    let output = repo.join("docs/OCR-BERICHT-0.3.md");
+    let output = repo.join("docs/OCR-REPORT-0.3.md");
 
     let mut config =
         OcrConfig::new(std::env::var_os("TESSDATA_DIR").map_or_else(|| repo.join("tessdata"), PathBuf::from));
@@ -235,29 +238,29 @@ fn main() -> Result<(), Box<dyn Error>> {
         let extra = receipt.items.len() - rows.iter().filter(|row| row.got.is_some()).count();
 
         println!(
-            "{}: {amounts_ok}/{total} Beträge, {labels_ok}/{total} Bezeichnungen, {seconds:.1} s",
+            "{}: {amounts_ok}/{total} amounts, {labels_ok}/{total} names, {seconds:.1} s",
             fixture.title
         );
 
         summary.push(format!(
-            "| {} | {} von {total} | {amounts_ok} von {total} | {labels_ok} von {total} | {} (erwartet {}) | {} | {} (erwartet {}) |",
+            "| {} | {} of {total} | {amounts_ok} of {total} | {labels_ok} of {total} | {} (expected {}) | {} | {} (expected {}) |",
             fixture.title,
             receipt.items.len(),
             total_text(receipt.detected_total_cents),
             format_cents(expected.detected_total_cents.unwrap_or(0)),
             yes_no(checks.total_matches),
-            receipt.date.as_deref().unwrap_or("kein Datum"),
-            expected.date.as_deref().unwrap_or("kein Datum"),
+            receipt.date.as_deref().unwrap_or("no date"),
+            expected.date.as_deref().unwrap_or("no date"),
         ));
 
         details.push(format!("## {}", fixture.title));
         details.push(String::new());
         details.push(format!(
-            "Foto: `tests/fixtures/receipts/kaufland-{}.png` – {}.",
+            "Photo: `tests/fixtures/receipts/kaufland-{}.png` – {}.",
             fixture.name, fixture.condition
         ));
         details.push(String::new());
-        details.push("| Erwartet | Betrag | Erkannt | Betrag | Ergebnis | Hinweis |".to_owned());
+        details.push("| Expected | Amount | Recognized | Amount | Result | Note |".to_owned());
         details.push("| --- | ---: | --- | ---: | --- | --- |".to_owned());
         for row in &rows {
             details.push(format!(
@@ -269,7 +272,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                     .map_or_else(|| "–".to_owned(), |got| format_cents(got.amount_cents)),
                 verdict(row),
                 if row.got.is_some_and(|got| got.needs_review) {
-                    " (zur Prüfung markiert)"
+                    " (marked for review)"
                 } else {
                     ""
                 },
@@ -279,7 +282,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         details.push(String::new());
         if extra > 0 {
             details.push(format!(
-                "Zusätzlich erkannte Positionen ohne Gegenstück in der Vorlage: {extra}."
+                "Additionally recognized items without a counterpart in the template: {extra}."
             ));
             details.push(String::new());
         }
@@ -288,24 +291,24 @@ fn main() -> Result<(), Box<dyn Error>> {
             .iter()
             .map(|(code, want)| {
                 format!(
-                    "{code} {} (erwartet {})",
+                    "{code} {} (expected {})",
                     total_text(receipt.tax_gross_cents.get(code).copied()),
                     format_cents(*want)
                 )
             })
             .collect();
         details.push(format!(
-            "- Summe der erkannten Positionen: {}; erkannte Zettelsumme: {}.",
+            "- Sum of the recognized items: {}; recognized receipt total: {}.",
             format_cents(checks.items_sum_cents),
             total_text(receipt.detected_total_cents),
         ));
         details.push(format!(
-            "- Steuertabelle (Brutto): {}; Abgleich mit den Positionen: {}.",
+            "- Tax table (gross): {}; matches the items: {}.",
             tax_text.join(", "),
             yes_no(checks.tax_table_matches),
         ));
         details.push(String::new());
-        details.push("<details><summary>Gelesene Textzeilen</summary>".to_owned());
+        details.push("<details><summary>Lines read</summary>".to_owned());
         details.push(String::new());
         details.push("```text".to_owned());
         details.extend(recognition.lines.iter().cloned());
@@ -316,26 +319,26 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     let mut report: Vec<String> = vec![
-        "# Ergebnis der Texterkennung an den drei Testfotos (Version 0.3)".to_owned(),
+        "# Text recognition results on the three test photos (version 0.3)".to_owned(),
         String::new(),
-        "Dieser Bericht wird von `cargo run --release -p splitti-ocr --example report` erzeugt (`crates/ocr/examples/report.rs`). Er vergleicht, was die Erkennung aus den drei Fotos liest, mit den erwarteten Ergebnissen in `tests/fixtures/receipts/*.expected.json`. Der Bericht zur Version 0.2 steht unverändert in `docs/OCR-BERICHT.md`.".to_owned(),
+        "This report is generated by `cargo run --release -p splitti-ocr --example report` (`crates/ocr/examples/report.rs`). It compares what the recognition reads from the three photos with the expected results in `tests/fixtures/receipts/*.expected.json`. The report for version 0.2 is kept in `docs/OCR-REPORT.md`.".to_owned(),
         String::new(),
-        format!("- Erkennung: {}, Sprachpaket `{}`", tesseract_version(&config.tesseract_bin), config.language),
-        "- Weg: Vorverarbeitung (Crate `image` und eigene Pixelroutinen) → Textfragmente finden → Tesseract liest jedes Fragment → Zeilen bilden → Kaufland-Regelwerk".to_owned(),
-        "- Die Spalte „Hinweis“ ist von Hand gepflegt: Sie nennt Stellen, die auf dem Foto markiert sind, und Stellen, an denen die abgetippte Vorlage vom Foto abweicht.".to_owned(),
+        format!("- Recognition: {}, language pack `{}`", tesseract_version(&config.tesseract_bin), config.language),
+        "- Pipeline: preprocessing (crate `image` and own pixel routines) → find text fragments → Tesseract reads each fragment → build lines → Kaufland rules".to_owned(),
+        "- The “Note” column is maintained by hand: it names spots marked on the photo and spots where the typed template differs from the photo.".to_owned(),
         String::new(),
-        "## Zusammenfassung".to_owned(),
+        "## Summary".to_owned(),
         String::new(),
-        "| Zettel | Positionen erkannt | Beträge richtig | Bezeichnungen exakt | Zettelsumme | Positionen ergeben die Zettelsumme | Datum |".to_owned(),
+        "| Receipt | Items recognized | Amounts correct | Names exact | Receipt total | Items add up to the total | Date |".to_owned(),
         "| --- | --- | --- | --- | --- | --- | --- |".to_owned(),
     ];
     report.extend(summary);
     report.push(String::new());
-    report.push("Lesehilfe: „Beträge richtig“ und „Bezeichnungen exakt“ zählen gegen die Vorlage. Bei Zettel C weicht die Vorlage in zwei Zeilen vom Foto ab (siehe unten), dort kann die Erkennung die Vorlage nicht treffen.".to_owned());
+    report.push("How to read: “Amounts correct” and “Names exact” count against the template. For receipt C the template differs from the photo in two lines (see below); there the recognition cannot match the template.".to_owned());
     report.push(String::new());
     report.extend(details);
 
     std::fs::write(&output, report.join("\n"))?;
-    println!("geschrieben: docs/OCR-BERICHT-0.3.md");
+    println!("written: docs/OCR-REPORT-0.3.md");
     Ok(())
 }

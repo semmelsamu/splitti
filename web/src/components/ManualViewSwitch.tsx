@@ -2,8 +2,8 @@
 export type ManualView = 'amount' | 'positions';
 
 const VIEWS: { view: ManualView; label: string }[] = [
-    { view: 'amount', label: 'Ein Betrag' },
-    { view: 'positions', label: 'Beleg mit Positionen' },
+    { view: 'amount', label: 'One amount' },
+    { view: 'positions', label: 'Receipt with items' },
 ];
 
 /**

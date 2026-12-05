@@ -1,4 +1,4 @@
-/** The colour of a member as a dot. Decoration only: the name stands next to it. */
+/** The color of a member as a dot. Decoration only: the name stands next to it. */
 export function MemberDot({ color, size = 12 }: { color: string; size?: number }) {
     return (
         <span

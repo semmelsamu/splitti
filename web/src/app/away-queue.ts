@@ -3,7 +3,7 @@
 
 import type { ReceiptInput, ScanDto } from './api-types';
 
-/** A queued entry: the fields of "Manueller Eintrag · Ein Betrag". */
+/** A queued entry: the fields of "Manual entry · One amount". */
 export interface QueuedEntry {
     label: string;
     amountCents: number;
@@ -23,7 +23,7 @@ interface QueuedBase {
     createdAt: string;
     /** `failed`: the server refused it; it is not sent again until someone decides. */
     status: 'waiting' | 'failed';
-    /** The German sentence of the server, for `failed`. */
+    /** The sentence of the server, for `failed`. */
     error?: string;
 }
 
@@ -72,9 +72,9 @@ export function classifyFailure(status: number): Failure {
 export const MAX_INTERRUPTIONS = 3;
 
 export const INTERRUPTED_MESSAGE =
-    'Das Senden ist mehrmals abgebrochen. Prüfe die Verbindung und sende es erneut.';
+    'Sending was interrupted several times. Check the connection and send it again.';
 
-/** A queued entry as the receipt it becomes: one position, like the manual entry with one amount. */
+/** A queued entry as the receipt it becomes: one item, like the manual entry with one amount. */
 export function entryReceiptInput(entry: QueuedEntry): ReceiptInput {
     return {
         paidBy: entry.paidBy,
@@ -93,15 +93,15 @@ export function entryReceiptInput(entry: QueuedEntry): ReceiptInput {
     };
 }
 
-/** Sum of the positions of a recognised photo; it counts, not the total printed on the receipt. */
+/** Sum of the items of a recognized photo; it counts, not the total printed on the receipt. */
 export function scanTotalCents(scan: ScanDto): number {
     return scan.items.reduce((sum, item) => sum + item.amountCents, 0);
 }
 
-/** "6 Positionen", "1 Position" or "Nichts erkannt". */
+/** "6 items", "1 item" or "Nothing recognized". */
 export function scanCountText(scan: ScanDto): string {
-    if (scan.items.length === 0) return 'Nichts erkannt';
-    return scan.items.length === 1 ? '1 Position' : `${scan.items.length} Positionen`;
+    if (scan.items.length === 0) return 'Nothing recognized';
+    return scan.items.length === 1 ? '1 item' : `${scan.items.length} items`;
 }
 
 /** What the app says after an upload went through. */
@@ -109,13 +109,13 @@ export function uploadedText(
     done: { kind: 'entry'; entry: QueuedEntry } | { kind: 'photo'; scan: ScanDto },
     euro: (cents: number) => string,
 ): string {
-    if (done.kind === 'entry') return `Eintrag „${done.entry.label}“ gespeichert`;
-    if (done.scan.items.length === 0) return 'Zettel hochgeladen, nichts erkannt';
-    return `Zettel erkannt: ${done.scan.merchant} · ${euro(scanTotalCents(done.scan))}`;
+    if (done.kind === 'entry') return `Entry “${done.entry.label}” saved`;
+    if (done.scan.items.length === 0) return 'Receipt uploaded, nothing recognized';
+    return `Receipt recognized: ${done.scan.merchant} · ${euro(scanTotalCents(done.scan))}`;
 }
 
-/** "wird gesendet …", "wartet auf das Heimnetz" or the message of the server. */
+/** "sending …", "waiting for the home network" or the message of the server. */
 export function queuedStatusText(item: Queued, sending: boolean): string {
-    if (item.status === 'failed') return item.error ?? 'Das Senden hat nicht geklappt.';
-    return sending ? 'wird gesendet …' : 'wartet auf das Heimnetz';
+    if (item.status === 'failed') return item.error ?? 'Sending did not work.';
+    return sending ? 'sending …' : 'waiting for the home network';
 }

@@ -3,7 +3,7 @@ use laravel::prelude::*;
 use crate::actions::{idempotency, images, scans};
 use crate::http::context::GroupContext;
 
-/// Uploads a receipt photo (the image itself is the request body). Answers with the recognised
+/// Uploads a receipt photo (the image itself is the request body). Answers with the recognized
 /// positions as a draft and a handle for the image; no receipt is saved yet.
 pub async fn store(Params(token): Params<String>, request: Request) -> laravel::Result<Response> {
     let context = GroupContext::load(&request, &token).await?;

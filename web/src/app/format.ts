@@ -91,40 +91,40 @@ export function todayIso(): string {
 }
 
 /**
- * "bekommt 12,40 €", "schuldet 8,15 €" or "ausgeglichen", for a list of members.
- * The line of the device's own member starts with "Du", so it says "bekommst"
- * and "schuldest".
+ * "gets 12,40 €", "owes 8,15 €" or "settled", for a list of members.
+ * The line of the device's own member starts with "You", so it says "get"
+ * and "owe".
  */
 export function balanceText(cents: number, own = false): string {
-    if (cents > 0) return `${own ? 'bekommst' : 'bekommt'} ${formatEuro(cents)}`;
-    if (cents < 0) return `${own ? 'schuldest' : 'schuldet'} ${formatEuro(-cents)}`;
-    return 'ausgeglichen';
+    if (cents > 0) return `${own ? 'get' : 'gets'} ${formatEuro(cents)}`;
+    if (cents < 0) return `${own ? 'owe' : 'owes'} ${formatEuro(-cents)}`;
+    return 'settled';
 }
 
-/** "du bekommst 12,40 €", "du schuldest 8,15 €" or "ausgeglichen" (for the start screen). */
+/** "you get 12,40 €", "you owe 8,15 €" or "settled" (for the start screen). */
 export function ownBalanceText(cents: number): string {
-    if (cents > 0) return `du bekommst ${formatEuro(cents)}`;
-    if (cents < 0) return `du schuldest ${formatEuro(-cents)}`;
-    return 'ausgeglichen';
+    if (cents > 0) return `you get ${formatEuro(cents)}`;
+    if (cents < 0) return `you owe ${formatEuro(-cents)}`;
+    return 'settled';
 }
 
-/** "1 Mitglied", "4 Mitglieder" */
+/** "1 member", "4 members" */
 export function memberCountText(count: number): string {
-    return count === 1 ? '1 Mitglied' : `${count} Mitglieder`;
+    return count === 1 ? '1 member' : `${count} members`;
 }
 
 /**
- * What is still to do on a receipt with open positions: "Nichts erkannt",
- * "6 Positionen, noch nichts zugeordnet" or "2 von 6 Positionen offen".
+ * What is still to do on a receipt with open items: "Nothing recognized",
+ * "6 items, nothing assigned yet" or "2 of 6 items open".
  */
 export function openPositionsText(itemCount: number, openCount: number): string {
-    if (itemCount === 0) return 'Nichts erkannt, Positionen von Hand eintragen';
+    if (itemCount === 0) return 'Nothing recognized, enter the items by hand';
     if (openCount === itemCount) {
         return itemCount === 1
-            ? '1 Position, noch nicht zugeordnet'
-            : `${itemCount} Positionen, noch nichts zugeordnet`;
+            ? '1 item, not assigned yet'
+            : `${itemCount} items, nothing assigned yet`;
     }
-    return `${openCount} von ${itemCount} Positionen offen`;
+    return `${openCount} of ${itemCount} items open`;
 }
 
 /** Whether a receipt still waits for someone to split it. */
@@ -133,14 +133,14 @@ export function needsSplitting(receipt: { itemCount: number; openCount: number }
 }
 
 /**
- * "4 Personen · je 10,00 €", or "je etwa" when it does not divide evenly; only
+ * "4 people · 10,00 € each", or "about … each" when it does not divide evenly; only
  * the number of people without an amount. Only a hint: the amount per person
  * rounded down. The server does the split.
  */
 export function perPersonText(cents: number | null, people: number): string {
-    if (people <= 0) return 'Wähle aus, wer sich den Betrag teilt.';
-    const count = people === 1 ? '1 Person' : `${people} Personen`;
+    if (people <= 0) return 'Choose who shares the amount.';
+    const count = people === 1 ? '1 person' : `${people} people`;
     if (cents === null || cents <= 0) return count;
     const even = cents % people === 0;
-    return `${count} · je ${even ? '' : 'etwa '}${formatEuro(Math.floor(cents / people))}`;
+    return `${count} · ${even ? '' : 'about '}${formatEuro(Math.floor(cents / people))} each`;
 }

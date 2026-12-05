@@ -1,4 +1,4 @@
-// Screen 3: tell the device which member it is (wireframe wer-bist-du.html).
+// Screen 3: tell the device which member it is (wireframe who-are-you.html).
 // Shown on the first visit of a group on this device, and from the settings.
 
 import { useState } from 'react';
@@ -36,15 +36,15 @@ export function WhoAreYou({ token, group, onChosen, back }: Props) {
             back={back}
             footer={
                 <div className="text-[13px] text-muted">
-                    Später änderbar in den Gruppeneinstellungen.
+                    You can change this later in the group settings.
                 </div>
             }
         >
             <div className="flex flex-col gap-3 px-4 py-6">
-                <h1 className="m-0 text-2xl font-semibold">Wer bist du?</h1>
+                <h1 className="m-0 text-2xl font-semibold">Who are you?</h1>
                 <p className="m-0 mb-2 text-sm text-muted">
-                    Dieses Gerät merkt sich deine Wahl. Sie belegt „Bezahlt von“ vor und steht im
-                    Änderungsverlauf.
+                    This device remembers your choice. It fills in “Paid by” and appears in the
+                    change history.
                 </p>
                 {members.map((member) => (
                     <button
@@ -57,7 +57,7 @@ export function WhoAreYou({ token, group, onChosen, back }: Props) {
                     </button>
                 ))}
                 <Button variant="dashed" className="min-h-14" onClick={() => setJoining(true)}>
-                    + Ich bin neu in der Gruppe
+                    + I'm new to the group
                 </Button>
             </div>
             {joining && (
@@ -97,7 +97,7 @@ function NewMemberDialog({
     };
 
     return (
-        <Dialog title="Ich bin neu in der Gruppe" onClose={onClose}>
+        <Dialog title="I'm new to the group" onClose={onClose}>
             <form
                 className="flex flex-col gap-4"
                 onSubmit={(event) => {
@@ -105,10 +105,10 @@ function NewMemberDialog({
                     void submit();
                 }}
             >
-                <TextField label="Dein Name" value={name} onChange={setName} maxLength={40} />
+                <TextField label="Your name" value={name} onChange={setName} maxLength={40} />
                 <ErrorNote>{error}</ErrorNote>
                 <Button type="submit" disabled={busy || name.trim() === ''}>
-                    Beitreten
+                    Join
                 </Button>
             </form>
         </Dialog>

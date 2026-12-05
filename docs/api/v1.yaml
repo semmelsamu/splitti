@@ -3,20 +3,20 @@ info:
   title: Splitti API
   version: 1.0.0
   description: |
-    Der Vertrag zwischen der Splitti-App und dem Server im Heimnetz.
+    The contract between the Splitti app and the server in the home network.
 
-    Regeln:
-    - Innerhalb von v1 dürfen Felder und Endpunkte dazukommen. Bestehende Felder ändern weder
-      Namen noch Bedeutung, nichts wird entfernt. Brüche gibt es nur als `/api/v2`.
-    - Geldbeträge sind ganze Cent. Zeitpunkte sind ISO-8601 in UTC, Kalenderdaten `JJJJ-MM-TT`.
-    - Fehler haben immer die Form `{ "error": "<code>", "message": "<deutscher Satz>" }`.
-    - Der Link-Code im Pfad ist die einzige Berechtigung. Objekte fremder Gruppen gibt es nicht (404).
-    - Das Kopffeld `X-Splitti-Member` nennt das handelnde Mitglied für den Änderungsverlauf.
-    - `POST …/receipts`, `POST …/payments` und `POST …/scan` nehmen `Idempotency-Key` an. Kommt
-      derselbe Schlüssel in derselben Gruppe noch einmal, liefert der Server die ursprüngliche
-      Antwort (mit dem Kopffeld `Idempotent-Replayed: true`) und legt nichts neu an.
+    Rules:
+    - Within v1 fields and endpoints may be added. Existing fields change neither
+      name nor meaning, nothing is removed. Breaking changes only come as `/api/v2`.
+    - Money amounts are whole cents. Timestamps are ISO-8601 in UTC, calendar dates `YYYY-MM-DD`.
+    - Errors always have the form `{ "error": "<code>", "message": "<English sentence>" }`.
+    - The link code in the path is the only authorization. Objects of other groups do not exist (404).
+    - The header `X-Splitti-Member` names the acting member for the change history.
+    - `POST …/receipts`, `POST …/payments` and `POST …/scan` accept `Idempotency-Key`. If
+      the same key comes again in the same group, the server returns the original
+      answer (with the header `Idempotent-Replayed: true`) and creates nothing new.
 
-    Die TypeScript-Typen der App (`web/src/api/v1.d.ts`) werden aus dieser Datei erzeugt.
+    The app's TypeScript types (`web/src/api/v1.d.ts`) are generated from this file.
 servers:
   - url: /api/v1
 
@@ -24,7 +24,7 @@ paths:
   /groups:
     post:
       operationId: createGroup
-      summary: Gruppe mit Name, eigenem Namen und Mitgliedern anlegen; liefert den Link-Code
+      summary: Create a group with name, your own name and members; returns the link code
       requestBody:
         required: true
         content:
@@ -32,7 +32,7 @@ paths:
             schema: { $ref: '#/components/schemas/NewGroup' }
       responses:
         '201':
-          description: Die Gruppe ist angelegt.
+          description: The group has been created.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CreatedGroup' }
@@ -43,17 +43,17 @@ paths:
       - $ref: '#/components/parameters/Token'
     get:
       operationId: getGroup
-      summary: Gruppe, Mitglieder und Salden (auch der „letzte Stand“ für unterwegs)
+      summary: Group, members and balances (also the "last state" for away mode)
       responses:
         '200':
-          description: Der Stand der Gruppe.
+          description: The state of the group.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Group' }
         '404': { $ref: '#/components/responses/Error' }
     patch:
       operationId: renameGroup
-      summary: Gruppe umbenennen
+      summary: Rename the group
       parameters:
         - $ref: '#/components/parameters/Member'
       requestBody:
@@ -67,7 +67,7 @@ paths:
                 name: { $ref: '#/components/schemas/Name' }
       responses:
         '200':
-          description: Die Gruppe nach der Änderung.
+          description: The group after the change.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupInfoAnswer' }
@@ -79,22 +79,22 @@ paths:
       - $ref: '#/components/parameters/Token'
     get:
       operationId: getGroupImage
-      summary: Gruppenbild, ein quadratisches JPEG
+      summary: Group image, a square JPEG
       parameters:
         - name: v
           in: query
-          description: Die Kennung aus `group.image`; mit ihr darf der Browser das Bild für immer behalten.
+          description: The ID from `group.image`; with it the browser may keep the image forever.
           schema: { type: string }
       responses:
         '200':
-          description: Das Bild.
+          description: The image.
           content:
             image/jpeg:
               schema: { type: string, format: binary }
         '404': { $ref: '#/components/responses/Error' }
     put:
       operationId: setGroupImage
-      summary: Gruppenbild setzen oder ersetzen; das Bild selbst ist der Rumpf der Anfrage
+      summary: Set or replace the group image; the image itself is the request body
       parameters:
         - $ref: '#/components/parameters/Member'
       requestBody:
@@ -104,7 +104,7 @@ paths:
             schema: { type: string, format: binary }
       responses:
         '200':
-          description: Die Gruppe nach der Änderung.
+          description: The group after the change.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupInfoAnswer' }
@@ -113,12 +113,12 @@ paths:
         '413': { $ref: '#/components/responses/Error' }
     delete:
       operationId: removeGroupImage
-      summary: Gruppenbild entfernen
+      summary: Remove the group image
       parameters:
         - $ref: '#/components/parameters/Member'
       responses:
         '200':
-          description: Die Gruppe nach der Änderung.
+          description: The group after the change.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupInfoAnswer' }
@@ -130,7 +130,7 @@ paths:
       - $ref: '#/components/parameters/Member'
     post:
       operationId: addMember
-      summary: Mitglied hinzufügen
+      summary: Add a member
       requestBody:
         required: true
         content:
@@ -142,7 +142,7 @@ paths:
                 name: { $ref: '#/components/schemas/Name' }
       responses:
         '201':
-          description: Das neue (oder wieder aufgenommene) Mitglied.
+          description: The new (or re-added) member.
           content:
             application/json:
               schema:
@@ -160,7 +160,7 @@ paths:
       - $ref: '#/components/parameters/Member'
     patch:
       operationId: updateMember
-      summary: Mitglied umbenennen, Farbe ändern, deaktivieren oder wieder aufnehmen
+      summary: Rename a member, change its color, deactivate or re-add it
       requestBody:
         required: true
         content:
@@ -168,7 +168,7 @@ paths:
             schema: { $ref: '#/components/schemas/MemberUpdate' }
       responses:
         '200':
-          description: Das Mitglied nach der Änderung; `null`, wenn es ohne Einträge war und ganz gelöscht wurde.
+          description: The member after the change; `null` if it had no entries and was deleted completely.
           content:
             application/json:
               schema:
@@ -187,18 +187,18 @@ paths:
       - $ref: '#/components/parameters/Token'
     post:
       operationId: scanReceipt
-      summary: Zettelbild hochladen; liefert erkannte Positionen als Entwurf, speichert noch keinen Beleg
+      summary: Upload a receipt image; returns recognized items as a draft, does not save a receipt yet
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
-        description: Das Bild selbst (JPEG, PNG oder WebP, höchstens 20 MB).
+        description: The image itself (JPEG, PNG or WebP, at most 20 MB).
         content:
           image/*:
             schema: { type: string, format: binary }
       responses:
         '200':
-          description: Der Entwurf.
+          description: The draft.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Scan' }
@@ -215,10 +215,10 @@ paths:
         schema: { type: string, format: uuid }
     get:
       operationId: getScanImage
-      summary: Bild eines noch nicht gespeicherten Scans
+      summary: Image of a scan not saved yet
       responses:
         '200':
-          description: Das Bild.
+          description: The image.
           content:
             image/jpeg:
               schema: { type: string, format: binary }
@@ -229,10 +229,10 @@ paths:
       - $ref: '#/components/parameters/Token'
     get:
       operationId: listReceipts
-      summary: Belege der Gruppe, neueste zuerst, gelöschte eingeschlossen
+      summary: The group's receipts, newest first, deleted ones included
       responses:
         '200':
-          description: Die Belege.
+          description: The receipts.
           content:
             application/json:
               schema:
@@ -245,7 +245,7 @@ paths:
         '404': { $ref: '#/components/responses/Error' }
     post:
       operationId: createReceipt
-      summary: Beleg mit Positionen und Anteilen speichern
+      summary: Save a receipt with items and shares
       parameters:
         - $ref: '#/components/parameters/Member'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -256,7 +256,7 @@ paths:
             schema: { $ref: '#/components/schemas/ReceiptInput' }
       responses:
         '201':
-          description: Der Beleg ist gespeichert.
+          description: The receipt has been saved.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CreatedId' }
@@ -269,17 +269,17 @@ paths:
       - $ref: '#/components/parameters/Id'
     get:
       operationId: getReceipt
-      summary: Beleg mit Positionen, Anteilen und Verlauf
+      summary: Receipt with items, shares and history
       responses:
         '200':
-          description: Der Beleg.
+          description: The receipt.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ReceiptDetail' }
         '404': { $ref: '#/components/responses/Error' }
     put:
       operationId: updateReceipt
-      summary: Beleg ändern
+      summary: Change a receipt
       parameters:
         - $ref: '#/components/parameters/Member'
       requestBody:
@@ -289,7 +289,7 @@ paths:
             schema: { $ref: '#/components/schemas/ReceiptInput' }
       responses:
         '200':
-          description: Der Beleg nach der Änderung.
+          description: The receipt after the change.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ReceiptDetail' }
@@ -298,12 +298,12 @@ paths:
         '409': { $ref: '#/components/responses/Error' }
     delete:
       operationId: deleteReceipt
-      summary: Beleg löschen (wiederherstellbar)
+      summary: Delete a receipt (restorable)
       parameters:
         - $ref: '#/components/parameters/Member'
       responses:
         '200':
-          description: Der Beleg zählt nicht mehr.
+          description: The receipt no longer counts.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Ok' }
@@ -316,10 +316,10 @@ paths:
       - $ref: '#/components/parameters/Member'
     post:
       operationId: restoreReceipt
-      summary: Beleg wiederherstellen
+      summary: Restore a receipt
       responses:
         '200':
-          description: Der Beleg zählt wieder; die Antwort ist der Beleg.
+          description: The receipt counts again; the answer is the receipt.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ReceiptDetail' }
@@ -331,15 +331,15 @@ paths:
       - $ref: '#/components/parameters/Id'
     get:
       operationId: getReceiptImage
-      summary: Zettelbild
+      summary: Receipt image
       parameters:
         - name: size
           in: query
-          description: Mit `small` eine kleine Fassung für Listen.
+          description: With `small`, a small version for lists.
           schema: { type: string, enum: [small] }
       responses:
         '200':
-          description: Das Bild.
+          description: The image.
           content:
             image/jpeg:
               schema: { type: string, format: binary }
@@ -350,10 +350,10 @@ paths:
       - $ref: '#/components/parameters/Token'
     get:
       operationId: getSettlement
-      summary: Vorschlag der Überweisungen
+      summary: Suggested transfers
       responses:
         '200':
-          description: Die wenigsten Überweisungen, die alle Salden auf null bringen.
+          description: The fewest transfers that bring all balances to zero.
           content:
             application/json:
               schema:
@@ -370,7 +370,7 @@ paths:
       - $ref: '#/components/parameters/Token'
     post:
       operationId: createPayment
-      summary: Zahlung eintragen
+      summary: Record a payment
       parameters:
         - $ref: '#/components/parameters/Member'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -381,7 +381,7 @@ paths:
             schema: { $ref: '#/components/schemas/PaymentInput' }
       responses:
         '201':
-          description: Die Zahlung ist eingetragen.
+          description: The payment has been recorded.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CreatedId' }
@@ -395,10 +395,10 @@ paths:
       - $ref: '#/components/parameters/Member'
     delete:
       operationId: deletePayment
-      summary: Zahlung löschen
+      summary: Delete a payment
       responses:
         '200':
-          description: Die Zahlung zählt nicht mehr.
+          description: The payment no longer counts.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Ok' }
@@ -409,10 +409,10 @@ paths:
       - $ref: '#/components/parameters/Token'
     get:
       operationId: listChanges
-      summary: Änderungsverlauf samt Zahlungen
+      summary: Change history including payments
       responses:
         '200':
-          description: Die letzten 200 Änderungen, neueste zuerst, und alle Zahlungen.
+          description: The last 200 changes, newest first, and all payments.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/History' }
@@ -424,7 +424,7 @@ components:
       name: token
       in: path
       required: true
-      description: Der Link-Code der Gruppe.
+      description: The group's link code.
       schema: { type: string }
     Id:
       name: id
@@ -434,17 +434,17 @@ components:
     Member:
       name: X-Splitti-Member
       in: header
-      description: Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert.
+      description: The acting member for the change history. A member of another group is ignored.
       schema: { type: integer, minimum: 1 }
     IdempotencyKey:
       name: Idempotency-Key
       in: header
-      description: Schlüssel, den das Gerät beim Vormerken vergibt (höchstens 200 druckbare ASCII-Zeichen).
+      description: Key the device assigns when queuing (at most 200 printable ASCII characters).
       schema: { type: string, minLength: 1, maxLength: 200 }
 
   responses:
     Error:
-      description: Die Anfrage wurde abgelehnt.
+      description: The request was rejected.
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
@@ -456,10 +456,10 @@ components:
       properties:
         error:
           type: string
-          description: Kennung für Programme, z. B. `invalid`, `not_found`, `deleted`, `too_large`, `internal`.
+          description: Code for programs, e.g. `invalid`, `not_found`, `deleted`, `too_large`, `internal`.
         message:
           type: string
-          description: Deutscher Satz für die Oberfläche.
+          description: English sentence for the interface.
 
     Ok:
       type: object
@@ -475,17 +475,17 @@ components:
 
     Name:
       type: string
-      description: Wird beschnitten; nicht leer, höchstens 40 Zeichen.
+      description: Trimmed; not empty, at most 40 characters.
       minLength: 1
 
     Date:
       type: string
-      description: Kalenderdatum `JJJJ-MM-TT`.
+      description: Calendar date `YYYY-MM-DD`.
       pattern: '^\d{4}-\d{2}-\d{2}$'
 
     Timestamp:
       type: string
-      description: Zeitpunkt, ISO-8601 in UTC.
+      description: Timestamp, ISO-8601 in UTC.
       pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$'
 
     NewGroup:
@@ -506,7 +506,7 @@ components:
         token: { type: string }
         memberId:
           type: integer
-          description: Das Mitglied, das die Gruppe angelegt hat.
+          description: The member who created the group.
 
     Member:
       type: object
@@ -516,14 +516,14 @@ components:
         name: { type: string }
         color:
           type: string
-          description: Eine der zwölf Farben der Palette, als `#rrggbb`.
+          description: One of the twelve colors of the palette, as `#rrggbb`.
         active:
           type: boolean
-          description: Falsch für Mitglieder, die entfernt wurden, aber in alten Einträgen noch vorkommen.
+          description: False for members who were removed but still appear in old entries.
 
     MemberUpdate:
       type: object
-      description: Mindestens eines der Felder.
+      description: At least one of the fields.
       properties:
         name: { $ref: '#/components/schemas/Name' }
         active: { type: boolean }
@@ -536,7 +536,7 @@ components:
         memberId: { type: integer }
         cents:
           type: integer
-          description: 'Positiv: die Gruppe schuldet diesem Mitglied. Negativ: das Mitglied schuldet der Gruppe.'
+          description: 'Positive: the group owes this member. Negative: the member owes the group.'
 
     GroupInfo:
       type: object
@@ -546,7 +546,7 @@ components:
         createdAt: { $ref: '#/components/schemas/Timestamp' }
         image:
           type: [string, 'null']
-          description: Kennung des Gruppenbilds oder null. Sie ändert sich mit jedem neuen Bild und gehört in die Adresse (`…/image?v=<Kennung>`).
+          description: ID of the group image or null. It changes with every new image and belongs in the address (`…/image?v=<ID>`).
 
     GroupInfoAnswer:
       type: object
@@ -576,15 +576,15 @@ components:
 
     Scan:
       type: object
-      description: Ein Entwurf; gespeichert ist außer dem Bild noch nichts.
+      description: A draft; apart from the image nothing is saved yet.
       required: [imageId, usable, merchant, date, detectedTotalCents, items]
       properties:
         imageId:
           type: string
-          description: Kennung des hochgeladenen Bilds; wird beim Speichern des Belegs mitgegeben.
+          description: ID of the uploaded image; passed along when saving the receipt.
         usable:
           type: boolean
-          description: Falsch, wenn nichts Brauchbares erkannt wurde; der Beleg beginnt dann leer, mit Bild.
+          description: False if nothing usable was recognized; the receipt then starts empty, with the image.
         merchant: { type: string }
         date:
           oneOf:
@@ -604,7 +604,7 @@ components:
         kind: { $ref: '#/components/schemas/ItemKind' }
         needsReview:
           type: boolean
-          description: Die Zeile war nicht vollständig lesbar; die Oberfläche bittet um Prüfung.
+          description: The line was not fully readable; the interface asks for a check.
 
     ItemInput:
       type: object
@@ -612,17 +612,17 @@ components:
       properties:
         id:
           type: integer
-          description: Kennung der bestehenden Position beim Ändern eines Belegs; fehlt bei neuen.
+          description: ID of the existing item when changing a receipt; missing for new ones.
         label:
           type: string
-          description: Wird beschnitten; nicht leer, höchstens 80 Zeichen.
+          description: Trimmed; not empty, at most 80 characters.
         amountCents:
           type: integer
-          description: Nicht null; zwischen −10 000 000 und 10 000 000.
+          description: Not zero; between −10 000 000 and 10 000 000.
         kind: { $ref: '#/components/schemas/ItemKind' }
         memberIds:
           type: array
-          description: Wer die Position zu gleichen Teilen trägt. Leer heißt, niemand trägt sie.
+          description: Who bears the item in equal parts. Empty means nobody bears it.
           items: { type: integer }
 
     ReceiptInput:
@@ -633,12 +633,12 @@ components:
         date: { $ref: '#/components/schemas/Date' }
         merchant:
           type: string
-          description: Wird beschnitten; nicht leer, höchstens 60 Zeichen.
+          description: Trimmed; not empty, at most 60 characters.
         source: { $ref: '#/components/schemas/ReceiptSource' }
         detectedTotalCents: { type: [integer, 'null'] }
         imageId:
           type: [string, 'null']
-          description: Aus `Scan`; nur beim Anlegen eines gescannten Belegs.
+          description: From `Scan`; only when creating a scanned receipt.
         items:
           type: array
           minItems: 1
@@ -656,15 +656,15 @@ components:
         paidBy: { type: integer }
         totalCents:
           type: integer
-          description: Summe aller Positionen, also was bezahlt wurde. Positionen ohne Zuordnung gehören dazu, zählen aber nicht für die Salden.
+          description: Sum of all items, i.e. what was paid. Unassigned items are included but do not count for the balances.
         hasImage: { type: boolean }
         itemCount: { type: integer }
         openCount:
           type: integer
-          description: Zahl der Positionen ohne Zuordnung.
+          description: Number of unassigned items.
         createdAt: { $ref: '#/components/schemas/Timestamp' }
         deletedAt:
-          description: Zeitpunkt, wenn der Beleg gelöscht ist (und wiederhergestellt werden kann).
+          description: Timestamp if the receipt is deleted (and can be restored).
           oneOf:
             - $ref: '#/components/schemas/Timestamp'
             - type: 'null'
@@ -696,7 +696,7 @@ components:
         id: { type: integer }
         memberId:
           type: [integer, 'null']
-          description: Wer geändert hat; null, wenn unbekannt.
+          description: Who made the change; null if unknown.
         at: { $ref: '#/components/schemas/Timestamp' }
         entity:
           type: string
@@ -705,7 +705,7 @@ components:
         action: { type: string }
         summary:
           type: string
-          description: Deutscher Satz ohne Subjekt, z. B. „hat den Beleg angelegt“.
+          description: Sentence without a subject in the third person, e.g. "created the receipt".
 
     ReceiptDetail:
       allOf:
@@ -719,7 +719,7 @@ components:
               items: { $ref: '#/components/schemas/Item' }
             shares:
               type: array
-              description: Was jedes Mitglied von diesem Beleg trägt, gerundet nach den Aufteilungsregeln.
+              description: What each member bears of this receipt, rounded per the split rules.
               items: { $ref: '#/components/schemas/Share' }
             history:
               type: array
@@ -741,7 +741,7 @@ components:
         to: { type: integer }
         amountCents:
           type: integer
-          description: Größer als null, höchstens 10 000 000.
+          description: Greater than zero, at most 10 000 000.
         date: { $ref: '#/components/schemas/Date' }
 
     Payment:

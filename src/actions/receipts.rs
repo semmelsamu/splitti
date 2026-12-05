@@ -40,21 +40,21 @@ pub struct ReceiptInput {
 
 impl ReceiptInput {
     pub fn parse(fields: &Fields) -> ApiResult<Self> {
-        let paid_by = input::id(fields.get("paidBy"), "Es fehlt, wer bezahlt hat.")?;
+        let paid_by = input::id(fields.get("paidBy"), "Who paid is missing.")?;
         let date = input::date(fields.get("date"))?;
         let merchant = input::text(
             fields.get("merchant"),
-            "Die Bezeichnung fehlt.",
+            "The merchant is missing.",
             60,
-            "Die Bezeichnung ist zu lang (höchstens 60 Zeichen).",
+            "The merchant is too long (at most 60 characters).",
         )?;
         let source = match fields.get("source") {
             Some(Value::String(source)) if source == "scan" || source == "manual" => source.clone(),
-            _ => return Err(ApiError::invalid("Die Herkunft des Belegs ist ungültig.")),
+            _ => return Err(ApiError::invalid("The source of the receipt is invalid.")),
         };
         let detected_total_cents = match fields.get("detectedTotalCents") {
             None | Some(Value::Null) => None,
-            value => Some(input::cents(value, "Die Zettelsumme")?),
+            value => Some(input::cents(value, "The receipt total")?),
         };
         let image_id = match fields.get("imageId") {
             None | Some(Value::Null) => None,
@@ -63,13 +63,13 @@ impl ReceiptInput {
         };
         let items = match fields.get("items") {
             Some(Value::Array(items)) if items.is_empty() => {
-                return Err(ApiError::invalid("Der Beleg hat keine Positionen."));
+                return Err(ApiError::invalid("The receipt has no items."));
             }
             Some(Value::Array(items)) if items.len() > 300 => {
-                return Err(ApiError::invalid("Der Beleg hat zu viele Positionen."));
+                return Err(ApiError::invalid("The receipt has too many items."));
             }
             Some(Value::Array(items)) => items.iter().map(ItemInput::parse).collect::<ApiResult<Vec<_>>>()?,
-            _ => return Err(ApiError::invalid("Der Beleg hat keine Positionen.")),
+            _ => return Err(ApiError::invalid("The receipt has no items.")),
         };
 
         Ok(Self {
@@ -90,30 +90,30 @@ impl ItemInput {
 
         let id = match fields.get("id") {
             None => None,
-            value => Some(input::id(value, "Die Eingabe ist ungültig.")?),
+            value => Some(input::id(value, "The input is invalid.")?),
         };
         let label = input::text(
             fields.get("label"),
-            "Die Bezeichnung einer Position fehlt.",
+            "An item's name is missing.",
             80,
-            "Die Bezeichnung einer Position ist zu lang (höchstens 80 Zeichen).",
+            "An item's name is too long (at most 80 characters).",
         )?;
-        let amount_cents = input::cents(fields.get("amountCents"), "Der Betrag einer Position")?;
+        let amount_cents = input::cents(fields.get("amountCents"), "An item's amount")?;
         if amount_cents == 0 {
-            return Err(ApiError::invalid("Eine Position hat noch keinen Preis."));
+            return Err(ApiError::invalid("An item has no price yet."));
         }
         let kind = match fields.get("kind") {
             Some(Value::String(kind)) if ["item", "deposit", "discount"].contains(&kind.as_str()) => kind.clone(),
-            _ => return Err(ApiError::invalid("Die Art einer Position ist ungültig.")),
+            _ => return Err(ApiError::invalid("An item's kind is invalid.")),
         };
         // May be empty: a position nobody is selected for is borne by nobody and does not count
         // for the balances. The app warns before saving such a receipt.
         let member_ids = match fields.get("memberIds") {
             Some(Value::Array(ids)) => ids
                 .iter()
-                .map(|value| input::id(Some(value), "Die Eingabe ist ungültig."))
+                .map(|value| input::id(Some(value), "The input is invalid."))
                 .collect::<ApiResult<Vec<_>>>()?,
-            _ => return Err(ApiError::invalid("Die Zuordnung einer Position fehlt.")),
+            _ => return Err(ApiError::invalid("An item's assignment is missing.")),
         };
 
         Ok(Self {
@@ -214,7 +214,7 @@ pub struct ReceiptDetail {
 }
 
 fn unknown_receipt() -> ApiError {
-    ApiError::new(404, "not_found", "Diesen Beleg gibt es in der Gruppe nicht.")
+    ApiError::new(404, "not_found", "This receipt does not exist in the group.")
 }
 
 /// The receipt with this id in this group, deleted or not; otherwise a 404.
@@ -240,12 +240,12 @@ async fn assert_members_of_group(group: &Group, input: &ReceiptInput) -> laravel
         .collect();
 
     if !names.contains_key(&input.paid_by) {
-        return Err(ApiError::invalid("Wer bezahlt hat, gehört nicht zur Gruppe.").into());
+        return Err(ApiError::invalid("Whoever paid is not in the group.").into());
     }
     for item in &input.items {
         if item.member_ids.iter().any(|member_id| !names.contains_key(member_id)) {
             return Err(ApiError::invalid(format!(
-                "Bei „{}“ ist jemand ausgewählt, der nicht zur Gruppe gehört.",
+                "“{}” has someone selected who is not in the group.",
                 item.label
             ))
             .into());
@@ -304,15 +304,7 @@ pub async fn create(group: &Group, input: &ReceiptInput, actor: Option<i64>) -> 
         for (position, item) in input.items.iter().enumerate() {
             insert_item(receipt_id, item, position as i64).await?;
         }
-        changes::log(
-            group_id,
-            actor,
-            "receipt",
-            receipt_id,
-            "created",
-            "hat den Beleg angelegt",
-        )
-        .await?;
+        changes::log(group_id, actor, "receipt", receipt_id, "created", "added the receipt").await?;
 
         Ok(receipt_id)
     })
@@ -426,11 +418,11 @@ pub async fn image_path(group: &Group, receipt_id: i64) -> laravel::Result<Strin
 
     Ok(row
         .image_path
-        .ok_or_else(|| ApiError::new(404, "not_found", "Zu diesem Beleg gibt es kein Zettelbild."))?)
+        .ok_or_else(|| ApiError::new(404, "not_found", "This receipt has no photo."))?)
 }
 
 fn quote(label: &str) -> String {
-    format!("„{label}“")
+    format!("“{label}”")
 }
 
 /// One sentence per kind of change; many changes of a kind are counted instead of listed.
@@ -448,7 +440,7 @@ pub async fn update(group: &Group, receipt_id: i64, input: &ReceiptInput, actor:
         return Err(ApiError::new(
             409,
             "deleted",
-            "Dieser Beleg ist gelöscht. Stelle ihn wieder her, bevor du ihn änderst.",
+            "This receipt is deleted. Restore it before you change it.",
         )
         .into());
     }
@@ -459,7 +451,7 @@ pub async fn update(group: &Group, receipt_id: i64, input: &ReceiptInput, actor:
     for item in &input.items {
         if item.id.is_some_and(|id| !before_by_id.contains_key(&id)) {
             return Err(
-                ApiError::invalid(format!("Die Position „{}“ gehört nicht zu diesem Beleg.", item.label)).into(),
+                ApiError::invalid(format!("The item “{}” does not belong to this receipt.", item.label)).into(),
             );
         }
     }
@@ -467,15 +459,15 @@ pub async fn update(group: &Group, receipt_id: i64, input: &ReceiptInput, actor:
     // What changed, in words for the change log.
     let mut lines: Vec<String> = Vec::new();
     if input.merchant != row.merchant {
-        lines.push(format!("hat den Beleg in {} umbenannt", quote(&input.merchant)));
+        lines.push(format!("renamed the receipt to {}", quote(&input.merchant)));
     }
     if input.date != row.date {
-        lines.push(format!("hat das Datum auf {} geändert", german_date(&input.date)));
+        lines.push(format!("changed the date to {}", german_date(&input.date)));
     }
     if input.paid_by != row.paid_by {
         let name = |id: i64| member_names.get(&id).map(String::as_str).unwrap_or("?");
         lines.push(format!(
-            "hat „Bezahlt von“ von {} auf {} geändert",
+            "changed “Paid by” from {} to {}",
             name(row.paid_by),
             name(input.paid_by)
         ));
@@ -489,11 +481,11 @@ pub async fn update(group: &Group, receipt_id: i64, input: &ReceiptInput, actor:
             continue;
         };
         if old.label != item.label {
-            renamed.push(format!("{} in {}", quote(&old.label), quote(&item.label)));
+            renamed.push(format!("{} to {}", quote(&old.label), quote(&item.label)));
         }
         if old.amount_cents != item.amount_cents {
             repriced.push(format!(
-                "{} von {} auf {}",
+                "{} from {} to {}",
                 quote(&item.label),
                 format_euro(old.amount_cents),
                 format_euro(item.amount_cents)
@@ -511,28 +503,28 @@ pub async fn update(group: &Group, receipt_id: i64, input: &ReceiptInput, actor:
 
     lines.extend(sentences(
         &renamed,
-        |text| format!("hat {text} umbenannt"),
-        |count| format!("hat {count} Positionen umbenannt"),
+        |text| format!("renamed {text}"),
+        |count| format!("renamed {count} items"),
     ));
     lines.extend(sentences(
         &repriced,
-        |text| format!("hat den Preis von {text} geändert"),
-        |count| format!("hat den Preis von {count} Positionen geändert"),
+        |text| format!("changed the price of {text}"),
+        |count| format!("changed the price of {count} items"),
     ));
     lines.extend(sentences(
         &reassigned,
-        |label| format!("hat {} neu zugeordnet", quote(label)),
-        |count| format!("hat {count} Positionen neu zugeordnet"),
+        |label| format!("reassigned {}", quote(label)),
+        |count| format!("reassigned {count} items"),
     ));
     lines.extend(sentences(
         &added,
-        |label| format!("hat {} hinzugefügt", quote(label)),
-        |count| format!("hat {count} Positionen hinzugefügt"),
+        |label| format!("added {}", quote(label)),
+        |count| format!("added {count} items"),
     ));
     lines.extend(sentences(
         &removed,
-        |label| format!("hat {} gelöscht", quote(label)),
-        |count| format!("hat {count} Positionen gelöscht"),
+        |label| format!("deleted {}", quote(label)),
+        |count| format!("deleted {count} items"),
     ));
 
     let reordered = lines.is_empty()
@@ -607,15 +599,7 @@ pub async fn delete(group: &Group, receipt_id: i64, actor: Option<i64>) -> larav
             .update()
             .await?;
 
-        changes::log(
-            group_id,
-            actor,
-            "receipt",
-            receipt_id,
-            "deleted",
-            "hat den Beleg gelöscht",
-        )
-        .await
+        changes::log(group_id, actor, "receipt", receipt_id, "deleted", "deleted the receipt").await
     })
     .await
 }
@@ -638,7 +622,7 @@ pub async fn restore(group: &Group, receipt_id: i64, actor: Option<i64>) -> lara
             "receipt",
             receipt_id,
             "restored",
-            "hat den Beleg wiederhergestellt",
+            "restored the receipt",
         )
         .await
     })

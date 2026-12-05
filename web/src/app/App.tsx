@@ -43,21 +43,21 @@ export default function App() {
             <ScrollToTop />
             <Routes>
                 <Route path="/" element={<Start />} />
-                <Route path="/neu" element={<CreateGroup />} />
-                <Route path="/unterwegs" element={<Away />} />
-                <Route path="/unterwegs/foto" element={<AwayPhoto />} />
-                <Route path="/unterwegs/eintrag" element={<AwayEntry />} />
-                <Route path="/unterwegs/eintrag/:id" element={<AwayEntry />} />
+                <Route path="/new" element={<CreateGroup />} />
+                <Route path="/away" element={<Away />} />
+                <Route path="/away/photo" element={<AwayPhoto />} />
+                <Route path="/away/entry" element={<AwayEntry />} />
+                <Route path="/away/entry/:id" element={<AwayEntry />} />
                 <Route path="/g/:token" element={<GroupScreens />}>
                     <Route index element={<Overview />} />
-                    <Route path="einstellungen" element={<Settings />} />
+                    <Route path="settings" element={<Settings />} />
                     <Route path="scan" element={<Scan />} />
-                    <Route path="manuell" element={<ManualEntry />} />
-                    <Route path="verlauf" element={<History />} />
-                    <Route path="begleichen" element={<Settle />} />
-                    <Route path="beleg/neu" element={<SplitReceipt key="neu" />} />
-                    <Route path="beleg/:id" element={<ReceiptDetailScreen />} />
-                    <Route path="beleg/:id/bearbeiten" element={<EditReceiptScreen />} />
+                    <Route path="manual" element={<ManualEntry />} />
+                    <Route path="history" element={<History />} />
+                    <Route path="settle" element={<Settle />} />
+                    <Route path="receipt/new" element={<SplitReceipt key="new" />} />
+                    <Route path="receipt/:id" element={<ReceiptDetailScreen />} />
+                    <Route path="receipt/:id/edit" element={<EditReceiptScreen />} />
                 </Route>
                 <Route path="*" element={<NotFound />} />
             </Routes>
@@ -102,10 +102,10 @@ function NotFound() {
     return (
         <Screen title="Splitti" titleAs="div">
             <div className="flex flex-col gap-4 p-4">
-                <h1 className="m-0 text-2xl font-semibold">Seite nicht gefunden</h1>
-                <p className="m-0 text-sm text-muted">Diese Adresse gibt es in Splitti nicht.</p>
+                <h1 className="m-0 text-2xl font-semibold">Page not found</h1>
+                <p className="m-0 text-sm text-muted">This address does not exist in Splitti.</p>
                 <Link to="/" className="font-semibold text-accent">
-                    Zur Startseite
+                    To the start page
                 </Link>
             </div>
         </Screen>

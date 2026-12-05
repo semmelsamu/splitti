@@ -30,7 +30,7 @@ export function Settings() {
     const group = useGroup();
     const [toast, showToast] = useToast();
     const away = useAwayData();
-    /** What is queued for this group or recognised and not yet split; it leaves the device with the group. */
+    /** What is queued for this group or recognized and not yet split; it leaves the device with the group. */
     const waiting = away
         ? away.queue.filter((item) => item.token === group.token).length +
           away.scans.filter((stored) => stored.token === group.token).length
@@ -65,15 +65,15 @@ export function Settings() {
 
     const share = async () => {
         const result = await shareInvitation(group.token, group.name);
-        if (result === 'copied') showToast('Link kopiert');
-        if (result === 'unavailable') showToast('Bitte den Link von Hand kopieren');
+        if (result === 'copied') showToast('Link copied');
+        if (result === 'unavailable') showToast('Please copy the link by hand');
     };
 
     const choosePicture = (input: HTMLInputElement) => {
         const file = input.files?.[0];
         // The same file can be chosen again after an error.
         input.value = '';
-        if (file) void run(() => api.setGroupImage(group.token, file), 'Gruppenbild gespeichert');
+        if (file) void run(() => api.setGroupImage(group.token, file), 'Group picture saved');
     };
 
     if (choosingIdentity) {
@@ -85,7 +85,7 @@ export function Settings() {
                     members: group.members,
                     balances: [],
                 }}
-                back={`/g/${group.token}/einstellungen`}
+                back={`/g/${group.token}/settings`}
                 onChosen={async () => {
                     await group.reload();
                     setChoosingIdentity(false);
@@ -97,26 +97,26 @@ export function Settings() {
     const removed = group.members.filter((member) => !member.active);
 
     return (
-        <Screen title="Gruppeneinstellungen" back={`/g/${group.token}`}>
+        <Screen title="Group settings" back={`/g/${group.token}`}>
             <div className="flex flex-col gap-6 p-4">
                 <ErrorNote>{error}</ErrorNote>
 
-                <section className="flex items-center gap-4" aria-label="Gruppenbild">
+                <section className="flex items-center gap-4" aria-label="Group picture">
                     <GroupAvatar
                         name={group.name}
                         src={group.imageUrl}
                         size={72}
-                        alt="Gruppenbild"
+                        alt="Group picture"
                     />
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                        <SectionTitle>Gruppenbild</SectionTitle>
+                        <SectionTitle>Group picture</SectionTitle>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                             <Button
                                 variant="secondary"
                                 disabled={busy}
                                 onClick={() => pictureInput.current?.click()}
                             >
-                                {group.imageUrl ? 'Bild ändern' : 'Bild wählen'}
+                                {group.imageUrl ? 'Change picture' : 'Choose picture'}
                             </Button>
                             {group.imageUrl && (
                                 <Button
@@ -125,11 +125,11 @@ export function Settings() {
                                     onClick={() =>
                                         void run(
                                             () => api.removeGroupImage(group.token),
-                                            'Gruppenbild entfernt',
+                                            'Group picture removed',
                                         )
                                     }
                                 >
-                                    Bild entfernen
+                                    Remove picture
                                 </Button>
                             )}
                         </div>
@@ -139,7 +139,7 @@ export function Settings() {
                         type="file"
                         accept="image/*"
                         className="hidden"
-                        aria-label="Gruppenbild wählen"
+                        aria-label="Choose group picture"
                         onChange={(event) => choosePicture(event.currentTarget)}
                     />
                 </section>
@@ -148,12 +148,12 @@ export function Settings() {
                     className="flex flex-col gap-2"
                     onSubmit={(event) => {
                         event.preventDefault();
-                        void run(() => api.renameGroup(group.token, name), 'Name gespeichert');
+                        void run(() => api.renameGroup(group.token, name), 'Name saved');
                     }}
                 >
                     <div className="flex items-end gap-2">
                         <TextField
-                            label="Name der Gruppe"
+                            label="Group name"
                             value={name}
                             onChange={setName}
                             maxLength={40}
@@ -164,18 +164,18 @@ export function Settings() {
                             variant="secondary"
                             disabled={busy || name.trim() === '' || name.trim() === group.name}
                         >
-                            Speichern
+                            Save
                         </Button>
                     </div>
                 </form>
 
                 <section className="flex flex-col gap-2">
-                    <SectionTitle>Mitglieder</SectionTitle>
+                    <SectionTitle>Members</SectionTitle>
                     <Card>
                         {group.activeMembers.map((member) => (
                             <div key={member.id} className="flex items-center pr-1 pl-0.5">
                                 <IconButton
-                                    label={`Farbe von ${member.name} wählen`}
+                                    label={`Choose color for ${member.name}`}
                                     onClick={() => setColoring(member)}
                                 >
                                     <MemberDot color={member.color} size={20} />
@@ -183,11 +183,11 @@ export function Settings() {
                                 <span className="min-w-0 flex-1 truncate">
                                     {member.name}
                                     {member.id === group.me.id && (
-                                        <span className="text-muted"> (du)</span>
+                                        <span className="text-muted"> (you)</span>
                                     )}
                                 </span>
                                 <IconButton
-                                    label={`${member.name} umbenennen`}
+                                    label={`Rename ${member.name}`}
                                     className="text-muted"
                                     onClick={() => setRenaming(member)}
                                 >
@@ -198,7 +198,7 @@ export function Settings() {
                                     <span className="w-11" />
                                 ) : (
                                     <IconButton
-                                        label={`${member.name} entfernen`}
+                                        label={`Remove ${member.name}`}
                                         className="text-muted"
                                         onClick={() => setRemoving(member)}
                                     >
@@ -218,7 +218,7 @@ export function Settings() {
                         }}
                     >
                         <TextField
-                            label="Name des neuen Mitglieds"
+                            label="Name of the new member"
                             hideLabel
                             placeholder="Name"
                             value={newMember}
@@ -231,18 +231,18 @@ export function Settings() {
                             variant="secondary"
                             disabled={busy || newMember.trim() === ''}
                         >
-                            Hinzufügen
+                            Add
                         </Button>
                     </form>
                     <Hint>
-                        Wer schon in Belegen oder Zahlungen vorkommt, wird beim Entfernen nur
-                        ausgeblendet; alte Belege und Salden bleiben, wie sie sind.
+                        Anyone who already appears in receipts or payments is only hidden when
+                        removed; old receipts and balances stay as they are.
                     </Hint>
                 </section>
 
                 {removed.length > 0 && (
                     <section className="flex flex-col gap-2">
-                        <SectionTitle>Entfernte Mitglieder</SectionTitle>
+                        <SectionTitle>Removed members</SectionTitle>
                         <Card>
                             {removed.map((member) => (
                                 <div key={member.id} className="flex items-center pr-2 pl-3.5">
@@ -260,7 +260,7 @@ export function Settings() {
                                             )
                                         }
                                     >
-                                        Wieder aufnehmen
+                                        Add back
                                     </Button>
                                 </div>
                             ))}
@@ -269,19 +269,19 @@ export function Settings() {
                 )}
 
                 <section className="flex flex-col gap-2">
-                    <SectionTitle>Dieses Gerät</SectionTitle>
+                    <SectionTitle>This device</SectionTitle>
                     <div className="flex items-center gap-3 rounded-lg border border-line py-1 pr-2 pl-3.5">
                         <span className="min-w-0 flex-1 truncate">
-                            Du bist <strong>{group.me.name}</strong>
+                            You are <strong>{group.me.name}</strong>
                         </span>
                         <Button variant="text" onClick={() => setChoosingIdentity(true)}>
-                            Ändern
+                            Change
                         </Button>
                     </div>
                 </section>
 
                 <section className="flex flex-col gap-2">
-                    <SectionTitle>Einladungslink</SectionTitle>
+                    <SectionTitle>Invite link</SectionTitle>
                     <p
                         className="m-0 select-all break-all rounded-lg border border-line bg-panel p-3 text-sm"
                         data-testid="invitation-link"
@@ -289,11 +289,11 @@ export function Settings() {
                         {invitationLink(group.token)}
                     </p>
                     <Button variant="secondary" onClick={() => void share()}>
-                        Link teilen
+                        Share link
                     </Button>
                     <Hint>
-                        Wer den Link hat, darf in der Gruppe alles: Belege ändern, Mitglieder
-                        entfernen. Gib ihn nur an Mitglieder weiter.
+                        Whoever has the link can do everything in the group: change receipts, remove
+                        members. Only pass it on to members.
                     </Hint>
                 </section>
 
@@ -303,7 +303,7 @@ export function Settings() {
                         className="self-start"
                         onClick={() => setForgetting(true)}
                     >
-                        Gruppe von diesem Gerät entfernen
+                        Remove group from this device
                     </Button>
                 </section>
             </div>
@@ -339,10 +339,10 @@ export function Settings() {
             )}
 
             {removing && (
-                <Dialog title={`${removing.name} entfernen?`} onClose={() => setRemoving(null)}>
+                <Dialog title={`Remove ${removing.name}?`} onClose={() => setRemoving(null)}>
                     <p className="m-0 text-sm text-muted">
-                        {removing.name} kann danach für neue Belege nicht mehr ausgewählt werden.
-                        Bestehende Belege, Zahlungen und der Saldo bleiben erhalten.
+                        {removing.name} can then no longer be chosen for new receipts. Existing
+                        receipts, payments and the balance stay.
                     </p>
                     <Button
                         disabled={busy}
@@ -352,29 +352,26 @@ export function Settings() {
                             ).then(() => setRemoving(null))
                         }
                     >
-                        Entfernen
+                        Remove
                     </Button>
                     <Button variant="secondary" onClick={() => setRemoving(null)}>
-                        Abbrechen
+                        Cancel
                     </Button>
                 </Dialog>
             )}
 
             {forgetting && (
-                <Dialog
-                    title="Gruppe von diesem Gerät entfernen?"
-                    onClose={() => setForgetting(false)}
-                >
+                <Dialog title="Remove group from this device?" onClose={() => setForgetting(false)}>
                     <p className="m-0 text-sm text-muted">
-                        Die Gruppe bleibt bestehen, sie verschwindet nur von der Startseite dieses
-                        Geräts. Mit dem Einladungslink kommst du wieder hinein; heb ihn auf, bevor
-                        du die Gruppe entfernst.
+                        The group itself stays; it only disappears from the start page of this
+                        device. The invite link gets you back in, so keep it before you remove the
+                        group.
                     </p>
                     {waiting > 0 && (
                         <ErrorNote>
                             {waiting === 1
-                                ? 'Für diese Gruppe ist noch etwas vorgemerkt. Es wird dabei gelöscht.'
-                                : `Für diese Gruppe sind noch ${waiting} Fotos oder Einträge vorgemerkt. Sie werden dabei gelöscht.`}
+                                ? 'Something is still queued for this group. It will be deleted.'
+                                : `${waiting} photos or entries are still queued for this group. They will be deleted.`}
                         </ErrorNote>
                     )}
                     <Button
@@ -384,10 +381,10 @@ export function Settings() {
                             navigate('/', { replace: true });
                         }}
                     >
-                        Von diesem Gerät entfernen
+                        Remove from this device
                     </Button>
                     <Button variant="secondary" onClick={() => setForgetting(false)}>
-                        Abbrechen
+                        Cancel
                     </Button>
                 </Dialog>
             )}
@@ -411,7 +408,7 @@ function ColorDialog({
     error: string;
 }) {
     return (
-        <Dialog title={`Farbe von ${member.name}`} onClose={onClose}>
+        <Dialog title={`Color for ${member.name}`} onClose={onClose}>
             <div className="grid grid-cols-6 justify-items-center gap-y-2">
                 {MEMBER_COLORS.map((color) => {
                     const current = color.value === member.color;
@@ -457,7 +454,7 @@ function RenameDialog({
 }) {
     const [name, setName] = useState(member.name);
     return (
-        <Dialog title={`${member.name} umbenennen`} onClose={onClose}>
+        <Dialog title={`Rename ${member.name}`} onClose={onClose}>
             <form
                 className="flex flex-col gap-4"
                 onSubmit={(event) => {
@@ -471,7 +468,7 @@ function RenameDialog({
                     type="submit"
                     disabled={busy || name.trim() === '' || name.trim() === member.name}
                 >
-                    Speichern
+                    Save
                 </Button>
             </form>
         </Dialog>

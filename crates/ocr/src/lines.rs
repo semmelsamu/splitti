@@ -7,7 +7,7 @@ use crate::types::{OcrLine, TextFragment};
 ///
 /// `slope` is the prevailing tilt of the lines (dy/dx). Following that tilt back
 /// to x = 0 gives every fragment a "row position"; fragments of one line share
-/// it, neighbouring lines differ by a full line pitch.
+/// it, neighboring lines differ by a full line pitch.
 ///
 /// `letter_height` is the median letter height in pixels, the unit for "close enough".
 pub fn assemble_lines(fragments: &[TextFragment], slope: f64, letter_height: f64) -> Vec<OcrLine> {

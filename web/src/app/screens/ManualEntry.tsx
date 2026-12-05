@@ -1,4 +1,4 @@
-// Screen 7: costs without a receipt (wireframe manueller-eintrag.html).
+// Screen 7: costs without a receipt (wireframe manual-entry.html).
 // Either one amount shared by some people, or a receipt whose positions are
 // typed in on the split screen. The two are views of one entry: the switch at
 // the top is on both, and what is filled in survives switching.
@@ -91,7 +91,7 @@ export function ManualEntry() {
         const day = date || todayIso();
         const draft = positionsDraft() ?? emptyDraft(paidBy, merchant, day);
         storeDraft(group.token, { ...draft, paidBy, merchant, date: day });
-        navigate(`/g/${group.token}/beleg/neu`, { replace: true });
+        navigate(`/g/${group.token}/receipt/new`, { replace: true });
     };
 
     const leave = () => {
@@ -107,7 +107,7 @@ export function ManualEntry() {
 
     return (
         <Screen
-            title="Manueller Eintrag"
+            title="Manual entry"
             back={`/g/${group.token}`}
             onBack={goBack}
             footer={
@@ -116,7 +116,7 @@ export function ManualEntry() {
                         {perPerson}
                     </div>
                     <Button disabled={busy || !canSave} onClick={() => void save()}>
-                        Speichern
+                        Save
                     </Button>
                 </>
             }
@@ -133,8 +133,8 @@ export function ManualEntry() {
                 <AmountEntryFields form={form} onChange={setForm} />
 
                 <p className="m-0 text-[13px] text-muted">
-                    „Beleg mit Positionen“ öffnet einen leeren Beleg im Aufteilungs-Screen, in dem
-                    du die Positionen selbst einträgst.
+                    "Receipt with items" opens an empty receipt on the split screen, where you enter
+                    the items yourself.
                 </p>
                 <ErrorNote>{error}</ErrorNote>
                 {/* Lets the Enter key submit the form. */}
@@ -142,14 +142,14 @@ export function ManualEntry() {
             </form>
 
             {leaving && (
-                <Dialog title="Beleg verwerfen?" onClose={() => setLeaving(false)}>
+                <Dialog title="Discard receipt?" onClose={() => setLeaving(false)}>
                     <p className="m-0 text-sm text-muted">
-                        Unter „Beleg mit Positionen“ sind Positionen eingetragen, die noch nicht
-                        gespeichert sind. Sie gehen verloren.
+                        Under "Receipt with items" there are items that are not saved yet. They will
+                        be lost.
                     </p>
-                    <Button onClick={leave}>Verwerfen</Button>
+                    <Button onClick={leave}>Discard</Button>
                     <Button variant="secondary" onClick={() => setLeaving(false)}>
-                        Weiter bearbeiten
+                        Keep editing
                     </Button>
                 </Dialog>
             )}

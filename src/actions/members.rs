@@ -1,4 +1,4 @@
-//! Members are names with a colour, not accounts.
+//! Members are names with a color, not accounts.
 
 use laravel::db;
 use serde::Serialize;
@@ -27,7 +27,7 @@ pub struct MemberUpdate {
 
 impl MemberUpdate {
     pub fn parse(fields: &Fields) -> ApiResult<Self> {
-        let name = fields.optional_name("name", "Der Name")?;
+        let name = fields.optional_name("name", "The name")?;
         let active = match fields.get("active") {
             None => None,
             Some(serde_json::Value::Bool(active)) => Some(*active),
@@ -36,11 +36,11 @@ impl MemberUpdate {
         let color = match fields.get("color") {
             None => None,
             Some(serde_json::Value::String(color)) if is_member_color(color) => Some(color.clone()),
-            Some(_) => return Err(ApiError::invalid("Diese Farbe steht nicht zur Auswahl.")),
+            Some(_) => return Err(ApiError::invalid("This color is not available.")),
         };
 
         if name.is_none() && active.is_none() && color.is_none() {
-            return Err(ApiError::invalid("Es wurde nichts zum Ändern angegeben."));
+            return Err(ApiError::invalid("Nothing to change was given."));
         }
 
         Ok(Self { name, active, color })
@@ -61,7 +61,7 @@ pub async fn get(group_id: i64, member_id: i64) -> laravel::Result<Member> {
         db::query!("SELECT id, name, color, active FROM members WHERE id = {member_id} AND group_id = {group_id}")
             .select_one_as::<Member>()
             .await?
-            .ok_or_else(|| ApiError::new(404, "not_found", "Dieses Mitglied gibt es in der Gruppe nicht."))?;
+            .ok_or_else(|| ApiError::new(404, "not_found", "This member does not exist in the group."))?;
 
     Ok(member)
 }
@@ -74,7 +74,7 @@ pub async fn add(group: &Group, name: &str, actor: Option<i64>) -> laravel::Resu
     let existing = list(group.id).await?;
     let same = existing.iter().find(|member| same_name(&member.name, name)).cloned();
     if same.as_ref().is_some_and(|member| member.active) {
-        return Err(ApiError::invalid(format!("„{name}“ gibt es in der Gruppe schon.")).into());
+        return Err(ApiError::invalid(format!("“{name}” is already in the group.")).into());
     }
 
     let group_id = group.id;
@@ -85,7 +85,7 @@ pub async fn add(group: &Group, name: &str, actor: Option<i64>) -> laravel::Resu
             db::query!("UPDATE members SET active = 1 WHERE id = {member_id}")
                 .update()
                 .await?;
-            let summary = format!("hat „{}“ wieder aufgenommen", member.name);
+            let summary = format!("brought back “{}”", member.name);
             changes::log(
                 group_id,
                 actor.or(Some(member.id)),
@@ -113,8 +113,8 @@ pub async fn add(group: &Group, name: &str, actor: Option<i64>) -> laravel::Resu
 
         // Someone who adds themselves has no identity yet; the entry is theirs.
         let summary = match actor {
-            None => "ist der Gruppe beigetreten".to_owned(),
-            Some(_) => format!("hat „{name}“ hinzugefügt"),
+            None => "joined the group".to_owned(),
+            Some(_) => format!("added “{name}”"),
         };
         changes::log(
             group_id,
@@ -136,7 +136,7 @@ pub async fn add(group: &Group, name: &str, actor: Option<i64>) -> laravel::Resu
     .await
 }
 
-/// Renames, recolours, removes or re-admits a member. Removing deletes a member that has no
+/// Renames, recolors, removes or re-admits a member. Removing deletes a member that has no
 /// entries at all; a member with entries is only deactivated, so that old receipts and balances
 /// stay correct. Returns the member afterwards, or `None` if it was deleted for good.
 pub async fn update(
@@ -157,13 +157,13 @@ pub async fn update(
                 .iter()
                 .any(|other| other.id != member.id && same_name(&other.name, new_name));
             if taken {
-                return Err(ApiError::invalid(format!("„{new_name}“ gibt es in der Gruppe schon.")).into());
+                return Err(ApiError::invalid(format!("“{new_name}” is already in the group.")).into());
             }
 
             db::query!("UPDATE members SET name = {new_name} WHERE id = {member_id}")
                 .update()
                 .await?;
-            let summary = format!("hat „{}“ in „{new_name}“ umbenannt", member.name);
+            let summary = format!("renamed “{}” to “{new_name}”", member.name);
             changes::log(group_id, actor, "member", member_id, "renamed", &summary).await?;
             current.name = new_name.to_owned();
         }
@@ -173,7 +173,7 @@ pub async fn update(
                 .update()
                 .await?;
             let summary = format!(
-                "hat die Farbe von „{}“ auf {} geändert",
+                "changed the color of “{}” to {}",
                 current.name,
                 member_color_name(color)
             );
@@ -182,7 +182,7 @@ pub async fn update(
         }
 
         if input.active == Some(false) && current.active {
-            let summary = format!("hat „{}“ entfernt", current.name);
+            let summary = format!("removed “{}”", current.name);
 
             // The actor's own log entries count as entries, so check before logging.
             if !has_entries(member_id).await? && actor != Some(member_id) {
@@ -203,7 +203,7 @@ pub async fn update(
             db::query!("UPDATE members SET active = 1 WHERE id = {member_id}")
                 .update()
                 .await?;
-            let summary = format!("hat „{}“ wieder aufgenommen", current.name);
+            let summary = format!("brought back “{}”", current.name);
             changes::log(group_id, actor, "member", member_id, "reactivated", &summary).await?;
             current.active = true;
         }

@@ -4,7 +4,7 @@
 //!
 //! What is asserted is what matters for splitting costs and what proved stable:
 //! amounts, total, date. Exact names are not asserted letter by letter; the
-//! detailed result per line is in docs/OCR-BERICHT-0.3.md.
+//! detailed result per line is in docs/OCR-REPORT-0.3.md.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;

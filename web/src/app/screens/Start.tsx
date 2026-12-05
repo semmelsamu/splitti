@@ -59,17 +59,17 @@ export function Start() {
     // Without the server there is nothing to do here: the last state and what can
     // be queued are in the away mode. Back in reach, people stay where they are.
     useEffect(() => {
-        if (reach === 'offline') navigate('/unterwegs', { replace: true });
+        if (reach === 'offline') navigate('/away', { replace: true });
     }, [reach, navigate]);
 
     // Member count and own balance come from the server, per group.
     // biome-ignore lint/correctness/useExhaustiveDependencies: `returns` asks again when the server is back
     useEffect(() => {
-        let cancelled = false;
+        let canceled = false;
         for (const group of groups) {
             api.getGroup(group.token)
                 .then((data) => {
-                    if (cancelled) return;
+                    if (canceled) return;
                     setSummaries((old) => ({
                         ...old,
                         [group.token]: { status: 'ready', text: summarize(group, data) },
@@ -78,7 +78,7 @@ export function Start() {
                     setImages((old) => ({ ...old, [group.token]: data.group.image }));
                 })
                 .catch((error) => {
-                    if (cancelled) return;
+                    if (canceled) return;
                     const gone = error instanceof ApiRequestError && error.status === 404;
                     setSummaries((old) => ({
                         ...old,
@@ -87,7 +87,7 @@ export function Start() {
                 });
         }
         return () => {
-            cancelled = true;
+            canceled = true;
         };
     }, [groups, returns]);
 
@@ -95,18 +95,18 @@ export function Start() {
         <Screen
             title="Splitti"
             footer={
-                <Button tall onClick={() => navigate('/neu')}>
-                    Gruppe erstellen
+                <Button tall onClick={() => navigate('/new')}>
+                    Create group
                 </Button>
             }
         >
             <div className="flex flex-col gap-2 p-4">
                 <div className="mb-1">
-                    <SectionTitle>Deine Gruppen auf diesem Gerät</SectionTitle>
+                    <SectionTitle>Your groups on this device</SectionTitle>
                 </div>
                 {groups.length === 0 ? (
                     <p className="m-0 rounded-lg border border-line px-3.5 py-4 text-sm text-muted">
-                        Noch keine Gruppe auf diesem Gerät.
+                        No group on this device yet.
                     </p>
                 ) : (
                     <Card>
@@ -122,14 +122,14 @@ export function Start() {
                                         <span className="flex flex-1 flex-col gap-0.5">
                                             <span className="font-semibold">{group.name}</span>
                                             <span className="text-[13px] text-muted">
-                                                Diese Gruppe gibt es nicht mehr.
+                                                This group no longer exists.
                                             </span>
                                         </span>
                                         <Button
                                             variant="text"
                                             onClick={() => forgetGroup(group.token)}
                                         >
-                                            Entfernen
+                                            Remove
                                         </Button>
                                     </div>
                                 );
@@ -152,9 +152,8 @@ export function Start() {
                                         <span className="truncate font-semibold">{name}</span>
                                         <span className="text-[13px] text-muted">
                                             {summary.status === 'ready' && summary.text}
-                                            {summary.status === 'loading' && 'Lädt …'}
-                                            {summary.status === 'offline' &&
-                                                'Server nicht erreichbar'}
+                                            {summary.status === 'loading' && 'Loading …'}
+                                            {summary.status === 'offline' && 'Server not reachable'}
                                         </span>
                                     </span>
                                     <ChevronRightIcon size={18} />
@@ -168,22 +167,21 @@ export function Start() {
                     <div className="flex items-center gap-2 text-[13px] text-muted">
                         <span className="min-w-0 flex-1">
                             {queued === 1
-                                ? '1 Vormerkung ist noch nicht gesendet.'
-                                : `${queued} Vormerkungen sind noch nicht gesendet.`}
+                                ? '1 queued entry has not been sent yet.'
+                                : `${queued} queued entries have not been sent yet.`}
                         </span>
-                        <Button variant="text" onClick={() => navigate('/unterwegs')}>
-                            Ansehen
+                        <Button variant="text" onClick={() => navigate('/away')}>
+                            View
                         </Button>
                     </div>
                 )}
                 <div className="mt-2">
                     <Hint>
-                        Einladungslink bekommen? Öffne ihn auf diesem Gerät, dann erscheint die
-                        Gruppe hier.
+                        Got an invite link? Open it on this device and the group will appear here.
                     </Hint>
                 </div>
                 <Button variant="text" className="self-start" onClick={() => setJoining(true)}>
-                    Einladungslink einfügen
+                    Paste invite link
                 </Button>
             </div>
             {joining && <JoinDialog onClose={() => setJoining(false)} />}
@@ -200,14 +198,14 @@ function JoinDialog({ onClose }: { onClose: () => void }) {
     const join = () => {
         const token = tokenFromInput(link);
         if (!token) {
-            setError('Das ist kein Einladungslink von Splitti.');
+            setError('That is not a Splitti invite link.');
             return;
         }
         navigate(`/g/${token}`);
     };
 
     return (
-        <Dialog title="Einladungslink einfügen" onClose={onClose}>
+        <Dialog title="Paste invite link" onClose={onClose}>
             <form
                 className="flex flex-col gap-4"
                 onSubmit={(event) => {
@@ -216,7 +214,7 @@ function JoinDialog({ onClose }: { onClose: () => void }) {
                 }}
             >
                 <TextField
-                    label="Einladungslink"
+                    label="Invite link"
                     value={link}
                     onChange={(value) => {
                         setLink(value);
@@ -229,7 +227,7 @@ function JoinDialog({ onClose }: { onClose: () => void }) {
                 />
                 <ErrorNote>{error}</ErrorNote>
                 <Button type="submit" disabled={link.trim() === ''}>
-                    Gruppe öffnen
+                    Open group
                 </Button>
             </form>
         </Dialog>

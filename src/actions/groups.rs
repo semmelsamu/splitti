@@ -20,16 +20,16 @@ pub struct NewGroup {
 
 impl NewGroup {
     pub fn parse(fields: &Fields) -> ApiResult<Self> {
-        let name = fields.name("name", "Der Name der Gruppe")?;
-        let own_name = fields.name("ownName", "Dein Name")?;
+        let name = fields.name("name", "The group name")?;
+        let own_name = fields.name("ownName", "Your name")?;
         let members = match fields.get("members") {
             None => Vec::new(),
             Some(Value::Array(list)) if list.len() > 30 => {
-                return Err(ApiError::invalid("Das sind zu viele Mitglieder."));
+                return Err(ApiError::invalid("That is too many members."));
             }
             Some(Value::Array(list)) => list
                 .iter()
-                .map(|value| input::name(Some(value), "Der Name eines Mitglieds"))
+                .map(|value| input::name(Some(value), "A member's name"))
                 .collect::<ApiResult<Vec<_>>>()?,
             Some(_) => return Err(input::generic()),
         };
@@ -54,7 +54,7 @@ impl NewGroup {
         let names = self.names();
         for (index, name) in names.iter().enumerate() {
             if names[..index].iter().any(|earlier| same_name(earlier, name)) {
-                return Err(ApiError::invalid(format!("Der Name „{name}“ kommt doppelt vor.")));
+                return Err(ApiError::invalid(format!("The name “{name}” appears twice.")));
             }
         }
 
@@ -132,7 +132,7 @@ pub async fn create(input: NewGroup) -> laravel::Result<CreatedGroup> {
             "group",
             group_id,
             "created",
-            "hat die Gruppe erstellt",
+            "created the group",
         )
         .await?;
 
@@ -178,7 +178,7 @@ pub async fn rename(group: &Group, new_name: &str, actor: Option<i64>) -> larave
         db::query!("UPDATE groups SET name = {new_name} WHERE id = {group_id}")
             .update()
             .await?;
-        let summary = format!("hat die Gruppe in „{new_name}“ umbenannt");
+        let summary = format!("renamed the group to “{new_name}”");
 
         changes::log(group_id, actor, "group", group_id, "renamed", &summary).await
     })
@@ -203,7 +203,7 @@ pub async fn set_image(group: &Group, image: Vec<u8>, actor: Option<i64>) -> lar
             "group",
             group_id,
             "image_set",
-            "hat das Gruppenbild geändert",
+            "changed the group picture",
         )
         .await
     })
@@ -236,7 +236,7 @@ pub async fn remove_image(group: &Group, actor: Option<i64>) -> laravel::Result<
             "group",
             group_id,
             "image_removed",
-            "hat das Gruppenbild entfernt",
+            "removed the group picture",
         )
         .await
     })

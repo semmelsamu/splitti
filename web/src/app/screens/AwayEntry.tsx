@@ -1,4 +1,4 @@
-// "Eintrag vormerken": the fields of "Manueller Eintrag · Ein Betrag", kept on
+// "Queue entry": the fields of "Manual entry · One amount", kept on
 // the device until the app is open in the home network again. The members come
 // from the last state of the group. The same screen changes a queued entry.
 
@@ -34,7 +34,7 @@ export function AwayEntry() {
 
     if (!away) {
         return (
-            <Screen title="Eintrag vormerken" back="/unterwegs" offlineBar={false}>
+            <Screen title="Queue entry" back="/away" offlineBar={false}>
                 <Loading />
             </Screen>
         );
@@ -50,7 +50,7 @@ export function AwayEntry() {
     const state = away.states.find((stored) => stored.token === token);
     const me = group && ownMember(group, state);
     // The entry is gone (sent meanwhile or discarded), or the device has no state to take members from.
-    if ((id && !queued) || !state || !me) return <Navigate to="/unterwegs" replace />;
+    if ((id && !queued) || !state || !me) return <Navigate to="/away" replace />;
 
     return (
         <StoredGroup token={token} data={state.data} me={me}>
@@ -107,7 +107,7 @@ function EntryForm({
             if (queued) {
                 // The same key as before: the server remembers only what it accepted.
                 const there = await updateQueued(queued.id, { entry, status: 'waiting' });
-                showNotice(there ? 'Eintrag vorgemerkt' : 'Der Eintrag ist inzwischen gesendet.');
+                showNotice(there ? 'Entry queued' : 'The entry has been sent in the meantime.');
             } else {
                 await addQueued({
                     id: newQueueId(),
@@ -118,20 +118,20 @@ function EntryForm({
                     status: 'waiting',
                     entry,
                 });
-                showNotice('Eintrag vorgemerkt');
+                showNotice('Entry queued');
             }
             requestSync();
-            navigate('/unterwegs', { replace: true });
+            navigate('/away', { replace: true });
         } catch {
-            setError('Das Gerät konnte den Eintrag nicht speichern. Ist der Speicher voll?');
+            setError('The device could not save the entry. Is the storage full?');
             setBusy(false);
         }
     };
 
     return (
         <Screen
-            title={queued ? 'Vorgemerkten Eintrag bearbeiten' : 'Eintrag vormerken'}
-            back="/unterwegs"
+            title={queued ? 'Edit queued entry' : 'Queue entry'}
+            back="/away"
             offlineBar={false}
             footer={
                 <>
@@ -139,7 +139,7 @@ function EntryForm({
                         {perPersonText(cents, form.memberIds.length)}
                     </div>
                     <Button disabled={busy || !canSave} onClick={() => void save()}>
-                        Vormerken
+                        Queue
                     </Button>
                 </>
             }
@@ -152,14 +152,14 @@ function EntryForm({
                 }}
             >
                 <p className="m-0 text-sm text-muted">
-                    Für die Gruppe{' '}
+                    For the group{' '}
                     <span className="font-semibold text-ink">{state.data.group.name}</span>
                 </p>
                 <ErrorNote>{refusal}</ErrorNote>
                 <AmountEntryFields form={form} onChange={setForm} />
                 <Hint>
-                    Der Eintrag bleibt auf diesem Gerät. Sobald du Splitti im Heimnetz wieder
-                    öffnest, wird er ohne Nachfrage ein Beleg der Gruppe.
+                    The entry stays on this device. As soon as you open Splitti on your home network
+                    again, it becomes a receipt of the group without asking.
                 </Hint>
                 <ErrorNote>{error}</ErrorNote>
                 {/* Lets the Enter key submit the form. */}

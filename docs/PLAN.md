@@ -1,270 +1,270 @@
 # Splitti – Plan
 
-Stand: 12.11.2026
+As of: 12.11.2026
 
-## Ziel und Nicht-Ziele
+## Goals and non-goals
 
-Splitti ist eine selbst gehostete Web-App, mit der eine Gruppe Kassenzettel scannt und jede Position per Antippen auf einzelne Mitglieder verteilt. Das Rechnen übernimmt die App, und das Zettelbild bleibt als Nachweis am Beleg.
+Splitti is a self-hosted web app with which a group scans receipts and assigns each item to individual members with a tap. The app does the calculation, and the receipt image stays attached to the receipt as proof.
 
-Ziele der ersten Version:
+Goals of the first version:
 
-- Kassenzettel fotografieren, Positionen lokal erkennen und als digitalen Beleg anzeigen
-- Pro Position auswählen, wer sie trägt (Opt-in), und mit einem Klick speichern
-- Erkannte Positionen überschreiben, ergänzen und löschen
-- Manuelle Einträge ohne Zettel: ein Betrag auf bestimmte Leute, oder ein von Hand angelegter Beleg mit Positionen
-- Salden pro Person und Schulden begleichen
-- Mehrere Gruppen, Zugang ohne Konto über einen geheimen Link
-- Als PWA auf dem Handy installierbar
+- Photograph receipts, recognize items locally and show them as a digital receipt
+- Choose per item who bears it (opt-in), and save with one click
+- Overwrite, add and delete recognized items
+- Manual entries without a receipt: one amount for specific people, or a receipt with items created by hand
+- Balances per person and settling debts
+- Several groups, access without an account via a secret link
+- Installable on the phone as a PWA
 
-Nicht-Ziele:
+Non-goals:
 
-- Konten, Logins oder Rollen
-- Zugriff von außerhalb des Heimnetzes
-- Cloud-Dienste für Texterkennung oder Speicherung
-- Anbindung an Bank oder PayPal
-- Native Apps für iOS oder Android
+- Accounts, logins or roles
+- Access from outside the home network
+- Cloud services for text recognition or storage
+- Connection to a bank or PayPal
+- Native apps for iOS or Android
 
-Auf später verschoben: Übernahme der Daten aus der bisherigen App, Fotos unterwegs vormerken, ungleiche Anteile an einer Position und andere Währungen als Euro.
+Postponed: taking over the data from the previous app, queuing photos on the way, unequal shares of an item, and currencies other than euro.
 
-## Kernablauf
+## Core flow
 
 ```mermaid
 flowchart LR
-  scan[Zettel scannen] --> ocr[Texterkennung] --> check[Positionen prüfen]
-  manual[Manueller Beleg] -->|ohne Zettel| check
-  check --> assign[Personen antippen] --> q{Alles zugeordnet?}
-  q -->|nein| assign
-  q -->|ja| save[Speichern] --> bal[Salden aktuell]
+  scan[Scan receipt] --> ocr[Text recognition] --> check[Check items]
+  manual[Manual receipt] -->|without receipt photo| check
+  check --> assign[Tap people] --> q{Everything assigned?}
+  q -->|no| assign
+  q -->|yes| save[Save] --> bal[Balances up to date]
 ```
 
-Ein gescannter und ein manuell angelegter Beleg laufen ab „Positionen prüfen“ durch dieselben Schritte. Solange eine Position niemandem zugeordnet ist, führt der Weg zurück zum Antippen.
+A scanned and a manually created receipt go through the same steps from "Check items" on. As long as an item is assigned to nobody, the path leads back to tapping.
 
 ## Screens
 
-Die App kommt mit neun Screens aus; der Aufteilungs-Screen ist der Kern. Die Wireframes aller neun Screens liegen als HTML-Dateien in `docs/wireframes/` (Handy-Format 390 × 844). Sie legen Aufbau, Inhalte und Texte fest, nicht das endgültige Aussehen.
+The app gets by with nine screens; the split screen is the core. The wireframes of all nine screens are HTML files in `docs/wireframes/` (phone format 390 × 844). They define structure, content and texts, not the final look.
 
-| Screen | Wireframe | Zweck | Wichtigste Elemente |
+| Screen | Wireframe | Purpose | Main elements |
 | --- | --- | --- | --- |
-| Start | `start.html` | Gruppen auf diesem Gerät | Liste bekannter Gruppen, „Gruppe erstellen“, Beitritt über Link |
-| Gruppe erstellen | `gruppe-erstellen.html` | Neue Gruppe anlegen | Gruppenname, eigener Name, weitere Mitglieder; danach öffnet sich die Gruppenübersicht |
-| Wer bist du? | `wer-bist-du.html` | Gerät einem Mitglied zuordnen | Mitglied antippen oder neu anlegen; wird pro Gerät und Gruppe gemerkt |
-| Gruppenübersicht | `gruppenuebersicht.html` | Stand der Gruppe | Salden aller Mitglieder, letzte Belege, „Scannen“ und „Manuell“ |
-| Scan | `scan.html` | Zettel erfassen | Kamera oder Foto aus der Galerie, Hinweis „Zettel aufrecht fotografieren“, Fortschritt der Erkennung |
-| Beleg aufteilen | `beleg-aufteilen.html` | Positionen zuordnen | Zettelbild, Zahler, Positionsliste mit Mitglieder-Chips, Summenprüfung, „Speichern“ |
-| Manueller Eintrag | `manueller-eintrag.html` | Kosten ohne Zettel | Betrag und Leute, oder leerer Beleg mit eigenen Positionen |
-| Beleg-Detail | `beleg-detail.html` | Nachvollziehen | Zettelbild, Positionen mit Anteilen, wer wann was geändert hat |
-| Salden und Begleichen | `begleichen.html` | Schulden ausgleichen | Wer schuldet wem wie viel, „Zahlung eintragen“ |
+| Start | `start.html` | Groups on this device | List of known groups, "Create group", joining via link |
+| Create group | `create-group.html` | Create a new group | Group name, your own name, further members; then the group overview opens |
+| Who are you? | `who-are-you.html` | Assign the device to a member | Tap a member or create a new one; remembered per device and group |
+| Group overview | `group-overview.html` | State of the group | Balances of all members, latest receipts, "Scan" and "Manual" |
+| Scan | `scan.html` | Capture a receipt | Camera or photo from the gallery, hint "Photograph the receipt upright", recognition progress |
+| Split receipt | `split-receipt.html` | Assign items | Receipt image, payer, item list with member chips, total check, "Save" |
+| Manual entry | `manual-entry.html` | Costs without a receipt | Amount and people, or an empty receipt with its own items |
+| Receipt detail | `receipt-detail.html` | Traceability | Receipt image, items with shares, who changed what and when |
+| Balances and settle up | `settle-up.html` | Settle debts | Who owes whom how much, "Record payment" |
 
-Die Gruppeneinstellungen (Name, Mitglieder, Link teilen, eigene Zuordnung ändern) hängen als Unterseite an der Gruppenübersicht. „Link teilen“ öffnet das Teilen-Menü des Geräts.
+The group settings (name, members, share link, change your own assignment) hang off the group overview as a subpage. "Share link" opens the device's share menu.
 
-## Aufteilungsregeln
+## Split rules
 
-Jede Position wird gleichmäßig auf die Mitglieder verteilt, die bei ihr ausgewählt sind; ohne Auswahl trägt sie niemand.
+Each item is split evenly among the members selected for it; with no selection nobody bears it.
 
-**Zuordnung (Opt-in)**
+**Assignment (opt-in)**
 
-- Eine neue Position ist niemandem zugeordnet. Speichern geht erst, wenn jede Position mindestens eine Person hat oder gelöscht wurde.
-- Abkürzungen gegen viele Klicks: „alle“ pro Position, und mehrere Positionen markieren und gemeinsam zuordnen.
-- Der Zahler ist mit dem Mitglied dieses Geräts vorbelegt und lässt sich ändern.
+- A new item is assigned to nobody. Saving is only possible once every item has at least one person or has been deleted.
+- Shortcuts against many clicks: "all" per item, and marking several items and assigning them together.
+- The payer is preset to this device's member and can be changed.
 
-**Korrektur**
+**Correction**
 
-- Bezeichnung und Preis jeder Position sind überschreibbar.
-- Positionen lassen sich hinzufügen und löschen.
+- The description and price of each item can be overwritten.
+- Items can be added and deleted.
 
-**Sonderzeilen**
+**Special lines**
 
-- Mengenzeilen („2 * 0,99“) und Gewichtszeilen werden mit ihrem Artikel zu einer Position zusammengefasst.
-- Pfand ist eine normale Position und wird wie jede andere von Hand zugeordnet.
-- Ein Rabatt direkt unter einem Artikel mindert dessen Preis. Ein Rabatt auf den ganzen Einkauf wird anteilig nach Preis auf alle Positionen verteilt.
-- Zeilen ohne Kostenwirkung (Mehrwertsteuer, Zahlart, Treuepunkte) werden verworfen.
+- Quantity lines ("2 * 0,99") and weight lines are merged with their article into one item.
+- Deposit is a normal item and is assigned by hand like any other.
+- A discount directly below an article reduces its price. A discount on the whole purchase is distributed across all items in proportion to price.
+- Lines without cost effect (VAT, payment method, loyalty points) are discarded.
 
-**Summenprüfung**
+**Total check**
 
-- Die Summe der Positionen wird mit der erkannten Zettelsumme verglichen. Eine Abweichung steht sichtbar über dem Speichern-Knopf.
-- Maßgeblich für die Abrechnung ist die Summe der Positionen, nicht die erkannte Zettelsumme.
+- The sum of the items is compared with the recognized receipt total. A difference is shown visibly above the save button.
+- The sum of the items is what counts for the accounting, not the recognized receipt total.
 
-**Rundung**
+**Rounding**
 
-- Gerechnet wird in ganzen Cent.
-- Pro Beleg wird für jede Person der exakte Anteil über alle Positionen summiert und erst dann gerundet. So weicht niemand um mehr als einen Cent pro Beleg ab.
-- Übrige Cent gehen an die Personen mit dem größten Rundungsrest. Bei Gleichstand wechselt die Reihenfolge von Beleg zu Beleg, damit es nicht immer dieselbe Person trifft.
-- Rechenbeispiel (Zettel A, 11,63 €): Nougat Pockets 2,79 auf Du und Rosi; No Milk 0,95 auf Du; Girandole 3,00 auf alle vier; Hauchgenuss 2,00 auf Du und Karl; Salami 1,00 auf Karl; Käseaufschnitt 1,89 auf Du und Karl. Exakte Anteile: Du 5,04, Karl 3,695, Rosi 2,145, vierte Person 0,75. Ergebnis: Du 5,04 und vierte Person 0,75; Karl und Rosi haben denselben Rest, einer bekommt den übrigen Cent (3,70 und 2,14 oder 3,69 und 2,15). Die Summe ist in beiden Fällen 11,63.
+- Calculation is in whole cents.
+- Per receipt, each person's exact share is summed across all items and only then rounded. This way nobody deviates by more than one cent per receipt.
+- Leftover cents go to the people with the largest rounding remainder. On a tie the order alternates from receipt to receipt, so it does not always hit the same person.
+- Worked example (receipt A, 11,63 €): Nougat Pockets 2,79 to You and Rosi; No Milk 0,95 to You; Girandole 3,00 to all four; Hauchgenuss 2,00 to You and Karl; Salami 1,00 to Karl; Käseaufschnitt 1,89 to You and Karl. Exact shares: You 5,04, Karl 3,695, Rosi 2,145, fourth person 0,75. Result: You 5,04 and fourth person 0,75; Karl and Rosi have the same remainder, one of them gets the leftover cent (3,70 and 2,14 or 3,69 and 2,15). The sum is 11,63 in both cases.
 
-**Salden und Begleichen**
+**Balances and settling up**
 
-- Saldo einer Person = von ihr bezahlt minus ihr Anteil, über alle Belege und Zahlungen der Gruppe.
-- „Begleichen“ schlägt die wenigsten Überweisungen vor, die alle Salden auf null bringen. Eine erledigte Überweisung wird als Zahlung eingetragen.
+- A person's balance = paid by them minus their share, across all receipts and payments of the group.
+- "Settle up" suggests the fewest transfers that bring all balances to zero. A completed transfer is recorded as a payment.
 
-## Gruppen und Zugriff
+## Groups and access
 
-Wer den Link einer Gruppe hat, darf in ihr alles; Konten und Rollen gibt es nicht.
+Whoever has a group's link may do everything in it; there are no accounts or roles.
 
-- Wer eine Gruppe erstellt, gibt den Gruppennamen, den eigenen Namen und auf Wunsch die weiteren Mitglieder an; sein Gerät ist ihm damit zugeordnet. Dabei entsteht ein Link mit einem langen Zufallscode. Der Link ist der einzige Schlüssel zur Gruppe.
-- Mitglieder sind Namen mit Farbe oder Bild, keine Konten. Jeder mit Link kann Mitglieder hinzufügen und entfernen.
-- Wer die Gruppe über den Link öffnet, wählt beim ersten Mal seinen Namen aus der Mitgliederliste oder legt sich neu an. Das Gerät merkt sich die Wahl und belegt damit Zahler und „geändert von“ vor.
-- Ein Mitglied mit bestehenden Einträgen wird beim Entfernen deaktiviert, nicht gelöscht, damit alte Belege und Salden stimmen.
-- Weil jeder alles ändern darf, führt die Gruppe einen Änderungsverlauf, und gelöschte Belege lassen sich wiederherstellen.
+- Whoever creates a group gives the group name, their own name and, if they like, the further members; their device is thereby assigned to them. This produces a link with a long random code. The link is the only key to the group.
+- Members are names with a color or image, not accounts. Anyone with the link can add and remove members.
+- Whoever opens the group via the link picks their name from the member list the first time, or creates themselves anew. The device remembers the choice and uses it to preset payer and "changed by".
+- A member with existing entries is deactivated on removal, not deleted, so that old receipts and balances stay correct.
+- Because everyone may change everything, the group keeps a change history, and deleted receipts can be restored.
 
-## Datenmodell
+## Data model
 
-Alles hängt an der Gruppe, und ein manueller Eintrag ist ein Beleg mit einer einzigen Position. So gibt es nur einen Rechenweg für gescannte und manuelle Kosten.
+Everything hangs off the group, and a manual entry is a receipt with a single item. So there is only one calculation path for scanned and manual costs.
 
-| Objekt | Wichtigste Felder | Hinweis |
+| Object | Main fields | Note |
 | --- | --- | --- |
-| Gruppe | Name, Link-Code | Wurzel aller anderen Objekte; Währung ist immer Euro |
-| Mitglied | Gruppe, Name, Farbe oder Bild, aktiv | Kein Konto; „aktiv“ statt Löschen |
-| Beleg | Gruppe, Zahler, Datum, Händler, erkannte Zettelsumme, Bild, Quelle (Scan oder manuell), gelöscht am | Bild fehlt bei manuellen Belegen |
-| Position | Beleg, Bezeichnung, Betrag in Cent, Art (Artikel, Pfand, Rabatt), Reihenfolge | Betrag nach Abzug zugehöriger Rabatte |
-| Anteil | Position, Mitglied | Ein Eintrag pro ausgewählter Person; gleiche Teile |
-| Zahlung | Gruppe, von, an, Betrag in Cent, Datum | Ausgleich zwischen zwei Mitgliedern |
-| Änderung | Gruppe, Mitglied, Zeitpunkt, betroffenes Objekt, Art der Änderung | Speist den Änderungsverlauf |
+| Group | name, link code | Root of all other objects; currency is always euro |
+| Member | group, name, color or image, active | No account; "active" instead of deleting |
+| Receipt | group, payer, date, merchant, recognized receipt total, image, source (scan or manual), deleted at | No image for manual receipts |
+| Item | receipt, description, amount in cents, kind (article, deposit, discount), order | Amount after deducting related discounts |
+| Share | item, member | One entry per selected person; equal parts |
+| Payment | group, from, to, amount in cents, date | Settlement between two members |
+| Change | group, member, time, affected object, kind of change | Feeds the change history |
 
-## Architektur und Hosting
+## Architecture and hosting
 
 ```mermaid
 flowchart LR
-  phone[Handy: PWA im Browser] -->|HTTPS| proxy[Nginx Proxy Manager]
-  phone -.->|DNS-Anfrage| pihole[Pi-hole: lokaler DNS-Name]
-  subgraph server[Home-Server, Docker, nur im Heimnetz erreichbar]
-    proxy --> app[Splitti-Container: Astro, React, API, Tesseract]
-    app --> data[(Ordner data: SQLite und Zettelbilder)]
+  phone[Phone: PWA in the browser] -->|HTTPS| proxy[Nginx Proxy Manager]
+  phone -.->|DNS query| pihole[Pi-hole: local DNS name]
+  subgraph server[Home server, Docker, reachable only in the home network]
+    proxy --> app[Splitti container: Astro, React, API, Tesseract]
+    app --> data[(Folder data: SQLite and receipt images)]
     pihole
   end
 ```
 
-- **Betrieb:** Ein Docker-Compose-Stack auf dem Home-Server, erreichbar über eine eigene Subdomain, die Pi-hole im Heimnetz auflöst. Es gibt keine Portfreigabe nach außen. Nginx Proxy Manager und Pi-hole existieren bereits und gehören nicht zu diesem Repo.
-- **HTTPS:** Kamera und PWA-Installation funktionieren im Browser nur über HTTPS. Das Zertifikat stellt der Nginx Proxy Manager; die App selbst spricht nur HTTP.
-- **Texterkennung:** Der Server (i5, 4 GB RAM, keine Grafikkarte) reicht nicht für ein lokales Bildmodell. Deshalb läuft klassische Texterkennung auf der CPU, dahinter ein Regelwerk für das Kaufland-Layout; weitere Läden kommen später als eigene Regelsätze dazu. Die Schnittstelle (Bild rein, Positionen raus) bleibt austauschbar.
-- **Daten:** Eine SQLite-Datei und ein Ordner für Zettelbilder, zusammen in einem Verzeichnis.
-- **PWA:** Die App ist installierbar und startet wie eine native App. Erfassen und Speichern brauchen die Verbindung zum Server.
+- **Operation:** A Docker Compose stack on the home server, reachable via its own subdomain that Pi-hole resolves in the home network. There is no port forwarding to the outside. Nginx Proxy Manager and Pi-hole already exist and are not part of this repo.
+- **HTTPS:** Camera and PWA installation only work in the browser over HTTPS. Nginx Proxy Manager provides the certificate; the app itself only speaks HTTP.
+- **Text recognition:** The server (i5, 4 GB RAM, no graphics card) is not enough for a local vision model. So classic text recognition runs on the CPU, followed by a rule set for the Kaufland layout; further shops come later as their own rule sets. The interface (image in, items out) stays replaceable.
+- **Data:** One SQLite file and a folder for receipt images, together in one directory.
+- **PWA:** The app is installable and starts like a native app. Capturing and saving need the connection to the server.
 
-## Technik-Stack
+## Tech stack
 
-Splitti ist eine Astro-Anwendung mit React-Oberfläche und SQLite, die als ein Container läuft.
+Splitti is an Astro application with a React interface and SQLite that runs as one container.
 
-| Baustein | Wahl | Hinweis |
+| Component | Choice | Note |
 | --- | --- | --- |
-| Framework | Astro im Server-Modus mit Node-Adapter | Ein Prozess liefert Seiten und API-Endpunkte |
-| Oberfläche | React als eine App-Insel mit eigenem Routing | Alle neun Screens sind interaktiv; Astro liefert Hülle, Manifest und API |
-| Sprache | TypeScript im strikten Modus | Gleiche Typen für Oberfläche, API und Rechenkern |
-| Datenbank | SQLite mit Drizzle ORM und Migrationen | Migrationen laufen beim Start automatisch |
-| Gestaltung | Tailwind CSS | Umsetzung nach den Wireframes, Texte auf Deutsch |
-| Texterkennung | Tesseract mit deutschem Sprachpaket, Vorverarbeitung mit sharp | Im selben Container wie die App |
-| Tests | Vitest für Rechenkern und Parser, Playwright für die Kernabläufe | Beides läuft ohne Handy und ohne Server |
-| PWA | Web-App-Manifest und Service Worker für die App-Hülle | Keine Offline-Erfassung |
+| Framework | Astro in server mode with the Node adapter | One process delivers pages and API endpoints |
+| Interface | React as one app island with its own routing | All nine screens are interactive; Astro delivers shell, manifest and API |
+| Language | TypeScript in strict mode | Same types for interface, API and calculation core |
+| Database | SQLite with Drizzle ORM and migrations | Migrations run automatically on start |
+| Styling | Tailwind CSS | Implemented after the wireframes, texts in German |
+| Text recognition | Tesseract with the German language pack, preprocessing with sharp | In the same container as the app |
+| Tests | Vitest for calculation core and parser, Playwright for the core flows | Both run without a phone and without a server |
+| PWA | Web app manifest and service worker for the app shell | No offline capture |
 
-Geldbeträge sind überall ganze Cent, nie Kommazahlen. Welche Gruppen ein Gerät kennt und wer man darin ist, speichert der Browser, nicht die Datenbank.
+Money amounts are whole cents everywhere, never decimals. Which groups a device knows and who you are in them is stored by the browser, not the database.
 
-## Datenbankschema
+## Database schema
 
-Sieben Tabellen bilden das Datenmodell ab; gelöscht wird nur über einen Zeitstempel, damit sich Belege wiederherstellen lassen.
+Seven tables map the data model; deletion happens only via a timestamp, so that receipts can be restored.
 
-| Tabelle | Spalten |
+| Table | Columns |
 | --- | --- |
-| groups | id, name, token (eindeutig), created_at |
+| groups | id, name, token (unique), created_at |
 | members | id, group_id, name, color, active, created_at |
-| receipts | id, group_id, paid_by, date, merchant, detected_total_cents, image_path, source (scan oder manual), created_by, created_at, deleted_at |
+| receipts | id, group_id, paid_by, date, merchant, detected_total_cents, image_path, source (scan or manual), created_by, created_at, deleted_at |
 | items | id, receipt_id, label, amount_cents, kind (item, deposit, discount), position |
-| shares | item_id, member_id (zusammen der Schlüssel) |
+| shares | item_id, member_id (together the key) |
 | payments | id, group_id, from_member, to_member, amount_cents, date, created_by, created_at, deleted_at |
 | changes | id, group_id, member_id, at, entity, entity_id, action, summary |
 
 ## API
 
-Jeder Endpunkt hängt unter dem Link-Code der Gruppe; der Code im Pfad ist die einzige Berechtigung.
+Every endpoint hangs below the group's link code; the code in the path is the only authorization.
 
-| Methode und Pfad | Zweck |
+| Method and path | Purpose |
 | --- | --- |
-| POST /api/groups | Gruppe mit Name, eigenem Namen und Mitgliedern anlegen; liefert den Link-Code |
-| GET /api/groups/:token | Gruppe, Mitglieder und Salden |
-| PATCH /api/groups/:token | Gruppe umbenennen |
-| POST /api/groups/:token/members | Mitglied hinzufügen |
-| PATCH /api/groups/:token/members/:id | Mitglied umbenennen oder deaktivieren |
-| POST /api/groups/:token/scan | Zettelbild hochladen; liefert erkannte Positionen als Entwurf, speichert noch keinen Beleg |
-| GET /api/groups/:token/receipts | Belege der Gruppe |
-| POST /api/groups/:token/receipts | Beleg mit Positionen und Anteilen speichern |
-| GET /api/groups/:token/receipts/:id | Beleg mit Positionen, Anteilen und Verlauf |
-| PUT /api/groups/:token/receipts/:id | Beleg ändern |
-| DELETE /api/groups/:token/receipts/:id | Beleg löschen (wiederherstellbar) |
-| POST /api/groups/:token/receipts/:id/restore | Beleg wiederherstellen |
-| GET /api/groups/:token/receipts/:id/image | Zettelbild |
-| GET /api/groups/:token/settlement | Vorschlag der Überweisungen |
-| POST /api/groups/:token/payments | Zahlung eintragen |
-| DELETE /api/groups/:token/payments/:id | Zahlung löschen |
-| GET /api/groups/:token/changes | Änderungsverlauf |
-| GET /api/health | Lebenszeichen für Docker |
+| POST /api/groups | Create a group with name, your own name and members; returns the link code |
+| GET /api/groups/:token | Group, members and balances |
+| PATCH /api/groups/:token | Rename the group |
+| POST /api/groups/:token/members | Add a member |
+| PATCH /api/groups/:token/members/:id | Rename or deactivate a member |
+| POST /api/groups/:token/scan | Upload a receipt image; returns recognized items as a draft, does not save a receipt yet |
+| GET /api/groups/:token/receipts | The group's receipts |
+| POST /api/groups/:token/receipts | Save a receipt with items and shares |
+| GET /api/groups/:token/receipts/:id | Receipt with items, shares and history |
+| PUT /api/groups/:token/receipts/:id | Change a receipt |
+| DELETE /api/groups/:token/receipts/:id | Delete a receipt (restorable) |
+| POST /api/groups/:token/receipts/:id/restore | Restore a receipt |
+| GET /api/groups/:token/receipts/:id/image | Receipt image |
+| GET /api/groups/:token/settlement | Suggested transfers |
+| POST /api/groups/:token/payments | Record a payment |
+| DELETE /api/groups/:token/payments/:id | Delete a payment |
+| GET /api/groups/:token/changes | Change history |
+| GET /api/health | Sign of life for Docker |
 
-Der Server prüft bei jedem Speichern, dass jede Position mindestens einen Anteil hat, alle Beträge ganze Cent sind und alle Mitglieder zur Gruppe gehören.
+On every save the server checks that every item has at least one share, all amounts are whole cents and all members belong to the group.
 
-## Texterkennung im Detail
+## Text recognition in detail
 
-Die Erkennung besteht aus zwei getrennten Teilen: Bild zu Textzeilen, und Textzeilen zu Positionen. Der zweite Teil ist reine Logik und wird gegen die Testzettel geprüft.
+Recognition consists of two separate parts: image to text lines, and text lines to items. The second part is pure logic and is checked against the test receipts.
 
-1. **Vorverarbeitung:** Bild annehmen (JPEG oder PNG), Kamera-Drehung aus den Bilddaten anwenden, lange Seite auf etwa 2000 Pixel bringen, in Graustufen wandeln, Kontrast normalisieren.
-2. **Texterkennung:** Tesseract liefert Wörter mit Position, daraus entstehen Zeilen mit Text links und Betrag rechts.
-3. **Kaufland-Parser:** Der Artikelblock beginnt nach „Preis EUR“ und endet bei „Summe“. Eine Artikelzeile ist Text, Betrag und Kennzeichen A oder B. Eine Mengen- oder Gewichtszeile gehört zum Namen darüber und trägt den Preis. „Pfandartikel“ wird als Pfand markiert.
-4. **Prüfwerte:** Zettelsumme und Steuertabelle werden gelesen und mit der Summe der Positionen verglichen.
-5. **Rückfall:** Wird nichts Brauchbares erkannt, öffnet sich ein leerer Beleg mit dem Bild, und die Positionen werden von Hand eingetragen.
+1. **Preprocessing:** accept the image (JPEG or PNG), apply the camera rotation from the image data, bring the long side to about 2000 pixels, convert to grayscale, normalize contrast.
+2. **Text recognition:** Tesseract returns words with position; from these, lines with text on the left and amount on the right are formed.
+3. **Kaufland parser:** The article block starts after "Preis EUR" and ends at "Summe". An article line is text, amount and tax code A or B. A quantity or weight line belongs to the name above it and carries the price. "Pfandartikel" is marked as deposit.
+4. **Check values:** Receipt total and tax table are read and compared with the sum of the items.
+5. **Fallback:** If nothing usable is recognized, an empty receipt with the image opens and the items are entered by hand.
 
-Scan-Bedingung für die erste Version: Der Zettel wird aufrecht fotografiert, automatisches Drehen über die Kamera-Drehung hinaus entfällt. Zerknitterte Zettel und Schatten muss die Erkennung aushalten.
+Scan condition for the first version: the receipt is photographed upright; automatic rotation beyond the camera rotation is left out. Recognition must cope with crumpled receipts and shadows.
 
-## Betrieb und Updates
+## Operation and updates
 
-Installation und Update sind je ein Befehl im Repo-Ordner, und die Daten überleben jedes Update.
+Installation and update are one command each in the repo folder, and the data survives every update.
 
-- **Installation:** Repo in den Home-Ordner klonen, in den Ordner wechseln, `docker compose up -d --build`.
-- **Update:** `git pull`, danach wieder `docker compose up -d --build`. Ein `docker compose down` davor ist nicht nötig, darf aber nichts kaputt machen.
-- **Daten:** Datenbank und Zettelbilder liegen im Ordner `data` im Repo-Verzeichnis, der in den Container eingehängt und von Git ausgenommen ist. Der Ordner überlebt Updates und `down`; eine Sicherung ist eine Kopie dieses Ordners.
-- **Dauerbetrieb:** Der Container läuft im Hintergrund und startet nach einem Neustart des Servers von selbst (`restart: unless-stopped`).
-- **Einstellungen:** Der Port steht in einer `.env`-Datei; der Nginx Proxy Manager zeigt auf diesen Port.
-- **Proxy-Netzwerk:** Die Compose-Datei enthält eine vorbereitete, auskommentierte Stelle für das externe Docker-Netzwerk des Nginx Proxy Managers, in die nur noch der Netzwerkname eingetragen wird. Vorlage: `docs/compose.vorlage.yaml`.
+- **Installation:** clone the repo into the home folder, change into the folder, `docker compose up -d --build`.
+- **Update:** `git pull`, then `docker compose up -d --build` again. A `docker compose down` beforehand is not necessary, but must not break anything.
+- **Data:** Database and receipt images live in the folder `data` in the repo directory, which is mounted into the container and excluded from Git. The folder survives updates and `down`; a backup is a copy of this folder.
+- **Continuous operation:** The container runs in the background and starts by itself after a server restart (`restart: unless-stopped`).
+- **Settings:** The port is in a `.env` file; Nginx Proxy Manager points at this port.
+- **Proxy network:** The Compose file contains a prepared, commented-out spot for the external Docker network of Nginx Proxy Manager, into which only the network name needs to be entered. Template: `docs/compose.template.yaml`.
 
-## Meilensteine
+## Milestones
 
-Sieben Meilensteine in fester Reihenfolge; jeder ist erst fertig, wenn seine Abnahme automatisch grün ist.
+Seven milestones in a fixed order; each is only done when its acceptance check is automatically green.
 
-| Nr. | Meilenstein | Inhalt | Abnahme |
+| No. | Milestone | Content | Acceptance |
 | --- | --- | --- | --- |
-| 1 | Gerüst | Astro, React, SQLite, Dockerfile, Compose-Datei, Tests und Build in GitHub Actions | `docker compose up` startet, `/api/health` antwortet, Tests laufen |
-| 2 | Texterkennung | Vorverarbeitung, Tesseract, Kaufland-Parser | Parser liefert für die drei Text-Vorlagen genau die erwarteten Positionen; Ergebnis an den echten Fotos steht als Bericht im Repo |
-| 3 | Rechenkern | Aufteilung, Rundung, Salden, Begleichen als reine Funktionen | Tests: Summe der Anteile gleich Belegsumme, Abweichung höchstens ein Cent pro Person, Salden ergeben zusammen null, Begleichen bringt alle auf null, Rechenbeispiel Zettel A stimmt |
-| 4 | Gruppen | API und Screens Start, Gruppe erstellen, Wer bist du?, Einstellungen | Browser-Test: Gruppe anlegen, Link öffnen, Mitglied wählen |
-| 5 | Belege | Scan, Beleg aufteilen, manueller Eintrag, Beleg-Detail, Verlauf, Löschen und Wiederherstellen | Browser-Test: Testzettel hochladen, zuordnen, speichern, ändern, löschen, wiederherstellen |
-| 6 | Salden | Gruppenübersicht, Begleichen, Zahlungen | Browser-Test: Salden stimmen nach zwei Belegen und einer Zahlung |
-| 7 | PWA und Abschluss | Manifest, Service Worker, Icons, Bedienung am Handy-Format, Betriebsanleitung | Installierbarkeit geprüft, alle Tests grün, Anleitung für Installation und Update im README |
+| 1 | Scaffold | Astro, React, SQLite, Dockerfile, Compose file, tests and build in GitHub Actions | `docker compose up` starts, `/api/health` answers, tests run |
+| 2 | Text recognition | Preprocessing, Tesseract, Kaufland parser | The parser returns exactly the expected items for the three text inputs; the result on the real photos is in the repo as a report |
+| 3 | Calculation core | Split, rounding, balances, settle up as pure functions | Tests: sum of shares equals receipt total, deviation at most one cent per person, balances add up to zero, settle up brings everyone to zero, worked example receipt A is correct |
+| 4 | Groups | API and screens Start, Create group, Who are you?, Settings | Browser test: create a group, open the link, choose a member |
+| 5 | Receipts | Scan, split receipt, manual entry, receipt detail, history, delete and restore | Browser test: upload a test receipt, assign, save, change, delete, restore |
+| 6 | Balances | Group overview, settle up, payments | Browser test: balances are correct after two receipts and one payment |
+| 7 | PWA and wrap-up | Manifest, service worker, icons, usability in phone format, operating instructions | Installability checked, all tests green, instructions for installation and update in the README |
 
-## Arbeitsregeln für Claude Code
+## Working rules for Claude Code
 
-Claude Code arbeitet die Meilensteine ohne Rückfrage der Reihe nach durch, bis die App fertig ist. Wird eine Abnahme nicht grün, probiert es weitere Lösungswege und hält erst an, wenn es wirklich nicht weiterkommt.
+Claude Code works through the milestones in order without asking back until the app is done. If an acceptance check does not turn green, it tries other approaches and only stops when it really cannot get further.
 
-- Pro Meilenstein umsetzen, Tests grün, auf den Hauptzweig committen. Issues sind freiwillig.
-- Bei einer Lücke im Plan die naheliegendste Lösung wählen und sie mit Begründung in `docs/DECISIONS.md` notieren.
-- Kein Meilenstein gilt mit roten Tests als fertig; Tests werden nicht abgeschwächt, um grün zu werden.
-- Nichts außerhalb des Plans bauen: keine Konten, kein Zugriff von außen, keine Cloud-Dienste.
-- Am Ende ein Bericht, was sich nicht automatisch prüfen ließ: Kamera am echten Handy, HTTPS über den Proxy, Erkennung an neuen Zetteln.
+- Implement per milestone, tests green, commit to the main branch. Issues are optional.
+- For a gap in the plan, choose the most obvious solution and note it with reasons in `docs/DECISIONS.md`.
+- No milestone counts as done with red tests; tests are not weakened to turn green.
+- Build nothing outside the plan: no accounts, no access from outside, no cloud services.
+- At the end, a report on what could not be checked automatically: camera on a real phone, HTTPS via the proxy, recognition on new receipts.
 
-## Testzettel
+## Test receipts
 
-Drei Kaufland-Zettel dienen als Testmaterial; bei allen dreien ergeben die erwarteten Positionen genau die Zettelsumme. Die Dateien liegen in `tests/fixtures/receipts/`:
+Three Kaufland receipts serve as test material; for all three the expected items add up exactly to the receipt total. The files are in `tests/fixtures/receipts/`:
 
-- `kaufland-a.jpg`, `kaufland-b.jpg`, `kaufland-c.jpg`: die Fotos, aufrecht gedreht
-- `kaufland-a.txt` usw.: die Zeilen des Zettels von Hand abgetippt, als Vorlage für Parser-Tests
-- `kaufland-a.expected.json` usw.: das erwartete Ergebnis
+- `kaufland-a.jpg`, `kaufland-b.jpg`, `kaufland-c.jpg`: the photos, rotated upright
+- `kaufland-a.txt` etc.: the receipt's lines typed by hand, as input for parser tests
+- `kaufland-a.expected.json` etc.: the expected result
 
-Die Fotos B und C tragen Textmarker und Handschrift. Das ist kein Anwendungsfall, denn im Betrieb werden unmarkierte Zettel gescannt. Weicht die Erkennung an diesen beiden Fotos nur an markierten Stellen ab, gilt das nicht als Fehler; es wird im Bericht vermerkt.
+Photos B and C carry highlighter and handwriting. That is not a use case, since unmarked receipts are scanned in operation. If recognition on these two photos deviates only at marked spots, that does not count as an error; it is noted in the report.
 
-Was die Zettel über das Layout zeigen:
+What the receipts show about the layout:
 
-- **Artikelblock:** Jede Artikelzeile endet mit Preis und Steuerkennzeichen (A oder B). Der Block endet an der Zeile „Summe“; Zahlart, Steuertabelle und Kartendaten darunter werden verworfen.
-- **Menge:** Bei „3 * 1,00“ steht der Artikelname ohne Preis in der Zeile darüber, der Gesamtpreis in der Mengenzeile.
-- **Gewicht:** „0,440 kg“ steht ebenfalls unter dem Artikelnamen und trägt den Preis.
-- **Pfand:** „Pfandartikel“ folgt direkt auf das Getränk, bei mehreren Flaschen mit Menge in derselben Zeile („2 * 0,25“).
-- **Zweite Prüfung:** Die Brutto-Beträge der Steuertabelle ergeben zusammen die Zettelsumme und je Kennzeichen die Summe der passenden Artikel.
+- **Article block:** Every article line ends with price and tax code (A or B). The block ends at the line "Summe"; payment method, tax table and card data below are discarded.
+- **Quantity:** With "3 * 1,00" the article name without price is on the line above, the total price on the quantity line.
+- **Weight:** "0,440 kg" likewise stands below the article name and carries the price.
+- **Deposit:** "Pfandartikel" directly follows the drink; with several bottles, with the quantity on the same line ("2 * 0,25").
+- **Second check:** The gross amounts of the tax table add up to the receipt total and, per tax code, to the sum of the matching articles.
 
-Erwartetes Ergebnis der Erkennung:
+Expected recognition result (item names as printed on the receipts):
 
-| Zettel | Position | Betrag (€) |
+| Receipt | Item | Amount (€) |
 | --- | --- | --- |
 | A · Summe 11,63 | KLC.Nougat Pockets | 2,79 |
 | A | KVeg.No Milk | 0,95 |
@@ -299,18 +299,18 @@ Erwartetes Ergebnis der Erkennung:
 | C | Ba.Pesto getr.Tom. | 1,88 |
 | C | Äpfel Pink Lady (0,440 kg) | 1,54 |
 
-## Entscheidungen
+## Decisions
 
-| Frage | Entscheidung |
+| Question | Decision |
 | --- | --- |
-| Server-Hardware | i5, 4 GB RAM, keine Grafikkarte: klassische Texterkennung auf der CPU |
-| Läden | Kaufland zuerst |
-| Ungleiche Anteile | Nein, immer gleiche Teile |
-| Foto unterwegs vormerken | Nicht in der ersten Version |
-| Währung | Nur Euro |
-| Daten aus der bisherigen App | Ja, nach der ersten Version |
+| Server hardware | i5, 4 GB RAM, no graphics card: classic text recognition on the CPU |
+| Shops | Kaufland first |
+| Unequal shares | No, always equal parts |
+| Queue photos on the way | Not in the first version |
+| Currency | Euro only |
+| Data from the previous app | Yes, after the first version |
 | Name | Splitti |
-| Framework | Astro mit React |
-| Arbeitsweise | Durcharbeiten bis fertig, Commits auf den Hauptzweig, Issues freiwillig |
+| Framework | Astro with React |
+| Way of working | Work through until done, commits to the main branch, issues optional |
 
-Noch ohne Testmaterial: Zettel mit Rabatt- oder Couponzeile und Zettel aus anderen Läden. Die Rabattregeln werden deshalb nur mit erfundenen Text-Vorlagen getestet.
+Still without test material: receipts with a discount or coupon line and receipts from other shops. The discount rules are therefore only tested with made-up text inputs.

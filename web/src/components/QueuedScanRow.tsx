@@ -5,7 +5,7 @@ import { Button } from './Button';
 import { ReceiptThumb } from './ReceiptThumb';
 
 /**
- * A photo queued on the way that the server has recognised: it waits on the
+ * A photo queued on the way that the server has recognized: it waits on the
  * device until someone splits and saves it.
  */
 export function QueuedScanRow({
@@ -29,9 +29,9 @@ export function QueuedScanRow({
             <div className="flex min-h-12 items-center gap-3">
                 <ReceiptThumb src={imageUrl} />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="truncate font-medium">{scan.merchant || 'Zettel'}</span>
+                    <span className="truncate font-medium">{scan.merchant || 'Receipt'}</span>
                     <span className="text-[13px] text-muted">
-                        {busy ? 'Wird geöffnet …' : scanCountText(scan)}
+                        {busy ? 'Opening …' : scanCountText(scan)}
                     </span>
                 </span>
                 {scan.items.length > 0 && (
@@ -40,10 +40,10 @@ export function QueuedScanRow({
             </div>
             <div className="flex flex-wrap justify-end gap-x-3">
                 <Button variant="text" disabled={busy} onClick={onDiscard}>
-                    Verwerfen
+                    Discard
                 </Button>
                 <Button variant="text" disabled={busy} onClick={onSplit}>
-                    Aufteilen
+                    Split
                 </Button>
             </div>
         </div>

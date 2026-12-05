@@ -15,7 +15,7 @@ export function PayerDialog({
     const group = useGroup();
     const members = selectableMembers(group, [selected]);
     return (
-        <Dialog title="Bezahlt von" onClose={onClose}>
+        <Dialog title="Paid by" onClose={onClose}>
             <div className="flex flex-col gap-2">
                 {members.map((member) => (
                     <button

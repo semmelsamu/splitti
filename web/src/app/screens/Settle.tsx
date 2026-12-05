@@ -1,4 +1,4 @@
-// Screen 9: who owes whom how much, and entering payments (wireframe begleichen.html).
+// Screen 9: who owes whom how much, and entering payments (wireframe settle-up.html).
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
@@ -45,7 +45,7 @@ export function Settle() {
         try {
             await api.createPayment(group.token, { from, to, amountCents, date });
             await Promise.all([load(), group.reload()]);
-            showToast('Zahlung eingetragen');
+            showToast('Payment recorded');
             return true;
         } catch (failure) {
             setError(errorMessage(failure));
@@ -58,15 +58,14 @@ export function Settle() {
     let intro = '';
     if (transfers) {
         if (transfers.length === 0)
-            intro = 'Alle Salden sind ausgeglichen. Es gibt nichts zu überweisen.';
-        else if (transfers.length === 1)
-            intro = 'Mit dieser Überweisung sind alle Salden ausgeglichen.';
-        else intro = `Mit diesen ${transfers.length} Überweisungen sind alle Salden ausgeglichen.`;
+            intro = 'All balances are settled. There is nothing to transfer.';
+        else if (transfers.length === 1) intro = 'This transfer settles all balances.';
+        else intro = `These ${transfers.length} transfers settle all balances.`;
     }
 
     return (
         <Screen
-            title="Begleichen"
+            title="Settle up"
             back={`/g/${group.token}`}
             footer={
                 <Button
@@ -75,7 +74,7 @@ export function Settle() {
                     className="text-base"
                     onClick={() => setEntering(true)}
                 >
-                    Andere Zahlung eintragen
+                    Record another payment
                 </Button>
             }
         >
@@ -92,7 +91,7 @@ export function Settle() {
                         <div className="flex items-baseline gap-3">
                             <span className="min-w-0 flex-1">
                                 <strong>{group.label(transfer.from)}</strong>{' '}
-                                {transfer.from === group.me.id ? 'zahlst' : 'zahlt'} an{' '}
+                                {transfer.from === group.me.id ? 'pay' : 'pays'}{' '}
                                 <strong>{group.label(transfer.to, 'accusative')}</strong>
                             </span>
                             <span className="text-[17px] font-semibold">
@@ -112,15 +111,14 @@ export function Settle() {
                                 )
                             }
                         >
-                            Als bezahlt eintragen
+                            Mark as paid
                         </Button>
                     </article>
                 ))}
 
                 {transfers && (
                     <p className="m-0 text-[13px] text-muted">
-                        Eine eingetragene Zahlung erscheint im Verlauf und lässt sich dort wieder
-                        löschen.
+                        A recorded payment shows up in the history and can be deleted there again.
                     </p>
                 )}
             </div>
@@ -160,11 +158,11 @@ function PaymentDialog({
     const submit = () => {
         const cents = parseAmount(amount);
         if (from === to) {
-            setError('Wähle zwei verschiedene Personen.');
+            setError('Choose two different people.');
         } else if (cents === null || cents <= 0) {
-            setError('Der Betrag ist kein Betrag über null, zum Beispiel 8,15.');
+            setError('The amount is not an amount above zero, for example 8,15.');
         } else if (date === '') {
-            setError('Das Datum fehlt.');
+            setError('The date is missing.');
         } else {
             setError('');
             void onSave(from, to, cents, date);
@@ -189,7 +187,7 @@ function PaymentDialog({
     );
 
     return (
-        <Dialog title="Zahlung eintragen" onClose={onClose}>
+        <Dialog title="Record payment" onClose={onClose}>
             <form
                 className="flex flex-col gap-4"
                 onSubmit={(event) => {
@@ -198,23 +196,23 @@ function PaymentDialog({
                 }}
             >
                 <div className="flex gap-3">
-                    {select('Von', from, setFrom)}
-                    {select('An', to, setTo)}
+                    {select('From', from, setFrom)}
+                    {select('To', to, setTo)}
                 </div>
                 <div className="flex gap-3">
                     <TextField
-                        label="Betrag in €"
+                        label="Amount in €"
                         value={amount}
                         onChange={setAmount}
                         inputMode="decimal"
                         autoComplete="off"
                         className="flex-1"
                     />
-                    <DateField label="Datum" value={date} onChange={setDate} />
+                    <DateField label="Date" value={date} onChange={setDate} />
                 </div>
                 <ErrorNote>{error}</ErrorNote>
                 <Button type="submit" disabled={busy}>
-                    Zahlung eintragen
+                    Record payment
                 </Button>
             </form>
         </Dialog>

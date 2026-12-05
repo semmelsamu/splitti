@@ -13,7 +13,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Gruppe mit Name, eigenem Namen und Mitgliedern anlegen; liefert den Link-Code */
+        /** Create a group with name, your own name and members; returns the link code */
         post: operations["createGroup"];
         delete?: never;
         options?: never;
@@ -26,19 +26,19 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
         };
-        /** Gruppe, Mitglieder und Salden (auch der „letzte Stand“ für unterwegs) */
+        /** Group, members and balances (also the "last state" for away mode) */
         get: operations["getGroup"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** Gruppe umbenennen */
+        /** Rename the group */
         patch: operations["renameGroup"];
         trace?: never;
     };
@@ -47,17 +47,17 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
         };
-        /** Gruppenbild, ein quadratisches JPEG */
+        /** Group image, a square JPEG */
         get: operations["getGroupImage"];
-        /** Gruppenbild setzen oder ersetzen; das Bild selbst ist der Rumpf der Anfrage */
+        /** Set or replace the group image; the image itself is the request body */
         put: operations["setGroupImage"];
         post?: never;
-        /** Gruppenbild entfernen */
+        /** Remove the group image */
         delete: operations["removeGroupImage"];
         options?: never;
         head?: never;
@@ -68,18 +68,18 @@ export interface paths {
         parameters: {
             query?: never;
             header?: {
-                /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+                /** @description The acting member for the change history. A member of another group is ignored. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /** Mitglied hinzufügen */
+        /** Add a member */
         post: operations["addMember"];
         delete?: never;
         options?: never;
@@ -91,11 +91,11 @@ export interface paths {
         parameters: {
             query?: never;
             header?: {
-                /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+                /** @description The acting member for the change history. A member of another group is ignored. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
                 id: components["parameters"]["Id"];
             };
@@ -107,7 +107,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Mitglied umbenennen, Farbe ändern, deaktivieren oder wieder aufnehmen */
+        /** Rename a member, change its color, deactivate or re-add it */
         patch: operations["updateMember"];
         trace?: never;
     };
@@ -116,14 +116,14 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /** Zettelbild hochladen; liefert erkannte Positionen als Entwurf, speichert noch keinen Beleg */
+        /** Upload a receipt image; returns recognized items as a draft, does not save a receipt yet */
         post: operations["scanReceipt"];
         delete?: never;
         options?: never;
@@ -136,13 +136,13 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
                 imageId: string;
             };
             cookie?: never;
         };
-        /** Bild eines noch nicht gespeicherten Scans */
+        /** Image of a scan not saved yet */
         get: operations["getScanImage"];
         put?: never;
         post?: never;
@@ -157,15 +157,15 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
         };
-        /** Belege der Gruppe, neueste zuerst, gelöschte eingeschlossen */
+        /** The group's receipts, newest first, deleted ones included */
         get: operations["listReceipts"];
         put?: never;
-        /** Beleg mit Positionen und Anteilen speichern */
+        /** Save a receipt with items and shares */
         post: operations["createReceipt"];
         delete?: never;
         options?: never;
@@ -178,18 +178,18 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
                 id: components["parameters"]["Id"];
             };
             cookie?: never;
         };
-        /** Beleg mit Positionen, Anteilen und Verlauf */
+        /** Receipt with items, shares and history */
         get: operations["getReceipt"];
-        /** Beleg ändern */
+        /** Change a receipt */
         put: operations["updateReceipt"];
         post?: never;
-        /** Beleg löschen (wiederherstellbar) */
+        /** Delete a receipt (restorable) */
         delete: operations["deleteReceipt"];
         options?: never;
         head?: never;
@@ -200,11 +200,11 @@ export interface paths {
         parameters: {
             query?: never;
             header?: {
-                /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+                /** @description The acting member for the change history. A member of another group is ignored. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
                 id: components["parameters"]["Id"];
             };
@@ -212,7 +212,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Beleg wiederherstellen */
+        /** Restore a receipt */
         post: operations["restoreReceipt"];
         delete?: never;
         options?: never;
@@ -225,13 +225,13 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
                 id: components["parameters"]["Id"];
             };
             cookie?: never;
         };
-        /** Zettelbild */
+        /** Receipt image */
         get: operations["getReceiptImage"];
         put?: never;
         post?: never;
@@ -246,12 +246,12 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
         };
-        /** Vorschlag der Überweisungen */
+        /** Suggested transfers */
         get: operations["getSettlement"];
         put?: never;
         post?: never;
@@ -266,14 +266,14 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /** Zahlung eintragen */
+        /** Record a payment */
         post: operations["createPayment"];
         delete?: never;
         options?: never;
@@ -285,11 +285,11 @@ export interface paths {
         parameters: {
             query?: never;
             header?: {
-                /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+                /** @description The acting member for the change history. A member of another group is ignored. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
                 id: components["parameters"]["Id"];
             };
@@ -298,7 +298,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Zahlung löschen */
+        /** Delete a payment */
         delete: operations["deletePayment"];
         options?: never;
         head?: never;
@@ -310,12 +310,12 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
         };
-        /** Änderungsverlauf samt Zahlungen */
+        /** Change history including payments */
         get: operations["listChanges"];
         put?: never;
         post?: never;
@@ -330,9 +330,9 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         Error: {
-            /** @description Kennung für Programme, z. B. `invalid`, `not_found`, `deleted`, `too_large`, `internal`. */
+            /** @description Code for programs, e.g. `invalid`, `not_found`, `deleted`, `too_large`, `internal`. */
             error: string;
-            /** @description Deutscher Satz für die Oberfläche. */
+            /** @description English sentence for the interface. */
             message: string;
         };
         Ok: {
@@ -342,11 +342,11 @@ export interface components {
         CreatedId: {
             id: number;
         };
-        /** @description Wird beschnitten; nicht leer, höchstens 40 Zeichen. */
+        /** @description Trimmed; not empty, at most 40 characters. */
         Name: string;
-        /** @description Kalenderdatum `JJJJ-MM-TT`. */
+        /** @description Calendar date `YYYY-MM-DD`. */
         Date: string;
-        /** @description Zeitpunkt, ISO-8601 in UTC. */
+        /** @description Timestamp, ISO-8601 in UTC. */
         Timestamp: string;
         NewGroup: {
             name: components["schemas"]["Name"];
@@ -355,18 +355,18 @@ export interface components {
         };
         CreatedGroup: {
             token: string;
-            /** @description Das Mitglied, das die Gruppe angelegt hat. */
+            /** @description The member who created the group. */
             memberId: number;
         };
         Member: {
             id: number;
             name: string;
-            /** @description Eine der zwölf Farben der Palette, als `#rrggbb`. */
+            /** @description One of the twelve colors of the palette, as `#rrggbb`. */
             color: string;
-            /** @description Falsch für Mitglieder, die entfernt wurden, aber in alten Einträgen noch vorkommen. */
+            /** @description False for members who were removed but still appear in old entries. */
             active: boolean;
         };
-        /** @description Mindestens eines der Felder. */
+        /** @description At least one of the fields. */
         MemberUpdate: {
             name?: components["schemas"]["Name"];
             active?: boolean;
@@ -374,13 +374,13 @@ export interface components {
         };
         Balance: {
             memberId: number;
-            /** @description Positiv: die Gruppe schuldet diesem Mitglied. Negativ: das Mitglied schuldet der Gruppe. */
+            /** @description Positive: the group owes this member. Negative: the member owes the group. */
             cents: number;
         };
         GroupInfo: {
             name: string;
             createdAt: components["schemas"]["Timestamp"];
-            /** @description Kennung des Gruppenbilds oder null. Sie ändert sich mit jedem neuen Bild und gehört in die Adresse (`…/image?v=<Kennung>`). */
+            /** @description ID of the group image or null. It changes with every new image and belongs in the address (`…/image?v=<ID>`). */
             image: string | null;
         };
         GroupInfoAnswer: {
@@ -395,11 +395,11 @@ export interface components {
         ItemKind: "item" | "deposit" | "discount";
         /** @enum {string} */
         ReceiptSource: "scan" | "manual";
-        /** @description Ein Entwurf; gespeichert ist außer dem Bild noch nichts. */
+        /** @description A draft; apart from the image nothing is saved yet. */
         Scan: {
-            /** @description Kennung des hochgeladenen Bilds; wird beim Speichern des Belegs mitgegeben. */
+            /** @description ID of the uploaded image; passed along when saving the receipt. */
             imageId: string;
-            /** @description Falsch, wenn nichts Brauchbares erkannt wurde; der Beleg beginnt dann leer, mit Bild. */
+            /** @description False if nothing usable was recognized; the receipt then starts empty, with the image. */
             usable: boolean;
             merchant: string;
             date: components["schemas"]["Date"] | null;
@@ -410,28 +410,28 @@ export interface components {
             label: string;
             amountCents: number;
             kind: components["schemas"]["ItemKind"];
-            /** @description Die Zeile war nicht vollständig lesbar; die Oberfläche bittet um Prüfung. */
+            /** @description The line was not fully readable; the interface asks for a check. */
             needsReview: boolean;
         };
         ItemInput: {
-            /** @description Kennung der bestehenden Position beim Ändern eines Belegs; fehlt bei neuen. */
+            /** @description ID of the existing item when changing a receipt; missing for new ones. */
             id?: number;
-            /** @description Wird beschnitten; nicht leer, höchstens 80 Zeichen. */
+            /** @description Trimmed; not empty, at most 80 characters. */
             label: string;
-            /** @description Nicht null; zwischen −10 000 000 und 10 000 000. */
+            /** @description Not zero; between −10 000 000 and 10 000 000. */
             amountCents: number;
             kind: components["schemas"]["ItemKind"];
-            /** @description Wer die Position zu gleichen Teilen trägt. Leer heißt, niemand trägt sie. */
+            /** @description Who bears the item in equal parts. Empty means nobody bears it. */
             memberIds: number[];
         };
         ReceiptInput: {
             paidBy: number;
             date: components["schemas"]["Date"];
-            /** @description Wird beschnitten; nicht leer, höchstens 60 Zeichen. */
+            /** @description Trimmed; not empty, at most 60 characters. */
             merchant: string;
             source: components["schemas"]["ReceiptSource"];
             detectedTotalCents?: number | null;
-            /** @description Aus `Scan`; nur beim Anlegen eines gescannten Belegs. */
+            /** @description From `Scan`; only when creating a scanned receipt. */
             imageId?: string | null;
             items: components["schemas"]["ItemInput"][];
         };
@@ -441,14 +441,14 @@ export interface components {
             date: components["schemas"]["Date"];
             source: components["schemas"]["ReceiptSource"];
             paidBy: number;
-            /** @description Summe aller Positionen, also was bezahlt wurde. Positionen ohne Zuordnung gehören dazu, zählen aber nicht für die Salden. */
+            /** @description Sum of all items, i.e. what was paid. Unassigned items are included but do not count for the balances. */
             totalCents: number;
             hasImage: boolean;
             itemCount: number;
-            /** @description Zahl der Positionen ohne Zuordnung. */
+            /** @description Number of unassigned items. */
             openCount: number;
             createdAt: components["schemas"]["Timestamp"];
-            /** @description Zeitpunkt, wenn der Beleg gelöscht ist (und wiederhergestellt werden kann). */
+            /** @description Timestamp if the receipt is deleted (and can be restored). */
             deletedAt: components["schemas"]["Timestamp"] | null;
         };
         Item: {
@@ -465,20 +465,20 @@ export interface components {
         };
         Change: {
             id: number;
-            /** @description Wer geändert hat; null, wenn unbekannt. */
+            /** @description Who made the change; null if unknown. */
             memberId: number | null;
             at: components["schemas"]["Timestamp"];
             /** @enum {string} */
             entity: "group" | "member" | "receipt" | "payment";
             entityId: number;
             action: string;
-            /** @description Deutscher Satz ohne Subjekt, z. B. „hat den Beleg angelegt“. */
+            /** @description Sentence without a subject in the third person, e.g. "created the receipt". */
             summary: string;
         };
         ReceiptDetail: components["schemas"]["ReceiptSummary"] & {
             detectedTotalCents: number | null;
             items: components["schemas"]["Item"][];
-            /** @description Was jedes Mitglied von diesem Beleg trägt, gerundet nach den Aufteilungsregeln. */
+            /** @description What each member bears of this receipt, rounded per the split rules. */
             shares: components["schemas"]["Share"][];
             history: components["schemas"]["Change"][];
         };
@@ -490,7 +490,7 @@ export interface components {
         PaymentInput: {
             from: number;
             to: number;
-            /** @description Größer als null, höchstens 10 000 000. */
+            /** @description Greater than zero, at most 10 000 000. */
             amountCents: number;
             date: components["schemas"]["Date"];
         };
@@ -509,7 +509,7 @@ export interface components {
         };
     };
     responses: {
-        /** @description Die Anfrage wurde abgelehnt. */
+        /** @description The request was rejected. */
         Error: {
             headers: {
                 [name: string]: unknown;
@@ -520,12 +520,12 @@ export interface components {
         };
     };
     parameters: {
-        /** @description Der Link-Code der Gruppe. */
+        /** @description The group's link code. */
         Token: string;
         Id: number;
-        /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+        /** @description The acting member for the change history. A member of another group is ignored. */
         Member: number;
-        /** @description Schlüssel, den das Gerät beim Vormerken vergibt (höchstens 200 druckbare ASCII-Zeichen). */
+        /** @description Key the device assigns when queuing (at most 200 printable ASCII characters). */
         IdempotencyKey: string;
     };
     requestBodies: never;
@@ -547,7 +547,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Die Gruppe ist angelegt. */
+            /** @description The group has been created. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -564,14 +564,14 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Der Stand der Gruppe. */
+            /** @description The state of the group. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -587,11 +587,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+                /** @description The acting member for the change history. A member of another group is ignored. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
@@ -604,7 +604,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Die Gruppe nach der Änderung. */
+            /** @description The group after the change. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -620,19 +620,19 @@ export interface operations {
     getGroupImage: {
         parameters: {
             query?: {
-                /** @description Die Kennung aus `group.image`; mit ihr darf der Browser das Bild für immer behalten. */
+                /** @description The ID from `group.image`; with it the browser may keep the image forever. */
                 v?: string;
             };
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Das Bild. */
+            /** @description The image. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -648,11 +648,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+                /** @description The acting member for the change history. A member of another group is ignored. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
@@ -663,7 +663,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Die Gruppe nach der Änderung. */
+            /** @description The group after the change. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -681,18 +681,18 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+                /** @description The acting member for the change history. A member of another group is ignored. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Die Gruppe nach der Änderung. */
+            /** @description The group after the change. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -708,11 +708,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+                /** @description The acting member for the change history. A member of another group is ignored. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
@@ -725,7 +725,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Das neue (oder wieder aufgenommene) Mitglied. */
+            /** @description The new (or re-added) member. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -744,11 +744,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+                /** @description The acting member for the change history. A member of another group is ignored. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
                 id: components["parameters"]["Id"];
             };
@@ -760,7 +760,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Das Mitglied nach der Änderung; `null`, wenn es ohne Einträge war und ganz gelöscht wurde. */
+            /** @description The member after the change; `null` if it had no entries and was deleted completely. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -779,23 +779,23 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Schlüssel, den das Gerät beim Vormerken vergibt (höchstens 200 druckbare ASCII-Zeichen). */
+                /** @description Key the device assigns when queuing (at most 200 printable ASCII characters). */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
         };
-        /** @description Das Bild selbst (JPEG, PNG oder WebP, höchstens 20 MB). */
+        /** @description The image itself (JPEG, PNG or WebP, at most 20 MB). */
         requestBody: {
             content: {
                 "image/*": string;
             };
         };
         responses: {
-            /** @description Der Entwurf. */
+            /** @description The draft. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -814,7 +814,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
                 imageId: string;
             };
@@ -822,7 +822,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Das Bild. */
+            /** @description The image. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -839,14 +839,14 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Die Belege. */
+            /** @description The receipts. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -864,13 +864,13 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+                /** @description The acting member for the change history. A member of another group is ignored. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
-                /** @description Schlüssel, den das Gerät beim Vormerken vergibt (höchstens 200 druckbare ASCII-Zeichen). */
+                /** @description Key the device assigns when queuing (at most 200 printable ASCII characters). */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
@@ -881,7 +881,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Der Beleg ist gespeichert. */
+            /** @description The receipt has been saved. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -899,7 +899,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
                 id: components["parameters"]["Id"];
             };
@@ -907,7 +907,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Der Beleg. */
+            /** @description The receipt. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -923,11 +923,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+                /** @description The acting member for the change history. A member of another group is ignored. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
                 id: components["parameters"]["Id"];
             };
@@ -939,7 +939,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Der Beleg nach der Änderung. */
+            /** @description The receipt after the change. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -957,11 +957,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+                /** @description The acting member for the change history. A member of another group is ignored. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
                 id: components["parameters"]["Id"];
             };
@@ -969,7 +969,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Der Beleg zählt nicht mehr. */
+            /** @description The receipt no longer counts. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -985,11 +985,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+                /** @description The acting member for the change history. A member of another group is ignored. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
                 id: components["parameters"]["Id"];
             };
@@ -997,7 +997,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Der Beleg zählt wieder; die Antwort ist der Beleg. */
+            /** @description The receipt counts again; the answer is the receipt. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1012,12 +1012,12 @@ export interface operations {
     getReceiptImage: {
         parameters: {
             query?: {
-                /** @description Mit `small` eine kleine Fassung für Listen. */
+                /** @description With `small`, a small version for lists. */
                 size?: "small";
             };
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
                 id: components["parameters"]["Id"];
             };
@@ -1025,7 +1025,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Das Bild. */
+            /** @description The image. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1042,14 +1042,14 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Die wenigsten Überweisungen, die alle Salden auf null bringen. */
+            /** @description The fewest transfers that bring all balances to zero. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1067,13 +1067,13 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+                /** @description The acting member for the change history. A member of another group is ignored. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
-                /** @description Schlüssel, den das Gerät beim Vormerken vergibt (höchstens 200 druckbare ASCII-Zeichen). */
+                /** @description Key the device assigns when queuing (at most 200 printable ASCII characters). */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
@@ -1084,7 +1084,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Die Zahlung ist eingetragen. */
+            /** @description The payment has been recorded. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -1101,11 +1101,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Das handelnde Mitglied für den Änderungsverlauf. Ein Mitglied einer anderen Gruppe wird ignoriert. */
+                /** @description The acting member for the change history. A member of another group is ignored. */
                 "X-Splitti-Member"?: components["parameters"]["Member"];
             };
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
                 id: components["parameters"]["Id"];
             };
@@ -1113,7 +1113,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Die Zahlung zählt nicht mehr. */
+            /** @description The payment no longer counts. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1130,14 +1130,14 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Der Link-Code der Gruppe. */
+                /** @description The group's link code. */
                 token: components["parameters"]["Token"];
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Die letzten 200 Änderungen, neueste zuerst, und alle Zahlungen. */
+            /** @description The last 200 changes, newest first, and all payments. */
             200: {
                 headers: {
                     [name: string]: unknown;

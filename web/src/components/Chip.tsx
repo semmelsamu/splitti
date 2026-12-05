@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** A toggle in pill shape: a member on a position. */
+/** A toggle in pill shape: a member on an item. */
 export function Chip({
     pressed,
     onClick,
