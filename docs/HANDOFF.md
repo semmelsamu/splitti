@@ -24,6 +24,7 @@ The owner asked for one place for agent rules and skills. Decision: `docs/DECISI
 - `AGENTS.md` holds all agent rules. It contains the old `CLAUDE.md` and, in the section "Laravel Rust", the framework rules. `CLAUDE.md` is a symlink to `AGENTS.md`.
 - All skills are in `.agents/skills/`. `.claude/skills` is a symlink to `.agents/skills`.
 - Edit only `AGENTS.md` and `.agents/skills/`. Do not replace the symlinks with copies.
+- `AGENTS.md` holds only the rules for every task. `src/AGENTS.md` (server), `web/AGENTS.md` (app) and `docs/agents/delivery.md` (commit, push, release) hold the rest. Each nested `AGENTS.md` has a `CLAUDE.md` symlink next to it. Decision: no. 180.
 
 ## Vite+ (2026-12-05)
 

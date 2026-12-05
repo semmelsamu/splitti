@@ -170,10 +170,13 @@ Over HTTPS (see above), the browser lets you install the app. In Chrome on Andro
 
 ## Development
 
-Structure, rules and all commands are in `AGENTS.md`. In short:
+Requirements: Rust per `rust-toolchain.toml`, Node.js 22.23 or later and the program `tesseract` (package `tesseract-ocr` or `tesseract`).
+
+The rules for agents are in `AGENTS.md`, `src/AGENTS.md` and `web/AGENTS.md`. In short:
 
 ```sh
 cp .env.example .env && cargo run -- key:generate   # once
+(cd web && npm install && npx playwright install chromium)   # once
 cargo run -- migrate && cargo run                    # server on port 8000
 cd web && npm install && npm run dev                 # app on port 3000, forwards /api
 ```
