@@ -11,19 +11,22 @@ Version 0.3 consists of a server in Rust (Laravel Rust, JSON API under `/api/v1`
 
 ## Installation
 
-Requirement: Docker with Compose on the home server (x86-64). GitHub Actions builds the image and stores it under `ghcr.io/semmelsamu/splitti`. The home server does not compile anything.
+Requirement: Docker with Compose on the home server (x86-64). GitHub Actions builds the image and stores it under `ghcr.io/semmelsamu/splitti`. The home server does not compile anything and needs only `compose.yaml`, not the repo.
 
 ```sh
-git clone https://github.com/semmelsamu/splitti.git
-cd splitti
+mkdir splitti && cd splitti
+curl -fsSLO https://raw.githubusercontent.com/semmelsamu/splitti/main/compose.yaml
+mkdir data
 docker compose up -d
 ```
 
 Then Splitti is available at `http://<server-address>:3000`. At the first start, the container creates the database. Migrations run automatically at every start. If one migration fails, the container does not start.
 
+Create `data/` as your own user before the first start. The container runs as the owner of this folder. If the folder is missing, Docker creates it as root, and the container stops with a message.
+
 If the package in the registry is not public, the server needs a one-time login: `docker login ghcr.io` with a GitHub token that may read packages (`read:packages`).
 
-If you prefer to build the image yourself (takes a few minutes and needs space): `docker compose up -d --build`.
+To build the image yourself (takes a few minutes and needs space), run `docker build -t ghcr.io/semmelsamu/splitti:latest .` in the repo. Then `docker compose up -d` uses the local image. The next `docker compose pull` replaces it with the image from the registry.
 
 ### Change port and version
 
@@ -85,17 +88,16 @@ If the Nginx Proxy Manager runs in Docker on the same server, Splitti can join i
 
 The port on the server stays reachable alongside. If you want Splitti reachable only through the proxy, delete the `ports` block in `compose.yaml`.
 
-The change to `compose.yaml` is a local change in the repo. `git pull` keeps it while the file in the repo does not change at the same lines. If it does, Git reports a conflict, and you must uncomment the lines again.
+The update does not touch your `compose.yaml`. Your changes stay.
 
 ## Update
 
 ```sh
-git pull
 docker compose pull
 docker compose up -d
 ```
 
-`git pull` gets a changed `compose.yaml`, and `docker compose pull` gets the new image. The data stays, also after `docker compose down`. After an update, the app on the phones shows the notice "New version available" when you open it the next time.
+`docker compose pull` gets the new image. The data stays, also after `docker compose down`. Migrations run before the server starts. They only go forward: back up `data/` before an update if you want to return to an older version. The release notes on GitHub say when `compose.yaml` changes. After an update, the app on the phones shows the notice "New version available" when you open it the next time.
 
 ## Backup
 
@@ -166,7 +168,7 @@ Over HTTPS (see above), the browser lets you install the app. In Chrome on Andro
 | "No connection to the server. Are you on your home network?" | The phone does not reach the server. Check the Wi-Fi. `docker compose ps` shows if the container runs and is "healthy". |
 | The proxy rejects photos (413) | Enter `client_max_body_size 25m;` in the proxy host (see above). |
 | The camera does not open in the app | Without HTTPS, the browser does not give access to the camera. "From gallery" always works. |
-| The files in `data/` belong to root | The folder `data/` belonged to root on first start. `sudo chown -R $USER: data`, then `docker compose up -d`. |
+| The container stops with "the folder data/ belongs to root" | `data/` did not exist before the first start, so Docker created it as root. `sudo chown -R $USER: data`, then `docker compose up -d`. |
 
 ## Development
 

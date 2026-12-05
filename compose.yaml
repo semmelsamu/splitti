@@ -1,12 +1,10 @@
 # Splitti on the home server. GitHub Actions builds the image. The home server only pulls it.
-#   Install:  docker compose up -d
+#   Install:  mkdir data && docker compose up -d
 #   Update:   docker compose pull && docker compose up -d
-# To build the image yourself: docker compose up -d --build
 
 services:
   splitti:
     image: ghcr.io/semmelsamu/splitti:${SPLITTI_TAG:-latest}
-    build: .
     restart: unless-stopped
     ports:
       - "${SPLITTI_PORT:-3000}:3000"
