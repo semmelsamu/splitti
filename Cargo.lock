@@ -3251,7 +3251,7 @@ dependencies = [
 
 [[package]]
 name = "splitti"
-version = "0.3.0"
+version = "0.4.0-rc.1"
 dependencies = [
  "image",
  "laravel-rust",
@@ -3267,11 +3267,11 @@ dependencies = [
 
 [[package]]
 name = "splitti-core"
-version = "0.3.0"
+version = "0.4.0-rc.1"
 
 [[package]]
 name = "splitti-ocr"
-version = "0.3.0"
+version = "0.4.0-rc.1"
 dependencies = [
  "fancy-regex",
  "image",
