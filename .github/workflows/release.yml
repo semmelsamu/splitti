@@ -3,7 +3,7 @@ name: Release
 # Builds the image that the home server pulls. The home server compiles nothing.
 #   - Push to main: builds the image again as "latest".
 #   - Push of a tag vX.Y.Z on main: also stores the image as "X.Y.Z"
-#     and creates a GitHub release. A tag like v0.4.0-rc.1 creates a pre-release.
+#     and creates a GitHub release, marked as the latest release.
 on:
   push:
     branches: [main]
@@ -67,8 +67,4 @@ jobs:
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
-        # A version with a suffix such as 0.4.0-rc.1 is a pre-release.
-        run: |
-          prerelease=""
-          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes $prerelease --title "Splitti ${GITHUB_REF_NAME#v}"
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --latest --title "Splitti ${GITHUB_REF_NAME#v}"
