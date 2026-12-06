@@ -4,7 +4,7 @@ Self-hosted cost-splitting app for shared flats: scan receipts, assign items to 
 
 - Runs as one Docker container
 - No accounts: whoever has a group's invite link belongs to it
-- Text recognition with OCR running locally
+- Text recognition for receipts with OCR running locally
 - Installable as a PWA, offline support
 
 ## Installation
@@ -73,7 +73,7 @@ docker compose start
 
 ## Development
 
-This Application is purely Vibe-Coded, instructions can be found in `AGENTS.md`.
+Splitti is purely Vibe-Coded, instructions can be found in `AGENTS.md`.
 
 ## Third-party licenses
 
