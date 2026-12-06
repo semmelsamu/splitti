@@ -5,6 +5,7 @@ Self-hosted cost-splitting app for shared flats: scan receipts, assign items to 
 ## Language
 
 - Load the `asd-ste100` skill before writing or changing English text. STE-flavored mode for docs, READMEs, comments and commit messages. `python3 .agents/skills/asd-ste100/scripts/ste-lint.py <file>` checks the structural rules.
+- Do not change the `README.md`. If changes are needed, tell a human to change it.
 
 ## Docs
 
